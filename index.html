@@ -993,28 +993,27 @@ function aggiornaNotaZona() {
 // ============================================================
 // DATABASE PRODOTTI — DATI REALI DA SCHEDE TECNICHE
 // ============================================================
-// FONTI: schede tecniche ufficiali BMI/Wierer, ZZ Wancor catalogo 2019,
+// FONTI: schede tecniche ufficiali BMI/Wierer, Zürcher Ziegeleien Catalogo generale IT 2025/2026,
 // ARDOGRES manuale posa, normativa SIA 180:2014, EN 1304:2013
 const PRODOTTI = {
   tegola: { // Tegole a incastro — marsigliese, romana, olandese
     'ZZ Wancor': {
-      // Fonte: Catalogo ZZ Wancor 4a ed. 2019 — passo indicativo da catalogo.
-      // I passi esatti variano per falda: RICHIEDERE MASSBUCH (libro misure) al fornitore.
+      // Fonte: Zürcher Ziegeleien — Catalogo generale IT 2025/2026 (dati ufficiali schede prodotto).
       'Campa — marsigliese scorrevole (13 pz/m²)':
-        {passoMin:330,passoMax:380,largCop:290,pendMin:17,pzMq:13,pzPacco:10,
-         note:'Marsigliese scorrevole. Posa in linea o incrociata. Sede produttiva: Laufen (BL). Richiedere Massbuch per passo preciso.'},
+        {passoMin:319,passoMax:379,largCop:213,pendMin:20,pzMq:13,pzPacco:10,
+         note:'Marsigliese scorrevole 440×260. Fabbisogno 12,4–14,7 pz/m². Pendenza min: 20° normale / 18° aumentata / 15° straordinaria. Posa in linea o incrociata. Fonte: Catalogo generale ZZ 2025/2026, pag. 25.'},
       'Arteso — marsigliese scorrevole grande (10 pz/m²)':
-        {passoMin:350,passoMax:390,largCop:330,pendMin:15,pzMq:10,pzPacco:10,
-         note:'Grande formato. Economica per grandi superfici. Sede Laufen (BL).'},
+        {passoMin:360,passoMax:400,largCop:255,pendMin:20,pzMq:10,pzPacco:10,
+         note:'Grande formato 470×300. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 20° normale / 20° aumentata / 17° straordinaria. Economica per grandi superfici. Fonte: Catalogo generale ZZ 2025/2026, pag. 27.'},
       'Monteso — marsigliese con paraneve integrato (10 pz/m²)':
-        {passoMin:350,passoMax:390,largCop:330,pendMin:15,pzMq:10,pzPacco:10,
-         note:'Come Arteso ma con 2 naselli paraneve integrati. Riduce fermaneve aggiuntivi. Zone alpine/prealpine. Sede Laufen (BL).'},
+        {passoMin:360,passoMax:400,largCop:255,pendMin:20,pzMq:10,pzPacco:10,
+         note:'Come Arteso ma con 2 elementi fermaneve integrati. 470×300, fabbisogno 9,8–10,9 pz/m². Pendenza min: 20° normale / 20° aumentata / 17° straordinaria. Zone alpine/prealpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 29.'},
       'Neva Nova — tegola cuore scorrevole (13 pz/m²)':
-        {passoMin:315,passoMax:355,largCop:285,pendMin:20,pzMq:13,pzPacco:10,
-         note:'Tegola cuore con nasello fermaneve. Zone alpine. Sede Istighofen (TG).'},
+        {passoMin:330,passoMax:378,largCop:215,pendMin:20,pzMq:13,pzPacco:10,
+         note:'Tegola cuore con rilievo fermaneve. 440×260, fabbisogno 12,3–14,1 pz/m². Pendenza min: 20° normale / 18° aumentata / 15° straordinaria. Zone alpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 31.'},
       'Pada — olandese Ludovici (13 pz/m²)':
-        {passoMin:320,passoMax:360,largCop:285,pendMin:17,pzMq:13,pzPacco:10,
-         note:'Tegola olandese Ludovici. Profilo curvo/arcuato. Atmosfera mediterranea. Sede Laufen (BL). NOTA: stessi passo e largCop della Arteso — verificare con fornitore.'},
+        {passoMin:345,passoMax:355,largCop:214,pendMin:18,pzMq:13.4,pzPacco:6,
+         note:'Tegola fiamminga 423×272. Passo FISSO 350 mm (tolleranza ±5 mm). Fabbisogno 13,4 pz/m². Pendenza min: 18° normale / 16° aumentata / 14° straordinaria. Solo posa IN LINEA. Fonte: Catalogo generale ZZ 2025/2026, pag. 33.'},
       'Alegra — olandese Ludovici scorrevole (10 pz/m²)':
         {passoMin:350,passoMax:395,largCop:330,pendMin:15,pzMq:10,pzPacco:10,
          note:'Olandese Ludovici grande formato scorrevole. Sede Laufen (BL).'},
@@ -1050,23 +1049,23 @@ const PRODOTTI = {
   tegola_piana: { // Tegole piatte scorrevoli, castoro
     'ZZ Wancor': {
       'Fama — piatta scorrevole (13 pz/m²)':
-        {passoMin:160,passoMax:185,largCop:175,pendMin:22,pzMq:13,pzPacco:10,
-         note:'La tegola piana più usata in Svizzera. Solo posa in linea. Sede Istighofen (TG). Poso INDICATIVO — richiedere Massbuch ZZ Wancor per passo esatto in funzione della falda.'},
+        {passoMin:320,passoMax:378,largCop:215,pendMin:20,pzMq:12.3,pzPacco:6,
+         note:'La tegola piana più usata in Svizzera. 440×260, fabbisogno 12,3–14,5 pz/m². Pendenza min: 20° normale / 18° aumentata / 15° straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 19.'},
       'Jura — piatta scorrevole (13 pz/m²)':
-        {passoMin:160,passoMax:185,largCop:175,pendMin:22,pzMq:13,pzPacco:10,
-         note:'Profilo leggermente arcuato. Colori bruno-rossicce. Solo posa in linea. Sede Laufen (BL).'},
+        {passoMin:320,passoMax:378,largCop:213,pendMin:20,pzMq:13,pzPacco:10,
+         note:'Profilo leggermente arcuato. Colori bruno-rossicci. 440×260, fabbisogno 12,4–14,7 pz/m². Pendenza min: 20° normale / 18° aumentata / 15° straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 21.'},
       'Swiss TL — piatta scorrevole grande (10 pz/m²)':
-        {passoMin:185,passoMax:210,largCop:200,pendMin:22,pzMq:10,pzPacco:10,
-         note:'Grande formato, per grandi superfici. ~10 pz/m². Sede Laufen (BL).'},
+        {passoMin:360,passoMax:400,largCop:255,pendMin:20,pzMq:10,pzPacco:10,
+         note:'Grande formato 470×300, per grandi superfici. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 20° normale / 20° aumentata / 17° straordinaria. Fonte: Catalogo generale ZZ 2025/2026, pag. 23.'},
       'Plano — liscia scorrevole (10 pz/m²)':
         {passoMin:185,passoMax:215,largCop:200,pendMin:22,pzMq:10,pzPacco:10,
          note:'Tegola liscia moderna. Linee pulite. Sede ZZ Wancor.'},
       'Vauban — castoro ad incastro (22 pz/m²)':
-        {passoMin:140,passoMax:165,largCop:135,pendMin:25,pzMq:22,pzPacco:10,
-         note:'Tegola castoro (Biberschwanz) ad incastro. ~22 pz/m². Posa incrociata obbligatoria. Sede ZZ Wancor.'},
+        {passoMin:258,passoMax:273,largCop:169,pendMin:30,pzMq:22,pzPacco:10,
+         note:'Tegola castoro (Biberschwanz) marsigliese ad incastro. 390×202, fabbisogno 22,2 pz/m². Pendenza min: 30° normale / 30° aumentata / 25° straordinaria. Posa incrociata (taglio diritto o rotondo). Fonte: Catalogo generale ZZ 2025/2026, pag. 41.'},
       'Casta — coda di castoro tradizionale (17 pz/m²)':
-        {passoMin:140,passoMax:165,largCop:140,pendMin:25,pzMq:17,pzPacco:10,
-         note:'Tegola coda di castoro tradizionale (Biberschwanz classica). ~17 pz/m². Disponibile punta arrotondata o punta dritta. Tetti storici. Sede Laufen (BL).'},
+        {passoMin:150,passoMax:150,largCop:170,pendMin:30,pzMq:17,pzPacco:10,
+         note:'Casta 17/38 coda di castoro tradizionale, 380×170. Passo FISSO 150 mm con doppia copertura (fabbisogno 39,2 pz/m²); con copertura semplice listonatura 240 mm (24,5 pz/m², pend. min ≥ 20°). Pendenza min doppia copertura: 30° normale / 25° aumentata / 15° straordinaria. Punta arrotondata o dritta. Fonte: Catalogo generale ZZ 2025/2026, pag. 43.'},
       'Bellus — ardesia ceramica (28 pz/m²)':
         {passoMin:120,passoMax:160,largCop:160,pendMin:25,pzMq:28,pzPacco:10,
          note:'Tegola ardesia ceramica sottile. La più leggera del mercato CH. ~28 pz/m². Simula ardesia naturale. Magazzino Istighofen (TG).'},
