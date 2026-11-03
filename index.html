@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Spartizione Copertura v4 — CT Carpenteria Ticinese</title>
+<title>Spartizione · Carpenteria Ticinese</title>
+<link rel="manifest" href="manifest.json?v=1">
+<meta name="theme-color" content="#7b4a2a">
+<link rel="icon" type="image/png" sizes="32x32" href="icone/icona-32.png?v=1">
+<link rel="apple-touch-icon" href="icone/icona-180.png?v=1">
+<meta name="apple-mobile-web-app-title" content="Spartizione">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
 :root {
-  --bg:#0f0f0e; --surface:#1a1a18; --surface2:#232320; --border:#2e2e2a;
-  --amber:#d4a017; --amber-dim:#8a6a10; --amber-glow:rgba(212,160,23,0.12);
-  --text:#e8e4dc; --text-dim:#8a8680; --red:#c0392b; --green:#27ae60; --blue:#2980b9;
+  --bg:#16100b; --surface:#21170f; --surface2:#2c2016; --border:#44301f;
+  --amber:#d9a070; --amber-dim:#7b4a2a; --amber-glow:rgba(217,160,112,0.14);
+  --text:#efe6dc; --text-dim:#9a8878; --red:#c0392b; --green:#27ae60; --blue:#2980b9;
 }
 body.theme-light{--bg:#f4f1eb;--surface:#ffffff;--surface2:#ece8de;--border:#ccc8bc;--amber:#9a6e00;--amber-dim:#7a5800;--amber-glow:rgba(154,110,0,0.12);--text:#1a1916;--text-dim:#5a5650;}
 body.theme-navy{--bg:#0c1a2b;--surface:#162437;--surface2:#1e2f45;--border:#2a3f58;--amber:#d4a017;--amber-dim:#8a6a10;--amber-glow:rgba(212,160,23,0.12);--text:#cde0f4;--text-dim:#6a90b0;}
@@ -18,19 +23,19 @@ body.theme-terracotta{--bg:#1a110b;--surface:#2a1c13;--surface2:#33231a;--border
 body.theme-gray{--bg:#161616;--surface:#222222;--surface2:#2c2c2c;--border:#383838;--amber:#d4a017;--amber-dim:#8a6a10;--amber-glow:rgba(212,160,23,0.12);--text:#dedede;--text-dim:#888888;}
 body.theme-white{--bg:#ffffff;--surface:#f8f8f8;--surface2:#eeeeee;--border:#cccccc;--amber:#9a6e00;--amber-dim:#7a5800;--amber-glow:rgba(154,110,0,0.12);--text:#111111;--text-dim:#555555;}
 .theme-picker{display:flex;gap:5px;align-items:center;}
-.tp{width:22px;height:22px;border-radius:50%;border:2px solid rgba(128,128,128,.4);cursor:pointer;padding:0;flex-shrink:0;transition:transform .15s,border-color .15s;}
+.tp{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.4);cursor:pointer;padding:0;flex-shrink:0;transition:transform .15s,border-color .15s;}
 .tp:hover{transform:scale(1.25);}
-.tp.active{border-color:var(--amber)!important;transform:scale(1.2);}
+.tp.active{border-color:#fff!important;box-shadow:0 0 0 2px rgba(0,0,0,.5);transform:scale(1.2);}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
 
-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;
+header{background:#7b4a2a;color:#fff;border-bottom:1px solid var(--border);padding:12px 14px;flex-wrap:wrap;
   display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
-header .logo{font-size:10px;color:var(--amber);font-family:'DM Mono',monospace;
+header .logo{font-size:10px;color:#f1dcc9;font-family:'DM Mono',monospace;
   letter-spacing:.1em;font-weight:500;text-transform:uppercase;}
-header h1{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.02em;}
-header .badge{margin-left:auto;background:var(--amber-glow);border:1px solid var(--amber-dim);
-  color:var(--amber);font-size:10px;padding:3px 8px;border-radius:20px;
+header h1{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.02em;}
+header .badge{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.35);
+  color:#fff;font-size:10px;padding:3px 8px;border-radius:20px;
   font-family:'DM Mono',monospace;font-weight:500;letter-spacing:.08em;}
 
 .container{max-width:920px;margin:0 auto;padding:18px 14px 120px;}
@@ -172,6 +177,8 @@ input[type=radio]:checked+label,label:has(input:checked){color:var(--amber)!impo
 @media print{
   header .badge,.btn-row,.btn-calc,.btn-save-manual,.saved-profiles{display:none;}
   body{background:#fff;color:#000;}
+  header{background:#fff;color:#000;border-bottom:2px solid #7b4a2a;}
+  header h1,header .logo{color:#000!important;}
   .section,.result-hero,.detail-card,.kpi{border-color:#ccc;background:#fff;}
   .kpi-val,.amber{color:#996600!important;}
 }
@@ -252,11 +259,11 @@ input.field-error:focus{border-color:var(--red)!important;}
 <body>
 <header>
   <div>
-    <div class="logo">CT Carpenteria Ticinese — Bellinzona</div>
-    <h1>Spartizione Manto di Copertura</h1>
+    <div class="logo">Carpenteria Ticinese · Manto di copertura</div>
+    <h1>🧩 Spartizione</h1>
   </div>
   <div class="theme-picker" style="margin-left:auto">
-    <button class="tp" data-theme="dark"       onclick="setTheme('dark')"       title="Scuro (default)" style="background:#0f0f0e"></button>
+    <button class="tp" data-theme="dark"       onclick="setTheme('dark')"       title="Marrone (base)"  style="background:#7b4a2a;border-color:#fff"></button>
     <button class="tp" data-theme="light"      onclick="setTheme('light')"      title="Chiaro"          style="background:#f4f1eb;border-color:#999"></button>
     <button class="tp" data-theme="navy"       onclick="setTheme('navy')"       title="Navy"            style="background:#0c1a2b"></button>
     <button class="tp" data-theme="forest"     onclick="setTheme('forest')"     title="Foresta"         style="background:#0c180c"></button>
@@ -264,7 +271,7 @@ input.field-error:focus{border-color:var(--red)!important;}
     <button class="tp" data-theme="gray"       onclick="setTheme('gray')"       title="Grigio"          style="background:#222222"></button>
     <button class="tp" data-theme="white"      onclick="setTheme('white')"      title="Bianco"          style="background:#fff;border-color:#aaa"></button>
   </div>
-  <span class="badge">v4.0 — 2026</span>
+  <span class="badge">v4.1 — 2026</span>
 </header>
 
 <div class="container">
