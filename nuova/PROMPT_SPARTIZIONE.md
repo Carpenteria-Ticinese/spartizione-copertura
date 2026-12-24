@@ -2,6 +2,9 @@
 
 Scritto dal Direttore il 24.12.2026 con il sì di Umberto. Carpenteria Ticinese Sagl (sempre «Sagl», mai «Sàgl»). Valuta CHF.
 
+## Priorità (parole di Umberto, 24.12)
+**Non è una priorità**: si fa solo se avanzano token fino a domenica. La priorità è un **lavoro eccellente**, come sempre. Meglio un pezzo solo, giusto e provato, che tre fatti male. Se compare un avviso di limite d'uso, ti fermi subito: Code sul PC e il render vengono prima.
+
 ## Perché
 Umberto: la Spartizione di oggi «lavora male: mostra tutto in un foglio, poco chiaro, non intuibile, e **dà numeri errati per le tegole**». Non si elimina: va rifatta. Adesso si fa **solo il motore di calcolo, giusto e provato**. L'interfaccia si fa dopo, con Umberto.
 
