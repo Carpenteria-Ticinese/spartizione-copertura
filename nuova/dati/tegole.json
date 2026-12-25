@@ -1,0 +1,550 @@
+{
+  "comeSiLegge": {
+    "misure": "tutte in millimetri (350 = 35 cm)",
+    "passoMin": "passo più corto fra due listoni",
+    "passoMax": "passo più lungo fra due listoni",
+    "largCop": "larghezza che copre una tegola",
+    "pendMinPerc": "pendenza minima in %",
+    "pzPacco": "tegole in un mazzo",
+    "pzMqAppVecchia": "solo per controllo: il motore NON lo usa",
+    "pzMqDaMisure": "pezzi al m² calcolati da passo e larghezza",
+    "daConfermare": "cose da controllare sulla scheda del fornitore"
+  },
+  "fonte": "Dati copiati dall'app di oggi (index.html). Pacchi Pada, frontone e doppio bordo: Umberto.",
+  "tegole": [
+    {
+      "id": "zz-pada",
+      "tipo": "tegola",
+      "marca": "ZZ Wancor",
+      "modello": "Pada — olandese Ludovici",
+      "passoMin": 345,
+      "passoMax": 355,
+      "largCop": 214,
+      "lunghezza": 423,
+      "pendMinPerc": 32.5,
+      "pzPacco": 6,
+      "pzPaccoFrontone": 2,
+      "pzPaccoDoppioBordo": 4,
+      "largFrontone": null,
+      "largDoppioBordo": null,
+      "pzMqAppVecchia": 13.4,
+      "pzMqDaMisure": "13,2–13,5",
+      "daConfermare": [
+        "Larghezza utile del frontone e del doppio bordo: manca. Il motore conta il frontone largo come una tegola (regola di Umberto)"
+      ],
+      "nota": "Tegola fiamminga 423×272. Passo FISSO 350 mm (tolleranza ±5 mm). Fabbisogno 13,4 pz/m². Pendenza min: 32,5 % normale / 28,7 % aumentata / 24,9 % straordinaria. Solo posa IN LINEA. Fonte: Catalogo generale ZZ 2025/2026, pag. 33."
+    },
+    {
+      "id": "zz-campa",
+      "tipo": "tegola",
+      "marca": "ZZ Wancor",
+      "modello": "Campa — marsigliese scorrevole",
+      "passoMin": 319,
+      "passoMax": 379,
+      "largCop": 213,
+      "lunghezza": 440,
+      "pendMinPerc": 36.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 13,
+      "pzMqDaMisure": "12,4–14,7",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Marsigliese scorrevole 440×260. Fabbisogno 12,4–14,7 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Posa in linea o incrociata. Fonte: Catalogo generale ZZ 2025/2026, pag. 25."
+    },
+    {
+      "id": "zz-arteso",
+      "tipo": "tegola",
+      "marca": "ZZ Wancor",
+      "modello": "Arteso — marsigliese scorrevole grande",
+      "passoMin": 360,
+      "passoMax": 400,
+      "largCop": 255,
+      "lunghezza": 470,
+      "pendMinPerc": 36.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,8–10,9",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Grande formato 470×300. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Economica per grandi superfici. Fonte: Catalogo generale ZZ 2025/2026, pag. 27."
+    },
+    {
+      "id": "zz-monteso",
+      "tipo": "tegola",
+      "marca": "ZZ Wancor",
+      "modello": "Monteso — marsigliese con paraneve integrato",
+      "passoMin": 360,
+      "passoMax": 400,
+      "largCop": 255,
+      "lunghezza": 470,
+      "pendMinPerc": 36.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,8–10,9",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Come Arteso ma con 2 elementi fermaneve integrati. 470×300, fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Zone alpine/prealpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 29."
+    },
+    {
+      "id": "zz-neva-nova",
+      "tipo": "tegola",
+      "marca": "ZZ Wancor",
+      "modello": "Neva Nova — tegola cuore scorrevole",
+      "passoMin": 330,
+      "passoMax": 378,
+      "largCop": 215,
+      "lunghezza": 440,
+      "pendMinPerc": 36.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 13,
+      "pzMqDaMisure": "12,3–14,1",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Tegola cuore con rilievo fermaneve. 440×260, fabbisogno 12,3–14,1 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Zone alpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 31."
+    },
+    {
+      "id": "zz-alegra",
+      "tipo": "tegola",
+      "marca": "ZZ Wancor",
+      "modello": "Alegra — olandese Ludovici scorrevole",
+      "passoMin": 350,
+      "passoMax": 395,
+      "largCop": 330,
+      "lunghezza": null,
+      "pendMinPerc": 26.8,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "7,7–8,7",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (10) non tornano con le sue misure (7,7–8,7): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Olandese Ludovici grande formato scorrevole. Sede Laufen (BL)."
+    },
+    {
+      "id": "wierer-doppia-romana",
+      "tipo": "tegola",
+      "marca": "Wierer (BMI)",
+      "modello": "Doppia Romana",
+      "passoMin": 315,
+      "passoMax": 345,
+      "largCop": 300,
+      "lunghezza": null,
+      "pendMinPerc": 30,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,7–10,6",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Fonte: BMI bmigroup.com. Passo listello 315–345 mm. Largh. copertura 300 mm. Pendenza min 30 %. Peso netto 4.35–4.40 kg/pz. Garanzia 30 anni. Posa su aggancio obbligatoria."
+    },
+    {
+      "id": "wierer-coppo-di-francia",
+      "tipo": "tegola",
+      "marca": "Wierer (BMI)",
+      "modello": "Coppo di Francia",
+      "passoMin": 315,
+      "passoMax": 345,
+      "largCop": 300,
+      "lunghezza": null,
+      "pendMinPerc": 30.6,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,7–10,6",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Fonte: scheda tecnica BMI. Passo 315–345 mm. Copertura 300 mm. Pendenza min 30,6 %. Peso 4.4–4.6 kg. Impermeabilizzazione secondaria < 46,6 %. Listello consigliato 4×4 cm."
+    },
+    {
+      "id": "wierer-coppo-di-grecia",
+      "tipo": "tegola",
+      "marca": "Wierer (BMI)",
+      "modello": "Coppo di Grecia",
+      "passoMin": 315,
+      "passoMax": 345,
+      "largCop": 300,
+      "lunghezza": null,
+      "pendMinPerc": 30.6,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,7–10,6",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Fonte: scheda tecnica BMI. Passo 315–345 mm. Copertura 300 mm. Peso 4.7–4.9 kg. Garanzia 30 anni."
+    },
+    {
+      "id": "wierer-coppo-del-borgo",
+      "tipo": "tegola",
+      "marca": "Wierer (BMI)",
+      "modello": "Coppo del Borgo",
+      "passoMin": 315,
+      "passoMax": 345,
+      "largCop": 380,
+      "lunghezza": null,
+      "pendMinPerc": 36.4,
+      "pzPacco": 6,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 7,
+      "pzMqDaMisure": "7,6–8,4",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (7) non tornano con le sue misure (7,6–8,4): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Fonte: scheda tecnica BMI. Passo 31.5–34.5 cm. Fabbisogno 7–7.5 pz/m². Fissaggio con ganci (no nasello). Listelli battuta H 4 cm."
+    },
+    {
+      "id": "wierer-tegal-innotech",
+      "tipo": "tegola",
+      "marca": "Wierer (BMI)",
+      "modello": "Tegal Innotech",
+      "passoMin": 300,
+      "passoMax": 340,
+      "largCop": 310,
+      "lunghezza": null,
+      "pendMinPerc": 26.8,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,5–10,8",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Tegola piana moderna cementizia. Profilo grigio ardesia. Passo indicativo 300–340 mm. Verifica passo esatto su manuale BMI."
+    },
+    {
+      "id": "possagno-portoghese",
+      "tipo": "tegola",
+      "marca": "Coppo Possagno",
+      "modello": "Portoghese",
+      "passoMin": 300,
+      "passoMax": 335,
+      "largCop": 280,
+      "lunghezza": null,
+      "pendMinPerc": 30.6,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 13,
+      "pzMqDaMisure": "10,7–11,9",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (13) non tornano con le sue misure (10,7–11,9): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Tegola portoghese laterizio. ~13 pz/m². Peso ~28–35 kg/m². Posa su listelli 3×5 cm."
+    },
+    {
+      "id": "possagno-doppio-romano",
+      "tipo": "tegola",
+      "marca": "Coppo Possagno",
+      "modello": "Doppio Romano",
+      "passoMin": 315,
+      "passoMax": 345,
+      "largCop": 295,
+      "lunghezza": null,
+      "pendMinPerc": 30.6,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,8–10,8",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Doppia romana laterizio. ~10 pz/m². Compatibile con accessori BMI."
+    },
+    {
+      "id": "zz-fama",
+      "tipo": "tegola_piana",
+      "marca": "ZZ Wancor",
+      "modello": "Fama — piatta scorrevole",
+      "passoMin": 320,
+      "passoMax": 378,
+      "largCop": 215,
+      "lunghezza": 440,
+      "pendMinPerc": 36.4,
+      "pzPacco": 6,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 12.3,
+      "pzMqDaMisure": "12,3–14,5",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "La tegola piana più usata in Svizzera. 440×260, fabbisogno 12,3–14,5 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 19."
+    },
+    {
+      "id": "zz-jura",
+      "tipo": "tegola_piana",
+      "marca": "ZZ Wancor",
+      "modello": "Jura — piatta scorrevole",
+      "passoMin": 320,
+      "passoMax": 378,
+      "largCop": 213,
+      "lunghezza": 440,
+      "pendMinPerc": 36.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 13,
+      "pzMqDaMisure": "12,4–14,7",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Profilo leggermente arcuato. Colori bruno-rossicci. 440×260, fabbisogno 12,4–14,7 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 21."
+    },
+    {
+      "id": "zz-swiss-tl",
+      "tipo": "tegola_piana",
+      "marca": "ZZ Wancor",
+      "modello": "Swiss TL — piatta scorrevole grande",
+      "passoMin": 360,
+      "passoMax": 400,
+      "largCop": 255,
+      "lunghezza": 470,
+      "pendMinPerc": 36.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,8–10,9",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Grande formato 470×300, per grandi superfici. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Fonte: Catalogo generale ZZ 2025/2026, pag. 23."
+    },
+    {
+      "id": "zz-plano",
+      "tipo": "tegola_piana",
+      "marca": "ZZ Wancor",
+      "modello": "Plano — liscia scorrevole",
+      "passoMin": 185,
+      "passoMax": 215,
+      "largCop": 200,
+      "lunghezza": null,
+      "pendMinPerc": 40.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "23,3–27",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (10) non tornano con le sue misure (23,3–27): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Tegola liscia moderna. Linee pulite. Sede ZZ Wancor."
+    },
+    {
+      "id": "zz-vauban",
+      "tipo": "tegola_piana",
+      "marca": "ZZ Wancor",
+      "modello": "Vauban — castoro ad incastro",
+      "passoMin": 258,
+      "passoMax": 273,
+      "largCop": 169,
+      "lunghezza": 390,
+      "pendMinPerc": 57.7,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 22,
+      "pzMqDaMisure": "21,7–22,9",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Tegola castoro (Biberschwanz) marsigliese ad incastro. 390×202, fabbisogno 22,2 pz/m². Pendenza min: 57,7 % normale / 57,7 % aumentata / 46,6 % straordinaria. Posa incrociata (taglio diritto o rotondo). Fonte: Catalogo generale ZZ 2025/2026, pag. 41."
+    },
+    {
+      "id": "zz-casta",
+      "tipo": "tegola_piana",
+      "marca": "ZZ Wancor",
+      "modello": "Casta — coda di castoro tradizionale",
+      "passoMin": 150,
+      "passoMax": 150,
+      "largCop": 170,
+      "lunghezza": 380,
+      "pendMinPerc": 57.7,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 17,
+      "pzMqDaMisure": "39,2",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (17) non tornano con le sue misure (39,2): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Casta 17/38 coda di castoro tradizionale, 380×170. Passo FISSO 150 mm con doppia copertura (fabbisogno 39,2 pz/m²); con copertura semplice listonatura 240 mm (24,5 pz/m², pend. min ≥ 36,4 %). Pendenza min doppia copertura: 57,7 % normale / 46,6 % aumentata / 26,8 % straordinaria. Punta arrotondata o dritta. Fonte: Catalogo generale ZZ 2025/2026, pag. 43."
+    },
+    {
+      "id": "zz-bellus",
+      "tipo": "tegola_piana",
+      "marca": "ZZ Wancor",
+      "modello": "Bellus — ardesia ceramica",
+      "passoMin": 120,
+      "passoMax": 160,
+      "largCop": 160,
+      "lunghezza": null,
+      "pendMinPerc": 46.6,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 28,
+      "pzMqDaMisure": "39,1–52,1",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (28) non tornano con le sue misure (39,1–52,1): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Tegola ardesia ceramica sottile. La più leggera del mercato CH. ~28 pz/m². Simula ardesia naturale. Magazzino Istighofen (TG)."
+    },
+    {
+      "id": "wierer-tegal-innotech-piana",
+      "tipo": "tegola_piana",
+      "marca": "Wierer (BMI)",
+      "modello": "Tegal Innotech piana",
+      "passoMin": 300,
+      "passoMax": 340,
+      "largCop": 310,
+      "lunghezza": null,
+      "pendMinPerc": 26.8,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 10,
+      "pzMqDaMisure": "9,5–10,8",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp"
+      ],
+      "nota": "Profilo piano moderno in cemento. Colore grigio naturale. Passo verificare scheda BMI."
+    },
+    {
+      "id": "zz-roma-1-2",
+      "tipo": "coppo",
+      "marca": "ZZ Wancor",
+      "modello": "Roma 1.2 — coppo romano/embrici",
+      "passoMin": 290,
+      "passoMax": 340,
+      "largCop": 180,
+      "lunghezza": null,
+      "pendMinPerc": 40.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 12,
+      "pzMqDaMisure": "16,3–19,2",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (12) non tornano con le sue misure (16,3–19,2): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp",
+        "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi"
+      ],
+      "nota": "Coppo romano + embrice (tegola piana sotto). Posa su doppia listellatura. Sede ZZ Wancor. Richiedere istruzioni posa specifica."
+    },
+    {
+      "id": "wierer-coppo-titan",
+      "tipo": "coppo",
+      "marca": "Wierer (BMI)",
+      "modello": "Coppo Titan — cementizio (BMI)",
+      "passoMin": 280,
+      "passoMax": 330,
+      "largCop": 170,
+      "lunghezza": null,
+      "pendMinPerc": 26.8,
+      "pzPacco": 6,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 18,
+      "pzMqDaMisure": "17,8–21",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp",
+        "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi"
+      ],
+      "nota": "Coppo cementizio BMI. Sistema Isotegola Evolution per bassa pendenza (min 10%). Posa dal basso verso colmo."
+    },
+    {
+      "id": "possagno-coppo-classico",
+      "tipo": "coppo",
+      "marca": "Coppo Possagno",
+      "modello": "Coppo Classico laterizio",
+      "passoMin": 270,
+      "passoMax": 310,
+      "largCop": 160,
+      "lunghezza": null,
+      "pendMinPerc": 40.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 20,
+      "pzMqDaMisure": "20,2–23,1",
+      "daConfermare": [
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp",
+        "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi"
+      ],
+      "nota": "Coppo laterizio classico. ~20 pz/m². Richiede sottocoppo. Posa su doppia listellatura."
+    },
+    {
+      "id": "coppo-50-ticino",
+      "tipo": "coppo",
+      "marca": "Coppo tradizionale (generico)",
+      "modello": "Coppo 50 cm — tradizionale Ticino",
+      "passoMin": 280,
+      "passoMax": 320,
+      "largCop": 160,
+      "lunghezza": null,
+      "pendMinPerc": 40.4,
+      "pzPacco": 10,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": 18,
+      "pzMqDaMisure": "19,5–22,3",
+      "daConfermare": [
+        "I pezzi al m² dell'app vecchia (18) non tornano con le sue misure (19,5–22,3): controllare passo e larghezza sulla scheda",
+        "Pezzi per pacco: confermati da Umberto solo per Pada. Prima fila a 35 cm: solo per Pada e Nelskamp",
+        "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi"
+      ],
+      "nota": "Coppo tradizionale tipico tetto ticinese. L. 50 cm. Posa sempre su doppia listellatura con intercapedine ventilazione 50 mm (min CH)."
+    },
+    {
+      "id": "nelskamp",
+      "tipo": "tegola",
+      "marca": "Nelskamp",
+      "modello": "DA CONFERMARE",
+      "passoMin": null,
+      "passoMax": null,
+      "largCop": null,
+      "lunghezza": null,
+      "pendMinPerc": null,
+      "pzPacco": null,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "pzMqAppVecchia": null,
+      "pzMqDaMisure": null,
+      "daConfermare": [
+        "Tutti i dati"
+      ],
+      "nota": "Non esiste nell'app di oggi. Servono modello e scheda tecnica. Finché mancano, il motore non calcola."
+    }
+  ]
+}

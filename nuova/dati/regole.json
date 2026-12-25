@@ -1,0 +1,281 @@
+{
+  "comeSiLegge": "Si cambia solo «valore». «fissa» = è il modo di calcolare: scritta per memoria, cambiarla qui non ha effetto. «limiti» = il motore rifiuta valori fuori. Fonte = chi l'ha detto. DA CONFERMARE = valore provvisorio, non è di Umberto.",
+  "regole": {
+    "primaFila": {
+      "nome": "Prima fila",
+      "valore": 350,
+      "unita": "mm",
+      "frase": "La prima fila è a 35 cm dal filo dell'asse conica al bordo alto del primo listone.",
+      "fonte": "Umberto"
+    },
+    "sporgenzaGronda": {
+      "nome": "Sporgenza in gronda",
+      "valore": 25,
+      "unita": "mm",
+      "frase": "Con la prima fila a 35 cm la tegola sporge 2–3 cm (base 2,5).",
+      "fonte": "Umberto",
+      "limiti": [
+        20,
+        30
+      ]
+    },
+    "staccoColmo": {
+      "nome": "Stacco dal colmo",
+      "valore": 30,
+      "unita": "mm",
+      "frase": "In alto restano 3 cm dal listone di colmo.",
+      "fonte": "Umberto"
+    },
+    "staccoColmoMax": {
+      "nome": "Stacco massimo dal colmo",
+      "valore": 50,
+      "unita": "mm",
+      "frase": "Lo stacco dal listone di colmo non supera mai 5 cm.",
+      "fonte": "Umberto"
+    },
+    "riferimentoColmo": {
+      "nome": "Da dove si misura lo stacco",
+      "valore": "listone",
+      "unita": "listone / tegola",
+      "frase": "I 3 cm vanno dal listone di colmo al bordo alto dell'ultimo listone. Con «tegola» vanno alla testa della tegola, che sta più in alto.",
+      "fonte": "DA CONFERMARE"
+    },
+    "listoneColmoLarghezza": {
+      "nome": "Larghezza del listone di colmo",
+      "valore": 60,
+      "unita": "mm",
+      "frase": "Il listone di colmo è 6×6, a volte 5×6: scrivere 60 oppure 50 (il lato visto dall'alto).",
+      "fonte": "Umberto"
+    },
+    "listoneLarghezza": {
+      "nome": "Larghezza del listone",
+      "valore": 50,
+      "unita": "mm",
+      "frase": "Due listoni più vicini della loro larghezza non ci stanno: avviso.",
+      "fonte": "DA CONFERMARE"
+    },
+    "ventilazione": {
+      "nome": "Ventilazione sotto le tegole",
+      "valore": 60,
+      "unita": "mm",
+      "frase": "L'aria sotto le tegole è alta 6 cm di base.",
+      "fonte": "Umberto"
+    },
+    "ventilazioneMin": {
+      "nome": "Ventilazione minima",
+      "valore": 50,
+      "unita": "mm",
+      "frase": "Sotto i 5 cm di aria: avviso.",
+      "fonte": "Umberto"
+    },
+    "riservaTegole": {
+      "nome": "Riserva di tegole",
+      "valore": 0,
+      "unita": "%",
+      "frase": "Tegole in più per rotture. L'app vecchia metteva 7 %; Umberto non ha dato un numero.",
+      "fonte": "DA CONFERMARE"
+    },
+    "interasseControlistoni": {
+      "nome": "Interasse controlistoni",
+      "valore": 600,
+      "unita": "mm",
+      "frase": "Un controlistone ogni 60 cm.",
+      "fonte": "Umberto"
+    },
+    "barraControlistoni": {
+      "nome": "Barra controlistoni",
+      "valore": 5000,
+      "unita": "mm",
+      "frase": "Barre da 5 m, a volte 4 m (scrivere 4000).",
+      "fonte": "Umberto"
+    },
+    "barraListoni": {
+      "nome": "Barra listoni",
+      "valore": 5000,
+      "unita": "mm",
+      "frase": "Barre da 5 m o da 4 m (scrivere 4000).",
+      "fonte": "Umberto"
+    },
+    "pezzoMinimo": {
+      "nome": "Pezzo minimo di controlistone",
+      "valore": 600,
+      "unita": "mm",
+      "frase": "Un avanzo più corto di 60 cm non si riusa.",
+      "fonte": "DA CONFERMARE"
+    },
+    "passoViti": {
+      "nome": "Viti dei controlistoni",
+      "valore": 800,
+      "unita": "mm",
+      "frase": "Una vite ogni 80 cm circa. Il motore non supera mai gli 80 cm.",
+      "fonte": "Umberto"
+    },
+    "vitiDallaTesta": {
+      "nome": "Prima e ultima vite",
+      "valore": 125,
+      "unita": "mm",
+      "frase": "La prima e l'ultima vite stanno a 10–15 cm dalla testa della barra.",
+      "fonte": "Umberto",
+      "limiti": [
+        100,
+        150
+      ]
+    },
+    "gomminiPasso": {
+      "nome": "Passo dei gommini",
+      "valore": null,
+      "unita": "mm",
+      "frase": "Vuoto = un gommino per ogni vite. Scrivere 850 per uno ogni 85 cm.",
+      "fonte": "Umberto"
+    },
+    "gomminiNumero": {
+      "nome": "Numero di gommini deciso a mano",
+      "valore": null,
+      "unita": "pezzi",
+      "frase": "Se c'è un numero, vince lui.",
+      "fonte": "Umberto"
+    },
+    "chiodiPerIncrocio": {
+      "nome": "Chiodi dei listoni",
+      "valore": 1,
+      "unita": "pezzi",
+      "frase": "Un chiodo per ogni incrocio fra listone e controlistone.",
+      "fonte": "Umberto"
+    },
+    "listoniMetriPerMq": {
+      "nome": "Controllo listoni: metri al m²",
+      "valore": 3,
+      "unita": "m/m²",
+      "frase": "Regola di controllo: superficie × 3 + 10 %.",
+      "fonte": "Umberto"
+    },
+    "listoniPiu": {
+      "nome": "Controllo listoni: in più",
+      "valore": 10,
+      "unita": "%",
+      "frase": "Regola di controllo: superficie × 3 + 10 %.",
+      "fonte": "Umberto"
+    },
+    "pannelloLungo": {
+      "nome": "Pannello isolante: lato lungo",
+      "valore": 1200,
+      "unita": "mm",
+      "frase": "Pannelli di solito 60×120 cm.",
+      "fonte": "Umberto"
+    },
+    "pannelloCorto": {
+      "nome": "Pannello isolante: lato corto",
+      "valore": 600,
+      "unita": "mm",
+      "frase": "Pannelli di solito 60×120 cm.",
+      "fonte": "Umberto"
+    },
+    "pannelloMinimo": {
+      "nome": "Pezzo minimo di pannello",
+      "valore": 300,
+      "unita": "mm",
+      "frase": "Un avanzo più corto di 30 cm non si riusa.",
+      "fonte": "DA CONFERMARE"
+    },
+    "teloSormonto": {
+      "nome": "Sormonto dei teli",
+      "valore": 100,
+      "unita": "mm",
+      "frase": "I teli si sormontano di 10 cm.",
+      "fonte": "Umberto"
+    },
+    "teloInPiu": {
+      "nome": "Telo in più per lato",
+      "valore": 250,
+      "unita": "mm",
+      "frase": "25 cm in più su ogni lato della falda.",
+      "fonte": "Umberto"
+    },
+    "rotoloLarghezza": {
+      "nome": "Larghezza del rotolo",
+      "valore": 1500,
+      "unita": "mm",
+      "frase": "Umberto: rotolo di circa 75 m². Le misure 1,5 × 50 m sono da controllare.",
+      "fonte": "DA CONFERMARE"
+    },
+    "rotoloLunghezza": {
+      "nome": "Lunghezza del rotolo",
+      "valore": 50000,
+      "unita": "mm",
+      "frase": "Umberto: rotolo di circa 75 m². Le misure 1,5 × 50 m sono da controllare.",
+      "fonte": "DA CONFERMARE"
+    },
+    "frenoVaporeDove": {
+      "nome": "Dove va il freno vapore",
+      "valore": "tutta",
+      "unita": "tutta / casa",
+      "frase": "Su tutta la falda, oppure solo sopra la casa.",
+      "fonte": "DA CONFERMARE"
+    },
+    "ganciPerMq": {
+      "nome": "Ganci paraneve",
+      "valore": 2,
+      "unita": "pezzi/m²",
+      "frase": "Superficie del tetto in m² × 2.",
+      "fonte": "Umberto"
+    },
+    "ordinePasso": {
+      "nome": "Prima il passo, poi il taglio",
+      "valore": "passo, poi taglio",
+      "unita": "",
+      "frase": "Niente tegola scorrevole. Se l'ultima fila non ci sta, prima si allunga o si accorcia il passo; si taglia solo se non basta.",
+      "fonte": "Umberto",
+      "fissa": true
+    },
+    "frontoniTetto": {
+      "nome": "Frontoni per tutto il tetto",
+      "valore": "tutto il tetto",
+      "unita": "",
+      "frase": "Frontone Sì o No vale per tutto il tetto, non per falda.",
+      "fonte": "Umberto",
+      "fissa": true
+    },
+    "frontonePosto": {
+      "nome": "Posto del frontone",
+      "valore": 1,
+      "unita": "",
+      "frase": "Ogni frontone prende il posto di una tegola.",
+      "fonte": "Umberto",
+      "fissa": true
+    },
+    "pendenzaBassa": {
+      "nome": "Pendenza sotto il minimo",
+      "valore": "avviso giallo",
+      "unita": "",
+      "frase": "Sotto la pendenza minima della tegola: avviso giallo, il calcolo si fa lo stesso.",
+      "fonte": "Umberto",
+      "fissa": true
+    },
+    "arrotonda": {
+      "nome": "Mai scarso",
+      "valore": "in su",
+      "unita": "",
+      "frase": "Pacchi, barre, pannelli e rotoli si arrotondano sempre in su.",
+      "fonte": "Umberto",
+      "fissa": true
+    },
+    "teloAvanzo": {
+      "nome": "Avanzo del telo",
+      "valore": "rotolo nuovo",
+      "unita": "",
+      "frase": "Un pezzo corto avanzato non si usa per una fila nuova: si parte con un rotolo nuovo.",
+      "fonte": "Umberto",
+      "fissa": true
+    },
+    "strati": {
+      "nome": "Strati di isolante",
+      "valore": [
+        "casa",
+        "tutta"
+      ],
+      "unita": "casa / tutta",
+      "frase": "Quasi sempre 2 strati: il primo solo sopra la casa (senza sporto), il secondo su tutta la superficie.",
+      "fonte": "Umberto"
+    }
+  }
+}
