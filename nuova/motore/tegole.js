@@ -3,6 +3,8 @@
 // La lunghezza della falda va dal filo dell'asse conica al centro del colmo, misurata sul tetto.
 'use strict';
 
+const { eRettangolo, controllaForma, bordiA, superficieMq } = require('./forma.js');
+
 const EPS = 1e-6;
 const QUASI = 10; // mm: sotto questa differenza si dice che il taglio è «per poco»
 const cm = mm => (Math.round(mm) / 10).toString().replace('.', ',') + ' cm';
@@ -127,7 +129,7 @@ function controllaTegola(tegola) {
 }
 
 // Avvisi gialli: il calcolo si fa lo stesso, decide chi posa.
-function trovaAvvisi({ pendenzaPerc, frontoni }, tegola, regole, alto, largo) {
+function trovaAvvisi({ pendenzaPerc, frontoni, displuvi }, tegola, regole, alto, largo) {
   const avvisi = [];
   const avviso = (codice, testo) => avvisi.push({ livello: 'giallo', codice, testo });
 
@@ -154,7 +156,9 @@ function trovaAvvisi({ pendenzaPerc, frontoni }, tegola, regole, alto, largo) {
       avviso('ultimaFilaStretta', `Ultimo listone a ${cm(alto.passi.at(-1))} dal penultimo: troppo vicino. Decidere sul posto.`);
     }
   }
-  if (largo.taglio) {
+  if (displuvi) {
+    avviso('displuvio', 'Lungo i displuvi le tegole vanno tagliate: sono contate intere. I colmi dei displuvi non sono contati.');
+  } else if (largo.taglio) {
     const resta = tegola.largCop - largo.taglio;
     if (frontoni) {
       avviso('colonnaConFrontoni', `La larghezza non torna con tegole intere: una colonna resta larga ${cm(resta)} (${cm(largo.taglio)} di troppo). Fra i frontoni può servire il doppio bordo: decidere sul posto.`);
@@ -165,11 +169,23 @@ function trovaAvvisi({ pendenzaPerc, frontoni }, tegola, regole, alto, largo) {
   return avvisi;
 }
 
-function spartisciFalda({ lunghezza, larghezza, pendenzaPerc, frontoni }, tegola, regole) {
+// Tegole di ogni fila in una falda con displuvi: tutte le colonne toccate alla punta della tegola, dove la fila è più larga.
+function tegoleSuiDispluvi(falda, punte, largCop) {
+  return punte.map(y => {
+    const { da, a } = bordiA(falda, y);
+    return Math.max(1, Math.ceil(a / largCop - EPS) - Math.floor(da / largCop + EPS));
+  });
+}
+
+function spartisciFalda(falda, tegola, regole) {
+  const { lunghezza, larghezza, pendenzaPerc, frontoni } = falda;
   esigiNumero(lunghezza, 'lunghezza della falda');
   esigiNumero(larghezza, 'larghezza della falda');
   esigiNumero(pendenzaPerc, 'pendenza in %');
   if (typeof frontoni !== 'boolean') throw new Error('Manca la scelta: frontoni Sì o No');
+  controllaForma(falda);
+  const displuvi = !eRettangolo(falda);
+  if (displuvi && frontoni) throw new Error('Una falda con displuvi non può avere i frontoni');
   controllaTegola(tegola);
 
   const mezzoColmo = (regole.listoneColmoLarghezza / 2) * fattoreFalda(pendenzaPerc);
@@ -190,6 +206,13 @@ function spartisciFalda({ lunghezza, larghezza, pendenzaPerc, frontoni }, tegola
   for (const passo of alto.passi) posizioniListoni.push(posizioniListoni.at(-1) + passo);
   const arrotonda = x => Math.round(x);
 
+  // Punta di ogni fila. La fila tagliata in alto ha la punta al passo normale.
+  const sottoIlListone = regole.primaFila + regole.sporgenzaGronda;
+  const punte = posizioniListoni.map((p, i) => p + (i === file - 1 ? alto.taglio : 0) - sottoIlListone);
+  const tegoleFile = displuvi
+    ? tegoleSuiDispluvi(falda, punte, tegola.largCop)
+    : Array(file).fill(largo.colonneTegole);
+
   // Quanti passi di ogni misura, in ordine dalla gronda.
   const gruppiPassi = [];
   for (const passo of alto.passi.map(arrotonda)) {
@@ -200,7 +223,8 @@ function spartisciFalda({ lunghezza, larghezza, pendenzaPerc, frontoni }, tegola
 
   return {
     lunghezza, larghezza, pendenzaPerc, frontoni,
-    superficieMq: (lunghezza * larghezza) / 1e6,
+    displuvi,
+    superficieMq: superficieMq(falda),
     file,
     passo: alto.passo,
     gruppiPassi, // da usare per i segni: nelle falde lunghe i passi possono essere due
@@ -210,10 +234,11 @@ function spartisciFalda({ lunghezza, larghezza, pendenzaPerc, frontoni }, tegola
     colonne: largo.colonne,
     tegolePerFila: largo.colonneTegole,
     taglioColonna: largo.taglio,
-    tegole: file * largo.colonneTegole,
+    tegoleFile,
+    tegole: tegoleFile.reduce((a, b) => a + b, 0),
     frontoniSinistra: frontoni ? file : 0,
     frontoniDestra: frontoni ? file : 0,
-    avvisi: trovaAvvisi({ pendenzaPerc, frontoni }, tegola, regole, alto, largo),
+    avvisi: trovaAvvisi({ pendenzaPerc, frontoni, displuvi }, tegola, regole, alto, largo),
   };
 }
 

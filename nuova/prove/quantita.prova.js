@@ -67,7 +67,7 @@ test('listoni con barre da 4 m', () => {
 
 test('listone di colmo: una volta sola, anche con due falde', () => {
   const q = quantita([A, A], {}, 10000);
-  assert.deepEqual(q.listoneColmo, { metri: 10, barre: 2 });
+  assert.deepEqual(q.listoneColmo, { metri: 10, barre: 2, lunghezzaBarra: 5000 });
 });
 
 test('barre: mai un pezzo sotto il minimo', () => {
@@ -94,7 +94,7 @@ test('isolante a due strati della falda A', () => {
 
 test('isolante: i pannelli coprono sempre la superficie', () => {
   for (let l = 900; l < 9000; l += 211) for (let w = 1300; w < 15000; w += 397) {
-    assert.ok(contaPannelli(l, w, leggiRegole(regoleFile)) * 0.72 >= (l * w) / 1e6 - 1e-9, `${l}×${w}`);
+    assert.ok(contaPannelli({ lunghezza: l, larghezza: w }, leggiRegole(regoleFile)) * 0.72 >= (l * w) / 1e6 - 1e-9, `${l}×${w}`);
   }
 });
 
@@ -134,6 +134,7 @@ test('ingressi sbagliati: messaggio chiaro', () => {
   assert.throws(() => calcolaQuantita({ colmo: 0, falde: [{ ...A, larghezza: '10000', file: 17 }] }, leggiRegole(regoleFile)), /larghezza/);
   assert.throws(() => calcolaQuantita({ colmo: 0, falde: [A] }, leggiRegole(regoleFile)), /file/);
   assert.throws(() => tagliaBarre([3400], 3000, 2000), /metà/);
+  assert.throws(() => tagliaBarre([3400], 0, 0), /barra/);
   assert.throws(() => quantita([A], { strati: ['tetto'] }), /strati/);
   assert.throws(() => quantita([A], { frenoVaporeDove: '' }), /frenoVaporeDove/);
 });
@@ -143,6 +144,8 @@ test('ultimo controlistone: mai attaccato a quello prima', () => {
   assert.equal(quantita([{ lunghezza: 3850, larghezza: 6020 }]).controlistoni.file, 11);
   assert.equal(quantita([{ lunghezza: 3850, larghezza: 6060 }]).controlistoni.file, 12); // 6 cm: ci sta
   assert.equal(quantita([{ lunghezza: 6000, larghezza: 9620 }]).controlistoni.file, 17);
+  // Con la distanza minima a 0 ne aggiunge sempre uno.
+  assert.equal(quantita([{ lunghezza: 6000, larghezza: 9620 }], { distanzaMinimaControlistoni: 0 }).controlistoni.file, 18);
 });
 
 test('ogni regola cambiata cambia il conto (falda A)', () => {

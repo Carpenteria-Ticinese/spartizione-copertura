@@ -1,0 +1,115 @@
+// Prove del tetto intero: più falde, trapezi e triangoli (padiglione).
+//   node --test nuova/prove/*.prova.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { calcolaTetto } = require('../motore/tetto.js');
+const { tegole } = require('../dati/tegole.json');
+const regoleFile = require('../dati/regole.json');
+
+const pada = tegole.find(t => t.id === 'zz-pada');
+const tetto = (t, modifiche) => calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, ...t }, pada, regoleFile, modifiche);
+const senzaSporti = { sportoGronda: 0, sportoSinistra: 0, sportoDestra: 0 };
+
+test('due falde diverse con frontoni: i pacchi sono del tetto intero', () => {
+  // Falda nord 6,20 × 8,56: 684 tegole, 18 file. Falda sud 3,98 × 8,56: 11 file × 38 = 418.
+  // 1102 tegole → 183,7 → 184 pacchi. Frontoni 29 per lato → 14,5 → 15 pacchi per lato.
+  const r = tetto({ frontoni: true, colmo: 8560, falde: [
+    { nome: 'Nord', lunghezza: 6200, larghezza: 8560, ...senzaSporti },
+    { nome: 'Sud', lunghezza: 3980, larghezza: 8560, ...senzaSporti }] });
+  assert.deepEqual(r.falde.map(f => [f.nome, f.file, f.tegole]), [['Nord', 18, 684], ['Sud', 11, 418]]);
+  assert.deepEqual(r.conto.tegole, { pezzi: 1102, pacchi: 184 });
+  assert.deepEqual(r.conto.frontoneSinistra, { pezzi: 29, pacchi: 15 });
+  assert.equal(r.quantita.listoneColmo.metri, 8.56);
+});
+
+test('casa 10 × 10 m da gronda a gronda: 115,6 m², non il doppio come l\'app vecchia', () => {
+  const f = { lunghezzaInPianta: 5000, larghezza: 10000, ...senzaSporti };
+  const r = tetto({ colmo: 10000, falde: [f, f] });
+  assert.equal(Math.round(r.quantita.superficieMq * 10) / 10, 115.6);
+});
+
+// Triangolo largo 6,42 in gronda, lungo 4,00. A ogni lato rientra 3210/4000 = 0,8025 mm per mm.
+const TRIANGOLO = { nome: 'Triangolo', lunghezza: 4000, larghezza: 6420, larghezzaColmo: 0, ...senzaSporti };
+
+test('triangolo: tegole fila per fila', () => {
+  // File come nella falda 4,00: 350, 695, … 3800, e l'ultima tagliata. 12 file.
+  // La punta della tegola sta 375 sotto il listone: 0, 320, 665, 1010, 1355, 1700, 2045, 2390, 2735, 3080, 3425, 3770.
+  // Colonne perse per lato = parte intera di punta × 0,8025 / 214: 0 1 2 3 5 6 7 8 10 11 12 14.
+  const f = tetto({ falde: [TRIANGOLO] }).falde[0];
+  assert.deepEqual(f.tegoleFile, [30, 28, 26, 24, 20, 18, 16, 14, 10, 8, 6, 2]);
+  assert.equal(f.tegole, 202);
+  assert.ok(f.avvisi.some(a => a.codice === 'displuvio'));
+});
+
+test('triangolo: legno, isolante, teli', () => {
+  const q = tetto({ falde: [TRIANGOLO] }).quantita;
+  assert.equal(q.superficieMq, 12.84); // 4,00 × 6,42 / 2
+  // Controlistoni a 60, 120 … 600 (negli angoli sono lunghi zero): 10 file.
+  // 0,748+1,495+2,243+2,991+3,738+3,514+2,766+2,019+1,271+0,523 = 21,31 m. In barre da 5 m: 5.
+  assert.equal(q.controlistoni.file, 10);
+  assert.equal(Math.round(q.controlistoni.metri * 100) / 100, 21.31);
+  assert.equal(q.controlistoni.barre, 5);
+  // Listoni: 12 × 6420 − 1,605 × (somma delle posizioni 26760) = 34090 mm.
+  assert.equal(Math.round(q.listoni.metri * 100) / 100, 34.09);
+  // Incroci per fila, bordi compresi: 12 11 10 9 8 7 6 6 4 4 2 2.
+  assert.equal(q.chiodi, 81);
+  // Pannelli, file lunghe 642, 546, 449, 353, 257, 161 cm: 6+4+4+3+2+2 = 21; punta 64 × 40 cm: 1. In tutto 22.
+  assert.equal(q.isolante[1].pannelli, 22);
+  // Strisce 6,92 + 5,07 + 2,83 + 0,58 = 15,4 m → 1 rotolo.
+  assert.deepEqual(q.teloSottotetto, { strisce: 4, rotoli: 1 });
+  assert.equal(q.ganciParaneve, 26); // 25,68
+});
+
+test('padiglione 12 × 8 m: la superficie è la pianta × 1,156', () => {
+  // Trapezi: gronda 12, colmo 4, rientro 4. Triangoli: gronda 8. In pianta 4 m di profondità. 96 m² × 1,15603 = 110,98.
+  const trapezio = { lunghezzaInPianta: 4000, larghezza: 12000, larghezzaColmo: 4000, ...senzaSporti };
+  const triangolo = { lunghezzaInPianta: 4000, larghezza: 8000, larghezzaColmo: 0, ...senzaSporti };
+  const r = tetto({ colmo: 4000, falde: [trapezio, trapezio, triangolo, triangolo] });
+  assert.equal(Math.round(r.quantita.superficieMq * 100) / 100, 110.98);
+  for (const f of r.falde) {
+    // Le tegole devono coprire la falda, ma restare sotto il rettangolo intero.
+    assert.ok(f.tegole * 0.214 * 0.355 >= f.superficieMq && f.tegole < f.file * f.colonne);
+  }
+});
+
+test('casa del trapezio: lo sporto di gronda si toglie sotto', () => {
+  // Triangolo 4,00 × 6,42 con sporto 1,00: resta un triangolo 3,00 × 4,815 = 7,2225 m².
+  const q = tetto({ falde: [{ ...TRIANGOLO, sportoGronda: 1000 }] }).quantita;
+  assert.ok(Math.abs(q.isolante[0].superficieMq - 7.2225) < 1e-9);
+});
+
+test('trapezio con un lato dritto', () => {
+  // Rientro tutto a destra: a sinistra la colonna 1 c'è in ogni fila.
+  const f = { lunghezza: 4000, larghezza: 6420, larghezzaColmo: 3210, rientroSinistra: 0, ...senzaSporti };
+  const r = tetto({ falde: [f] });
+  assert.equal(r.quantita.superficieMq, 19.26);
+  // Perse solo a destra, 0,8025 mm per mm: 0 1 2 3 5 6 7 8 10 11 12 14 → 360 − 79 = 281.
+  assert.equal(r.falde[0].tegole, 281);
+});
+
+test('forme impossibili: errore', () => {
+  assert.throws(() => tetto({ frontoni: true, falde: [TRIANGOLO] }), /frontoni/i);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezzaColmo: 7000 }] }), /colmo/);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezzaColmo: '0' }] }), /colmo/);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, rientroSinistra: 7000 }] }), /rientro/);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, sportoSinistra: 500 }] }), /displuvio/);
+  assert.throws(() => tetto({ falde: [] }), /falda/);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, lunghezzaInPianta: 3000 }] }), /in pianta/);
+});
+
+test('le due uscite: cantiere e ufficio, in italiano e in %', () => {
+  const r = tetto({ falde: [TRIANGOLO, { nome: 'Nord', lunghezza: 6200, larghezza: 8560, ...senzaSporti }] });
+  const testo = JSON.stringify([r.cantiere, r.ufficio]);
+  assert.match(testo, /Nord/);
+  assert.match(testo, /34,5 cm/);
+  assert.match(testo, /ganci paraneve/i);
+  assert.doesNotMatch(testo, /°|gradi|NaN|undefined|null/i);
+});
+
+test('la pagina di prova è aggiornata, senza gradi e senza buchi', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const { pagina } = require('../crea_prova.js');
+  const salvata = fs.readFileSync(path.join(__dirname, '..', 'prova.html'), 'utf8');
+  assert.equal(salvata, pagina(), 'rilanciare: node nuova/crea_prova.js');
+  assert.doesNotMatch(salvata, /°|NaN|undefined|null|https?:/);
+});

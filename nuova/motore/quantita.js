@@ -4,6 +4,8 @@
 // Le regole arrivano da leggiRegole, che le ha già controllate.
 'use strict';
 
+const { rientri, controllaForma, bordiA, larghezzaA, lunghezzaA, superficieMq: mqFalda } = require('./forma.js');
+
 const EPS = 1e-6;
 const inSu = x => Math.max(0, Math.ceil(x - EPS));
 const somma = numeri => numeri.reduce((a, b) => a + b, 0);
@@ -14,6 +16,7 @@ function esigi(condizione, messaggio) {
 
 // Taglia una fila dopo l'altra. L'avanzo di una barra comincia il pezzo dopo, se non è troppo corto.
 function tagliaBarre(lunghezze, barra, minimo) {
+  esigi(barra > 0, 'Manca la lunghezza della barra');
   esigi(minimo <= barra / 2, 'Il pezzo minimo non può superare la metà della barra');
   let barre = 0;
   let avanzo = 0;
@@ -64,13 +67,14 @@ function barreListoni(file, barra) {
 const pezziAlPasso = (pezzo, passo, testa) => Math.max(2, inSu((pezzo - 2 * testa) / passo) + 1);
 
 // Pannelli a file, lato lungo lungo la gronda. L'ultima fila si ricava tagliando i pannelli a strisce.
-function contaPannelli(lunghezza, larghezza, regole) {
+function contaPannelli(falda, regole) {
+  const { lunghezza } = falda;
   const { pannelloLungo, pannelloCorto, pannelloMinimo } = regole;
   const fileIntere = Math.floor(lunghezza / pannelloCorto + EPS);
   const striscia = lunghezza - fileIntere * pannelloCorto;
-  const interi = tagliaBarre(Array(fileIntere).fill(larghezza), pannelloLungo, pannelloMinimo).barre;
+  const interi = tagliaBarre(Array.from({ length: fileIntere }, (_, i) => larghezzaA(falda, i * pannelloCorto)), pannelloLungo, pannelloMinimo).barre;
   if (striscia < EPS) return interi;
-  const strisce = tagliaBarre([larghezza], pannelloLungo, pannelloMinimo).barre;
+  const strisce = tagliaBarre([larghezzaA(falda, fileIntere * pannelloCorto)], pannelloLungo, pannelloMinimo).barre;
   return interi + inSu(strisce / Math.floor(pannelloCorto / striscia + EPS));
 }
 
@@ -79,12 +83,13 @@ function contaRotoli(superfici, regole) {
   const { teloSormonto, teloInPiu, rotoloLarghezza, rotoloLunghezza } = regole;
   let strisce = 0;
   const pezzi = [];
-  for (const { lunghezza, larghezza } of superfici) {
-    const altezza = lunghezza + 2 * teloInPiu;
+  for (const falda of superfici) {
+    const altezza = falda.lunghezza + 2 * teloInPiu;
     const n = Math.max(1, inSu((altezza - teloSormonto) / (rotoloLarghezza - teloSormonto)));
     strisce += n;
     for (let i = 0; i < n; i++) {
-      let resta = larghezza + 2 * teloInPiu;
+      const sotto = i * (rotoloLarghezza - teloSormonto) - teloInPiu; // bordo basso della striscia
+      let resta = larghezzaA(falda, sotto) + 2 * teloInPiu;
       while (resta > rotoloLunghezza + EPS) {
         pezzi.push(rotoloLunghezza);
         resta += teloSormonto - rotoloLunghezza;
@@ -106,11 +111,17 @@ function soloCasa(falda) {
   for (const sporto of ['sportoGronda', 'sportoSinistra', 'sportoDestra']) {
     esigi(Number.isFinite(falda[sporto]) && falda[sporto] >= 0, `Manca o è sbagliato lo sporto: ${sporto} (0 se non c'è)`);
   }
+  const { sinistra, destra } = rientri(falda);
+  esigi(!(sinistra && falda.sportoSinistra) && !(destra && falda.sportoDestra),
+    'Dal lato di un displuvio lo sporto laterale è 0: basta lo sporto di gronda');
+  const laterali = falda.sportoSinistra + falda.sportoDestra;
   const casa = {
     lunghezza: falda.lunghezza - falda.sportoGronda,
-    larghezza: falda.larghezza - falda.sportoSinistra - falda.sportoDestra,
+    larghezza: larghezzaA(falda, falda.sportoGronda) - laterali,
+    larghezzaColmo: larghezzaA(falda, falda.lunghezza) - laterali,
+    rientroSinistra: sinistra * (1 - falda.sportoGronda / falda.lunghezza),
   };
-  esigi(casa.lunghezza > 0 && casa.larghezza > 0, 'Gli sporti sono più grandi della falda');
+  esigi(casa.lunghezza > 0 && casa.larghezza > 0 && casa.larghezzaColmo >= 0, 'Gli sporti sono più grandi della falda');
   return casa;
 }
 
@@ -118,23 +129,31 @@ function calcolaQuantita({ falde, colmo }, regole) {
   esigi(Array.isArray(falde) && falde.length > 0, 'Manca almeno una falda');
   esigi(Number.isFinite(colmo) && colmo >= 0, 'Manca o è sbagliata: lunghezza del listone di colmo (0 se non c\'è)');
   for (const f of falde) {
-    for (const dato of ['lunghezza', 'larghezza', 'file']) {
+    for (const dato of ['lunghezza', 'larghezza']) {
       esigi(Number.isFinite(f[dato]) && f[dato] > 0, `Falda: manca o è sbagliato «${dato}»`);
     }
+    esigi(Array.isArray(f.posizioniListoni), 'Falda: mancano le file di tegole');
   }
+
+  falde.forEach(controllaForma);
 
   const case_ = falde.map(soloCasa);
   const superfici = dove => (dove === 'casa' ? case_ : falde);
-  const mq = lista => somma(lista.map(f => (f.lunghezza * f.larghezza) / 1e6));
+  const mq = lista => somma(lista.map(mqFalda));
   const superficieMq = mq(falde);
 
-  const appoggi = falde.map(f => posizioniControlistoni(f.larghezza, regole.interasseControlistoni, regole.distanzaMinimaControlistoni));
-  const fileControlistoni = falde.flatMap((f, i) => appoggi[i].map(() => f.lunghezza));
+  const controlistoni = falde.map(f => posizioniControlistoni(f.larghezza, regole.interasseControlistoni, regole.distanzaMinimaControlistoni));
+  const fileControlistoni = falde.flatMap((f, i) => controlistoni[i].map(x => lunghezzaA(f, x)).filter(l => l > EPS));
+  // Per ogni fila di tegole: dove il listone appoggia, bordi compresi.
+  const appoggi = falde.flatMap((f, i) => f.posizioniListoni.map(y => {
+    const { da, a } = bordiA(f, y);
+    return [da, ...controlistoni[i].filter(x => x > da + EPS && x < a - EPS), a];
+  }));
   const taglio = tagliaBarre(fileControlistoni, regole.barraControlistoni, regole.pezzoMinimo);
   const contaAlPasso = passo => somma(taglio.pezzi.map(p => pezziAlPasso(p, passo, regole.vitiDallaTesta)));
   const viti = contaAlPasso(regole.passoViti);
 
-  const metriListoni = somma(falde.map(f => f.file * f.larghezza)) / 1000;
+  const metriListoni = somma(appoggi.map(fila => fila.at(-1) - fila[0])) / 1000;
   const metriRegola = superficieMq * regole.listoniMetriPerMq * (1 + regole.listoniPiu / 100);
   const decimo = x => Math.round(x * 10) / 10;
 
@@ -150,18 +169,18 @@ function calcolaQuantita({ falde, colmo }, regole) {
     gommini: regole.gomminiNumero ?? (regole.gomminiPasso ? contaAlPasso(regole.gomminiPasso) : viti),
     listoni: {
       metri: metriListoni,
-      barre: barreListoni(falde.flatMap((f, i) => Array(f.file).fill(appoggi[i])), regole.barraListoni),
+      barre: barreListoni(appoggi, regole.barraListoni),
       lunghezzaBarra: regole.barraListoni,
       metriRegola: decimo(metriRegola),
       differenzaRegola: decimo(metriRegola - metriListoni),
     },
-    chiodi: somma(falde.map((f, i) => f.file * appoggi[i].length)) * regole.chiodiPerIncrocio,
-    listoneColmo: { metri: colmo / 1000, barre: inSu(colmo / regole.barraColmo) },
+    chiodi: somma(appoggi.map(fila => fila.length)) * regole.chiodiPerIncrocio,
+    listoneColmo: { metri: colmo / 1000, barre: inSu(colmo / regole.barraColmo), lunghezzaBarra: regole.barraColmo },
     isolante: regole.strati.map((dove, i) => ({
       strato: i + 1,
       dove,
       superficieMq: mq(superfici(dove)),
-      pannelli: somma(superfici(dove).map(s => contaPannelli(s.lunghezza, s.larghezza, regole))),
+      pannelli: somma(superfici(dove).map(s => contaPannelli(s, regole))),
     })),
     teloSottotetto: contaRotoli(falde, regole),
     frenoVapore: contaRotoli(superfici(regole.frenoVaporeDove), regole),

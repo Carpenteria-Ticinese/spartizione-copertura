@@ -8,9 +8,9 @@
 |---|---|
 | 1. Analisi app di oggi e dati | FATTO. Controllo separato: prima NO (regole mancanti), corretto, poi SÌ |
 | 2. Motore tegole (`motore/tegole.js`) | FATTO. Controlli: prima NO (colonne strette, regole sbagliate accettate, 1 mm oltre il passo), corretto, poi SÌ copritetto e SÌ programmatore |
-| 3. Motore quantità (`motore/quantita.js`) | scritto. Primo controllo: conti giusti ma NO per 2 difetti, corretti. Ricontrollo in corso |
-| 4. Più falde e padiglione | solo se 1–3 hanno tutti i SÌ |
-| 5. Pagina di prova | solo se 1–3 hanno tutti i SÌ |
+| 3. Motore quantità (`motore/quantita.js`) | FATTO. Controlli: prima NO (blocco con certi valori, controlistone doppio), corretto, poi SÌ carpentiere e SÌ programmatore |
+| 4. Più falde e padiglione (`motore/tetto.js`, `motore/forma.js`) | scritto, prove verdi, controllo separato in corso |
+| 5. Pagina di prova (`prova.html`, si rifà con `node nuova/crea_prova.js`) | scritta, controllo separato in corso |
 
 ## Pezzo 1 — Perché i numeri di oggi sono sbagliati
 App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
@@ -34,6 +34,9 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Le giunte dei listoni cadono sempre su un controlistone: servono più barre che metri ÷ 5.
 - Lunghezza della falda: dal filo dell'asse conica al centro del colmo, sul tetto. Anche gli sporti sul tetto.
 - Prove: `node --test nuova/prove/*.prova.js`
+
+- Displuvi: ogni tegola toccata dal displuvio conta intera. Colmi e listoni dei displuvi non sono contati.
+- La regola m² × 3 + 10 % dà più metri del calcolo vero con Pada: nei 5 esempi dal 10 al 22 % in più.
 
 ## DA CONFERMARE (non inventato, segnato nei dati)
 - Colmo: i 3 cm vanno al bordo alto dell'ultimo listone o alla testa della tegola?
