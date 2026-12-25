@@ -7,8 +7,8 @@
 | Pezzo | Stato |
 |---|---|
 | 1. Analisi app di oggi e dati | FATTO. Controllo separato: prima NO (regole mancanti), corretto, poi SÌ |
-| 2. Motore tegole | scritto, 24 prove verdi, controllo separato in corso |
-| 3. Motore quantità | da fare |
+| 2. Motore tegole (`motore/tegole.js`) | FATTO. Controlli: prima NO (colonne strette, regole sbagliate accettate, 1 mm oltre il passo), corretto, poi SÌ copritetto e SÌ programmatore |
+| 3. Motore quantità (`motore/quantita.js`) | scritto. Primo controllo: conti giusti ma NO per 2 difetti, corretti. Ricontrollo in corso |
 | 4. Più falde e padiglione | solo se 1–3 hanno tutti i SÌ |
 | 5. Pagina di prova | solo se 1–3 hanno tutti i SÌ |
 
@@ -27,8 +27,20 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 10. **Barre = metri divisi per 5.** Non guarda dove cadono le giunte.
 11. **Dati che non tornano fra loro** (pezzi al m² contro passo × larghezza): Alegra, Coppo del Borgo, Portoghese Possagno, Plano, Casta, Bellus, Roma 1.2, Coppo 50 Ticino. Sono segnati in `dati/tegole.json`.
 
+## Scelte del motore
+- Fra più soluzioni buone prende quella con **meno file**. Lo stacco dal colmo resta fra 3 e 5 cm.
+- Il passo è al millimetro intero, uguale per tutta la falda. Solo nelle falde molto lunghe usa due passi vicini (es. 35,1 e 35,0).
+- Se deve tagliare, usa il passo minimo: si butta il pezzo più piccolo. Taglio in alto, sull'ultima fila.
+- Le giunte dei listoni cadono sempre su un controlistone: servono più barre che metri ÷ 5.
+- Lunghezza della falda: dal filo dell'asse conica al centro del colmo, sul tetto. Anche gli sporti sul tetto.
+- Prove: `node --test nuova/prove/*.prova.js`
+
 ## DA CONFERMARE (non inventato, segnato nei dati)
 - Colmo: i 3 cm vanno al bordo alto dell'ultimo listone o alla testa della tegola?
+- Colmo, numeri: la Pada sale 4,8 cm sopra il suo listone (42,3 − 35 − 2,5). Con 3 cm misurati al listone, la testa supera di 1,8 cm il fianco del listone di colmo.
+- Chiodi: dove si giuntano due listoni ne basta 1 o ne servono 2? Oggi 1.
+- Riserva di legno: oggi nessuna.
+- Soglie degli avvisi: colonna sotto 6 cm, listoni sotto 10 cm, controlistoni sotto 6 cm.
 - Nelskamp: modello e scheda. Nell'app di oggi non c'è.
 - Larghezza vera del frontone e del doppio bordo; quando serve il doppio bordo.
 - Riserva di tegole (oggi 0 %).

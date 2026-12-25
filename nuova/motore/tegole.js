@@ -1,0 +1,239 @@
+// Motore della spartizione: file, colonne e pacchi di tegole.
+// Tutte le misure sono in millimetri. La pendenza è in %.
+// La lunghezza della falda va dal filo dell'asse conica al centro del colmo, misurata sul tetto.
+'use strict';
+
+const EPS = 1e-6;
+const QUASI = 10; // mm: sotto questa differenza si dice che il taglio è «per poco»
+const cm = mm => (Math.round(mm) / 10).toString().replace('.', ',') + ' cm';
+const perc = p => (Math.round(p * 10) / 10).toString().replace('.', ',') + ' %';
+
+function esigiNumero(valore, nome) {
+  if (typeof valore !== 'number' || !Number.isFinite(valore) || valore <= 0) {
+    throw new Error(`Manca o è sbagliata: ${nome}`);
+  }
+}
+
+const numero = x => typeof x === 'number' && Number.isFinite(x);
+
+// Un valore sbagliato in regole.json deve fermare il calcolo, non dare un numero falso.
+function controllaRegola(chiave, regola, valore) {
+  const errore = perche => new Error(`Regola «${regola.nome}» (${chiave}): ${perche}`);
+  if (regola.vuotoPermesso && valore === null) return;
+  if (regola.limiti) {
+    const [min, max] = regola.limiti;
+    if (!numero(valore)) throw errore('serve un numero, senza virgolette');
+    if (regola.intero && !Number.isInteger(valore)) throw errore('serve un numero intero');
+    if (valore < min || valore > max) throw errore(`deve stare fra ${min} e ${max} ${regola.unita}`);
+  }
+  if (regola.scelte) {
+    const scelti = Array.isArray(regola.valore) ? valore : [valore];
+    if (!Array.isArray(scelti) || !scelti.every(s => regola.scelte.includes(s))) {
+      throw errore(`si può scrivere solo ${regola.scelte.join(' o ')}`);
+    }
+  }
+}
+
+// Prende i valori da regole.json. «modifiche» cambia una regola solo per questo tetto.
+function leggiRegole(file, modifiche = {}) {
+  for (const chiave of Object.keys(modifiche)) {
+    if (!Object.hasOwn(file.regole, chiave)) throw new Error(`Regola sconosciuta: ${chiave}`);
+  }
+  const valori = {};
+  for (const [chiave, regola] of Object.entries(file.regole)) {
+    valori[chiave] = chiave in modifiche ? modifiche[chiave] : regola.valore;
+    controllaRegola(chiave, regola, valori[chiave]);
+  }
+  if (valori.staccoColmoMax < valori.staccoColmo + 1) {
+    throw new Error('Lo stacco massimo dal colmo deve superare quello di base di almeno 1 mm');
+  }
+  for (const [lungo, minimo] of [['barraControlistoni', 'pezzoMinimo'], ['pannelloLungo', 'pannelloMinimo']]) {
+    if (valori[minimo] > valori[lungo] / 2) {
+      throw new Error(`«${file.regole[minimo].nome}» non può superare la metà di «${file.regole[lungo].nome}»`);
+    }
+  }
+  return valori;
+}
+
+// Quanto si allunga una misura in pianta quando si sale sulla falda.
+const fattoreFalda = pendenzaPerc => Math.sqrt(1 + (pendenzaPerc / 100) ** 2);
+function lunghezzaDaPianta(inPianta, pendenzaPerc) {
+  esigiNumero(inPianta, 'lunghezza in pianta');
+  esigiNumero(pendenzaPerc, 'pendenza in %');
+  return inPianta * fattoreFalda(pendenzaPerc);
+}
+
+// Divide lo spazio fra il primo listone e il listone di colmo.
+// 1) passo dentro min–max con lo stacco dentro 3–5 cm; 2) solo se non esiste, si taglia l'ultima fila.
+function spartisciAltezza(spazio, tegola, regole) {
+  const { passoMin, passoMax } = tegola;
+  const { staccoColmo: stacco, staccoColmoMax: staccoMax } = regole;
+  const utile = spazio - stacco; // dal primo listone all'ultimo, con lo stacco di base
+  if (utile < -EPS) throw new Error('Falda troppo corta: non ci sta neanche la prima fila');
+
+  // Meno passi possibili = meno file, senza uscire dal passo massimo.
+  const n = Math.max(0, Math.ceil((spazio - staccoMax - EPS) / passoMax));
+  if (n * passoMin <= utile + EPS) {
+    if (n === 0) return { passo: null, passi: [], stacco: spazio, taglio: 0 };
+    const passo = Math.floor(Math.min(passoMax, utile / n) + EPS);
+    const resto = utile - n * passo;
+    if (stacco + resto <= staccoMax + 2 * EPS) {
+      return { passo, passi: Array(n).fill(passo), stacco: stacco + resto, taglio: 0 };
+    }
+    // Falda molto lunga: i millimetri persi si sommano. Alcuni passi prendono 1 mm in più.
+    const lunghi = Math.min(n, Math.floor(resto + EPS));
+    const passi = Array.from({ length: n }, (_, i) => (i < lunghi ? passo + 1 : passo));
+    return { passo, passi, stacco: stacco + resto - lunghi, taglio: 0 };
+  }
+
+  // Non ci sta: ultima fila tagliata in alto. Col passo minimo il pezzo tagliato via è il più piccolo.
+  const passi = Math.ceil(utile / passoMin - EPS);
+  const ultimo = utile - (passi - 1) * passoMin;
+  return {
+    passo: passi > 1 ? passoMin : null,
+    passi: [...Array(passi - 1).fill(passoMin), ultimo],
+    stacco,
+    taglio: passi * passoMin - utile,
+    // Che stacco verrebbe senza tagliare: con una fila intera in più, o con una in meno.
+    staccoStretto: spazio - passi * passoMin,
+    staccoLargo: spazio - (passi - 1) * passoMax,
+  };
+}
+
+// Divide la larghezza in colonne. Ogni frontone prende il posto di una tegola.
+function spartisciLarghezza(larghezza, tegola, frontoni) {
+  const bordo = frontoni ? tegola.largFrontone ?? tegola.largCop : 0;
+  const colonneTegole = Math.ceil((larghezza - 2 * bordo) / tegola.largCop - EPS);
+  if (colonneTegole < 1) throw new Error('Falda troppo stretta: con i frontoni non resta posto per le tegole');
+  const taglio = colonneTegole * tegola.largCop + 2 * bordo - larghezza;
+  return { colonneTegole, colonne: colonneTegole + (frontoni ? 2 : 0), taglio: taglio < EPS ? 0 : taglio };
+}
+
+// Dati obbligatori: interi. Dati facoltativi: vuoti (null) oppure giusti.
+function controllaTegola(tegola) {
+  const chi = `${tegola.marca} ${tegola.modello}`;
+  for (const dato of ['passoMin', 'passoMax', 'largCop']) {
+    if (!(Number.isInteger(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: manca ${dato} (millimetri interi)`);
+  }
+  if (tegola.passoMin > tegola.passoMax) throw new Error(`${chi}: passoMin più grande di passoMax`);
+  for (const dato of ['lunghezza', 'pendMinPerc', 'largFrontone']) {
+    if (tegola[dato] != null && !(numero(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: ${dato} sbagliato`);
+  }
+  for (const dato of ['pzPacco', 'pzPaccoFrontone', 'pzPaccoDoppioBordo']) {
+    if (tegola[dato] != null && !(Number.isInteger(tegola[dato]) && tegola[dato] > 0)) {
+      throw new Error(`${chi}: ${dato} deve essere un numero intero`);
+    }
+  }
+}
+
+// Avvisi gialli: il calcolo si fa lo stesso, decide chi posa.
+function trovaAvvisi({ pendenzaPerc, frontoni }, tegola, regole, alto, largo) {
+  const avvisi = [];
+  const avviso = (codice, testo) => avvisi.push({ livello: 'giallo', codice, testo });
+
+  if (tegola.pendMinPerc && pendenzaPerc < tegola.pendMinPerc) {
+    let [mia, minima] = [perc(pendenzaPerc), perc(tegola.pendMinPerc)];
+    if (mia === minima) mia = `appena meno di ${minima}`;
+    avviso('pendenza', `Pendenza ${mia}: sotto il minimo della tegola (${minima}).`);
+  }
+  if (regole.ventilazione < regole.ventilazioneMin) {
+    avviso('ventilazione', `Ventilazione ${cm(regole.ventilazione)}: sotto il minimo di ${cm(regole.ventilazioneMin)}.`);
+  }
+  if (alto.taglio) {
+    const quanto = alto.taglio < 1 ? 'meno di 1 mm' : cm(alto.taglio);
+    let testo = `Ultima fila da tagliare in alto di ${quanto} e da fissare.`;
+    if (alto.staccoStretto >= Math.max(0, regole.staccoColmo - QUASI)) {
+      testo += ` Per poco: con lo stacco a ${cm(alto.staccoStretto)} non si taglia.`;
+    } else if (alto.staccoLargo <= regole.staccoColmoMax + QUASI) {
+      const massimo = cm(regole.staccoColmoMax);
+      const largo = cm(alto.staccoLargo) === massimo ? `appena più di ${massimo}` : cm(alto.staccoLargo);
+      testo += ` Per poco: con una fila in meno lo stacco è ${largo}.`;
+    }
+    avviso('ultimaFilaTagliata', testo);
+    if (alto.passi.at(-1) < regole.distanzaMinimaListoni) {
+      avviso('ultimaFilaStretta', `Ultimo listone a ${cm(alto.passi.at(-1))} dal penultimo: troppo vicino. Decidere sul posto.`);
+    }
+  }
+  if (largo.taglio) {
+    const resta = tegola.largCop - largo.taglio;
+    if (frontoni) {
+      avviso('colonnaConFrontoni', `La larghezza non torna con tegole intere: una colonna resta larga ${cm(resta)} (${cm(largo.taglio)} di troppo). Fra i frontoni può servire il doppio bordo: decidere sul posto.`);
+    } else if (resta < regole.colonnaMinima) {
+      avviso('colonnaStretta', `Dell'ultima colonna restano solo ${cm(resta)}: controllare se si può fare con una colonna in meno.`);
+    }
+  }
+  return avvisi;
+}
+
+function spartisciFalda({ lunghezza, larghezza, pendenzaPerc, frontoni }, tegola, regole) {
+  esigiNumero(lunghezza, 'lunghezza della falda');
+  esigiNumero(larghezza, 'larghezza della falda');
+  esigiNumero(pendenzaPerc, 'pendenza in %');
+  if (typeof frontoni !== 'boolean') throw new Error('Manca la scelta: frontoni Sì o No');
+  controllaTegola(tegola);
+
+  const mezzoColmo = (regole.listoneColmoLarghezza / 2) * fattoreFalda(pendenzaPerc);
+  let testa = 0; // quanto la tegola sale sopra il bordo alto del suo listone
+  if (regole.riferimentoColmo === 'tegola') {
+    esigiNumero(tegola.lunghezza, `lunghezza della tegola ${tegola.modello}`);
+    testa = tegola.lunghezza - regole.primaFila - regole.sporgenzaGronda;
+  } else if (regole.riferimentoColmo !== 'listone') {
+    throw new Error('Regola riferimentoColmo: scrivere «listone» oppure «tegola»');
+  }
+
+  const alto = spartisciAltezza(lunghezza - regole.primaFila - mezzoColmo - testa, tegola, regole);
+  const largo = spartisciLarghezza(larghezza, tegola, frontoni);
+  const file = alto.passi.length + 1;
+
+  // Segni sul tetto, dal filo dell'asse conica al bordo alto di ogni listone.
+  const posizioniListoni = [regole.primaFila];
+  for (const passo of alto.passi) posizioniListoni.push(posizioniListoni.at(-1) + passo);
+  const arrotonda = x => Math.round(x);
+
+  // Quanti passi di ogni misura, in ordine dalla gronda.
+  const gruppiPassi = [];
+  for (const passo of alto.passi.map(arrotonda)) {
+    const ultimo = gruppiPassi.at(-1);
+    if (ultimo?.passo === passo) ultimo.quanti++;
+    else gruppiPassi.push({ passo, quanti: 1 });
+  }
+
+  return {
+    lunghezza, larghezza, pendenzaPerc, frontoni,
+    superficieMq: (lunghezza * larghezza) / 1e6,
+    file,
+    passo: alto.passo,
+    gruppiPassi, // da usare per i segni: nelle falde lunghe i passi possono essere due
+    posizioniListoni: posizioniListoni.map(arrotonda),
+    staccoColmo: alto.stacco,
+    taglioUltimaFila: alto.taglio,
+    colonne: largo.colonne,
+    tegolePerFila: largo.colonneTegole,
+    taglioColonna: largo.taglio,
+    tegole: file * largo.colonneTegole,
+    frontoniSinistra: frontoni ? file : 0,
+    frontoniDestra: frontoni ? file : 0,
+    avvisi: trovaAvvisi({ pendenzaPerc, frontoni }, tegola, regole, alto, largo),
+  };
+}
+
+// Somma le falde e arrotonda i pacchi in su, sul totale del tetto.
+function contaTegole(falde, tegola, regole) {
+  if (!falde.length) throw new Error('Manca almeno una falda');
+  if (falde.some(f => f.frontoni !== falde[0].frontoni)) throw new Error('I frontoni valgono per tutto il tetto: o tutte le falde o nessuna');
+  const somma = campo => falde.reduce((tot, f) => tot + f[campo], 0);
+  const conto = (pezzi, pzPacco, nome) => {
+    if (pezzi === 0) return { pezzi: 0, pacchi: 0 };
+    // I pezzi si sanno anche se manca il dato del pacco: si dice cosa manca.
+    if (pzPacco == null) return { pezzi, pacchi: null, manca: `pezzi per pacco (${nome}) di ${tegola.marca} ${tegola.modello}` };
+    return { pezzi, pacchi: Math.ceil(pezzi / pzPacco) };
+  };
+  const conRiserva = pezzi => Math.ceil(pezzi * (1 + regole.riservaTegole / 100) - EPS);
+  return {
+    tegole: conto(conRiserva(somma('tegole')), tegola.pzPacco, 'tegole'),
+    frontoneSinistra: conto(somma('frontoniSinistra'), tegola.pzPaccoFrontone, 'frontone'),
+    frontoneDestra: conto(somma('frontoniDestra'), tegola.pzPaccoFrontone, 'frontone'),
+  };
+}
+
+module.exports = { leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, perc };
