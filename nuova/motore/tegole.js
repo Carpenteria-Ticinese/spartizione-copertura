@@ -157,7 +157,7 @@ function trovaAvvisi({ pendenzaPerc, frontoni, displuvi }, tegola, regole, alto,
     }
   }
   if (displuvi) {
-    avviso('displuvio', 'Lungo i displuvi le tegole vanno tagliate: sono contate intere. I colmi dei displuvi non sono contati.');
+    avviso('displuvio', 'Lungo i displuvi le tegole vanno tagliate: sono contate intere. Legno e tegole di colmo dei displuvi NON sono contati.');
   } else if (largo.taglio) {
     const resta = tegola.largCop - largo.taglio;
     if (frontoni) {
@@ -185,7 +185,7 @@ function spartisciFalda(falda, tegola, regole) {
   if (typeof frontoni !== 'boolean') throw new Error('Manca la scelta: frontoni Sì o No');
   controllaForma(falda);
   const displuvi = !eRettangolo(falda);
-  if (displuvi && frontoni) throw new Error('Una falda con displuvi non può avere i frontoni');
+  if (displuvi && frontoni) throw new Error('Tetto con displuvi e frontoni insieme: non ancora calcolato');
   controllaTegola(tegola);
 
   const mezzoColmo = (regole.listoneColmoLarghezza / 2) * fattoreFalda(pendenzaPerc);

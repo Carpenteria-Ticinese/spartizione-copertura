@@ -36,7 +36,7 @@ function bordiA(falda, y) {
 
 const larghezzaA = (falda, y) => {
   const { da, a } = bordiA(falda, y);
-  return a - da;
+  return Math.max(0, a - da); // in punta i decimali possono dare un filo sotto zero
 };
 
 // Quanto è lunga la falda, dalla gronda in su, alla posizione x.
@@ -46,6 +46,12 @@ function lunghezzaA(falda, x) {
   return falda.lunghezza * Math.min(lato(x, sinistra), lato(falda.larghezza - x, destra));
 }
 
+// Metri dei lati obliqui (displuvi) visti da questa falda.
+function latiDispluvio(falda) {
+  const { sinistra, destra } = rientri(falda);
+  return [sinistra, destra].filter(x => x > EPS).reduce((tot, x) => tot + Math.hypot(x, falda.lunghezza), 0) / 1000;
+}
+
 const superficieMq = falda => (falda.lunghezza * (falda.larghezza + larghezzaA(falda, falda.lunghezza))) / 2 / 1e6;
 
-module.exports = { rientri, eRettangolo, controllaForma, bordiA, larghezzaA, lunghezzaA, superficieMq };
+module.exports = { rientri, eRettangolo, controllaForma, bordiA, larghezzaA, lunghezzaA, latiDispluvio, superficieMq };

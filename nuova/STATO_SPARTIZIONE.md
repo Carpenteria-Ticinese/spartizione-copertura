@@ -35,8 +35,9 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Lunghezza della falda: dal filo dell'asse conica al centro del colmo, sul tetto. Anche gli sporti sul tetto.
 - Prove: `node --test nuova/prove/*.prova.js`
 
-- Displuvi: ogni tegola toccata dal displuvio conta intera. Colmi e listoni dei displuvi non sono contati.
-- La regola m² × 3 + 10 % dà più metri del calcolo vero con Pada: nei 5 esempi dal 10 al 22 % in più.
+- Displuvi: ogni tegola toccata dal displuvio conta intera. Legno e tegole di colmo dei displuvi NON sono contati: l'uscita ufficio lo dice e dà i metri.
+- Non ancora calcolato: tetto con displuvi e frontoni insieme; casa che finisce prima del colmo.
+- La regola m² × 3 + 10 % dà più metri del calcolo vero con Pada: nei 5 esempi dal 10 al 20 % in più.
 
 ## DA CONFERMARE (non inventato, segnato nei dati)
 - Colmo: i 3 cm vanno al bordo alto dell'ultimo listone o alla testa della tegola?
@@ -44,6 +45,8 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Chiodi: dove si giuntano due listoni ne basta 1 o ne servono 2? Oggi 1.
 - Riserva di legno: oggi nessuna.
 - Soglie degli avvisi: colonna sotto 6 cm, listoni sotto 10 cm, controlistoni sotto 6 cm.
+- Displuvi: che legno si mette e quanto.
+- Listoni e controlistoni larghi 5 cm (serve solo per i tagli obliqui).
 - Nelskamp: modello e scheda. Nell'app di oggi non c'è.
 - Larghezza vera del frontone e del doppio bordo; quando serve il doppio bordo.
 - Riserva di tegole (oggi 0 %).

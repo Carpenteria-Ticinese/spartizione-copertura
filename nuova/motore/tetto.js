@@ -8,18 +8,28 @@ const numero = (x, decimali = 0) => x.toFixed(decimali).replace('.', ',');
 
 // tetto = { pendenzaPerc, frontoni, colmo, falde: [{ nome, lunghezza | lunghezzaInPianta, larghezza,
 //           larghezzaColmo, rientroSinistra, sportoGronda, sportoSinistra, sportoDestra, pendenzaPerc }] }
+const CAMPI_FALDA = ['nome', 'lunghezza', 'lunghezzaInPianta', 'larghezza', 'larghezzaColmo', 'rientroSinistra',
+  'sportoGronda', 'sportoSinistra', 'sportoDestra', 'pendenzaPerc'];
+
 function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   if (!Array.isArray(tetto.falde) || !tetto.falde.length) throw new Error('Manca almeno una falda');
   const regole = leggiRegole(regoleFile, modifiche);
   const falde = tetto.falde.map((f, i) => {
-    const nome = f.nome ?? `Falda ${i + 1}`;
+    const nome = f?.nome ?? `Falda ${i + 1}`;
+    if (!f || typeof f !== 'object') throw new Error(`${nome}: mancano le misure`);
+    const ignoto = Object.keys(f).find(k => !CAMPI_FALDA.includes(k));
+    if (ignoto) throw new Error(`${nome}: dato sconosciuto «${ignoto}»`);
     if (f.lunghezza !== undefined && f.lunghezzaInPianta !== undefined) {
       throw new Error(`${nome}: scrivere la lunghezza sul tetto oppure in pianta, non tutte e due`);
     }
     const pendenzaPerc = f.pendenzaPerc ?? tetto.pendenzaPerc;
-    const lunghezza = f.lunghezzaInPianta === undefined ? f.lunghezza : lunghezzaDaPianta(f.lunghezzaInPianta, pendenzaPerc);
-    const misure = { ...f, nome, lunghezza, pendenzaPerc, frontoni: tetto.frontoni };
-    return { ...misure, ...spartisciFalda(misure, tegola, regole) };
+    try {
+      const lunghezza = f.lunghezzaInPianta === undefined ? f.lunghezza : lunghezzaDaPianta(f.lunghezzaInPianta, pendenzaPerc);
+      const misure = { ...f, nome, lunghezza, pendenzaPerc, frontoni: tetto.frontoni };
+      return { ...misure, ...spartisciFalda(misure, tegola, regole) };
+    } catch (errore) {
+      throw new Error(`${nome}: ${errore.message}`);
+    }
   });
   const conto = contaTegole(falde, tegola, regole);
   const quantita = calcolaQuantita({ falde, colmo: tetto.colmo }, regole);
@@ -34,12 +44,13 @@ function uscitaCantiere(f) {
     ['File', numero(f.file)],
     ['Passo dei listoni, dalla gronda', passi],
     ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica`],
-    ['Stacco dal listone di colmo', cm(f.staccoColmo)],
+    [f.larghezzaColmo === 0 ? 'Stacco in punta' : 'Stacco dal listone di colmo', cm(f.staccoColmo)],
     ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni)` : numero(f.colonne)],
     ['Taglio ultima fila', f.taglioUltimaFila ? `${cm(f.taglioUltimaFila)} in alto` : 'nessuno'],
     ['Taglio ultima colonna', f.displuvi ? 'lungo i displuvi' : f.taglioColonna ? cm(f.taglioColonna) : 'nessuno'],
     ['Segni dei listoni dal filo dell\'asse conica', f.posizioniListoni.map(p => cm(p).replace(' cm', '')).join(' · ') + ' cm'],
   ];
+  if (f.displuvi) righe.splice(6, 0, ['Tegole per fila, dalla gronda', f.tegoleFile.join(' · ')]);
   return { nome: f.nome, righe, avvisi: f.avvisi.map(a => a.testo) };
 }
 
@@ -54,7 +65,7 @@ function uscitaUfficio(conto, q) {
     righe.push(['Frontone sinistra', numero(conto.frontoneSinistra.pezzi), 'pezzi', pacchi(conto.frontoneSinistra)]);
     righe.push(['Frontone destra', numero(conto.frontoneDestra.pezzi), 'pezzi', pacchi(conto.frontoneDestra)]);
   }
-  const barre = (nome, x) => [nome, numero(x.barre), `barre da ${numero(x.lunghezzaBarra / 1000)} m`, `${numero(x.metri, 1)} m`];
+  const barre = (nome, x) => [nome, numero(x.barre), `barre da ${String(x.lunghezzaBarra / 1000).replace('.', ',')} m`, `${numero(x.metri, 1)} m`];
   righe.push(
     barre('Listoni', q.listoni),
     barre('Controlistoni', q.controlistoni),
@@ -69,6 +80,10 @@ function uscitaUfficio(conto, q) {
     ['Ganci paraneve', numero(q.ganciParaneve), 'pezzi', ''],
     ['Controllo listoni (m² × 3 + 10 %)', numero(q.listoni.metriRegola, 1), 'm', `differenza ${numero(q.listoni.differenzaRegola, 1)} m`],
   );
+  if (q.latiDispluvioMetri) {
+    righe.push(['⚠ Lati lungo i displuvi', numero(q.latiDispluvioMetri, 1), 'm',
+      'NON contati: legno e tegole di colmo dei displuvi. Ogni displuvio è misurato due volte, una per falda']);
+  }
   return righe;
 }
 

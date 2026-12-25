@@ -57,6 +57,14 @@
       "fonte": "DA CONFERMARE",
       "limiti": [0, 300]
     },
+    "listoneLarghezza": {
+      "nome": "Larghezza del listone",
+      "valore": 50,
+      "unita": "mm",
+      "frase": "Serve per i tagli obliqui lungo i displuvi: si misura il lato più lungo.",
+      "fonte": "DA CONFERMARE",
+      "limiti": [20, 120]
+    },
     "colonnaMinima": {
       "nome": "Colonna minima",
       "valore": 60,
@@ -104,6 +112,14 @@
       "frase": "Se l'ultimo spazio è più stretto di 6 cm, l'ultimo controlistone si sposta sul bordo invece di aggiungerne uno.",
       "fonte": "DA CONFERMARE",
       "limiti": [0, 200]
+    },
+    "controlistoneLarghezza": {
+      "nome": "Larghezza del controlistone",
+      "valore": 50,
+      "unita": "mm",
+      "frase": "Serve per i tagli obliqui lungo i displuvi: si misura il lato più lungo.",
+      "fonte": "DA CONFERMARE",
+      "limiti": [20, 120]
     },
     "barraControlistoni": {
       "nome": "Barra controlistoni",

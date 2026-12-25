@@ -4,7 +4,7 @@
 // Le regole arrivano da leggiRegole, che le ha già controllate.
 'use strict';
 
-const { rientri, controllaForma, bordiA, larghezzaA, lunghezzaA, superficieMq: mqFalda } = require('./forma.js');
+const { rientri, controllaForma, bordiA, larghezzaA, lunghezzaA, latiDispluvio, superficieMq: mqFalda } = require('./forma.js');
 
 const EPS = 1e-6;
 const inSu = x => Math.max(0, Math.ceil(x - EPS));
@@ -108,12 +108,13 @@ function contaRotoli(superfici, regole) {
 
 // La parte di falda sopra la casa, senza sporti.
 function soloCasa(falda) {
+  const chi = falda.nome ? `${falda.nome}: ` : '';
   for (const sporto of ['sportoGronda', 'sportoSinistra', 'sportoDestra']) {
-    esigi(Number.isFinite(falda[sporto]) && falda[sporto] >= 0, `Manca o è sbagliato lo sporto: ${sporto} (0 se non c'è)`);
+    esigi(Number.isFinite(falda[sporto]) && falda[sporto] >= 0, `${chi}manca o è sbagliato lo sporto: ${sporto} (0 se non c'è)`);
   }
   const { sinistra, destra } = rientri(falda);
   esigi(!(sinistra && falda.sportoSinistra) && !(destra && falda.sportoDestra),
-    'Dal lato di un displuvio lo sporto laterale è 0: basta lo sporto di gronda');
+    `${chi}dal lato di un displuvio lo sporto laterale è 0: basta lo sporto di gronda`);
   const laterali = falda.sportoSinistra + falda.sportoDestra;
   const casa = {
     lunghezza: falda.lunghezza - falda.sportoGronda,
@@ -121,7 +122,7 @@ function soloCasa(falda) {
     larghezzaColmo: larghezzaA(falda, falda.lunghezza) - laterali,
     rientroSinistra: sinistra * (1 - falda.sportoGronda / falda.lunghezza),
   };
-  esigi(casa.lunghezza > 0 && casa.larghezza > 0 && casa.larghezzaColmo >= 0, 'Gli sporti sono più grandi della falda');
+  esigi(casa.lunghezza > 0 && casa.larghezza > 0 && casa.larghezzaColmo >= 0, `${chi}gli sporti sono più grandi della falda, o la casa finisce prima del colmo (non ancora calcolato)`);
   return casa;
 }
 
@@ -143,10 +144,14 @@ function calcolaQuantita({ falde, colmo }, regole) {
   const superficieMq = mq(falde);
 
   const controlistoni = falde.map(f => posizioniControlistoni(f.larghezza, regole.interasseControlistoni, regole.distanzaMinimaControlistoni));
-  const fileControlistoni = falde.flatMap((f, i) => controlistoni[i].map(x => lunghezzaA(f, x)).filter(l => l > EPS));
-  // Per ogni fila di tegole: dove il listone appoggia, bordi compresi.
+  // Lungo i displuvi il taglio è obliquo: conta il lato più lungo del pezzo.
+  const mezzo = regole.controlistoneLarghezza / 2;
+  const fileControlistoni = falde.flatMap((f, i) => controlistoni[i]
+    .filter(x => lunghezzaA(f, x) > EPS)
+    .map(x => Math.max(...[x - mezzo, x, x + mezzo].filter(p => p >= 0 && p <= f.larghezza).map(p => lunghezzaA(f, p)))));
+  // Per ogni fila di tegole: dove il listone appoggia, bordi compresi. Il bordo basso del listone è il più lungo.
   const appoggi = falde.flatMap((f, i) => f.posizioniListoni.map(y => {
-    const { da, a } = bordiA(f, y);
+    const { da, a } = bordiA(f, y - regole.listoneLarghezza);
     return [da, ...controlistoni[i].filter(x => x > da + EPS && x < a - EPS), a];
   }));
   const taglio = tagliaBarre(fileControlistoni, regole.barraControlistoni, regole.pezzoMinimo);
@@ -184,6 +189,7 @@ function calcolaQuantita({ falde, colmo }, regole) {
     })),
     teloSottotetto: contaRotoli(falde, regole),
     frenoVapore: contaRotoli(superfici(regole.frenoVaporeDove), regole),
+    latiDispluvioMetri: somma(falde.map(latiDispluvio)),
     ganciParaneve: inSu(superficieMq * regole.ganciPerMq),
   };
 }

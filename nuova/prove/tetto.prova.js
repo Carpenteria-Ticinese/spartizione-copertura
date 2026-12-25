@@ -45,12 +45,14 @@ test('triangolo: legno, isolante, teli', () => {
   const q = tetto({ falde: [TRIANGOLO] }).quantita;
   assert.equal(q.superficieMq, 12.84); // 4,00 × 6,42 / 2
   // Controlistoni a 60, 120 … 600 (negli angoli sono lunghi zero): 10 file.
-  // 0,748+1,495+2,243+2,991+3,738+3,514+2,766+2,019+1,271+0,523 = 21,31 m. In barre da 5 m: 5.
+  // 0,748+1,495+2,243+2,991+3,738+3,514+2,766+2,019+1,271+0,523 = 21,31 m al centro.
+  // Taglio obliquo: il lato lungo sta 25 mm più in là → 25 × 4000/3210 = 31 mm in più a pezzo → 21,62 m. In barre da 5 m: 5.
   assert.equal(q.controlistoni.file, 10);
-  assert.equal(Math.round(q.controlistoni.metri * 100) / 100, 21.31);
+  assert.equal(Math.round(q.controlistoni.metri * 100) / 100, 21.62);
   assert.equal(q.controlistoni.barre, 5);
-  // Listoni: 12 × 6420 − 1,605 × (somma delle posizioni 26760) = 34090 mm.
-  assert.equal(Math.round(q.listoni.metri * 100) / 100, 34.09);
+  // Listoni: 12 × 6420 − 1,605 × (somma delle posizioni 26760) = 34090 mm al bordo alto.
+  // Il bordo basso, 50 mm più giù, è più lungo: 12 × 50 × 1,605 = 963 → 35053 mm.
+  assert.equal(Math.round(q.listoni.metri * 100) / 100, 35.05);
   // Incroci per fila, bordi compresi: 12 11 10 9 8 7 6 6 4 4 2 2.
   assert.equal(q.chiodi, 81);
   // Pannelli, file lunghe 642, 546, 449, 353, 257, 161 cm: 6+4+4+3+2+2 = 21; punta 64 × 40 cm: 1. In tutto 22.
@@ -60,12 +62,25 @@ test('triangolo: legno, isolante, teli', () => {
   assert.equal(q.ganciParaneve, 26); // 25,68
 });
 
+test('padiglione 10 × 7 m al 70 %: listoni misurati sul lato lungo, 51 barre', () => {
+  // Contate dal controllore separato con un suo conto (al bordo alto ne uscivano 49: scarso).
+  const t = (larghezza, larghezzaColmo) => ({ lunghezzaInPianta: 3500, larghezza, larghezzaColmo, ...senzaSporti });
+  const r = tetto({ pendenzaPerc: 70, colmo: 3000, falde: [t(10000, 3000), t(10000, 3000), t(7000, 0), t(7000, 0)] });
+  assert.equal(r.quantita.listoni.barre, 51);
+  assert.deepEqual(r.falde[0].tegoleFile, [47, 45, 43, 40, 37, 35, 32, 29, 27, 24, 21, 19]);
+  assert.deepEqual(r.falde[2].tegoleFile, [33, 31, 29, 26, 23, 21, 18, 15, 13, 10, 7, 5]);
+});
+
 test('padiglione 12 × 8 m: la superficie è la pianta × 1,156', () => {
   // Trapezi: gronda 12, colmo 4, rientro 4. Triangoli: gronda 8. In pianta 4 m di profondità. 96 m² × 1,15603 = 110,98.
   const trapezio = { lunghezzaInPianta: 4000, larghezza: 12000, larghezzaColmo: 4000, ...senzaSporti };
   const triangolo = { lunghezzaInPianta: 4000, larghezza: 8000, larghezzaColmo: 0, ...senzaSporti };
   const r = tetto({ colmo: 4000, falde: [trapezio, trapezio, triangolo, triangolo] });
   assert.equal(Math.round(r.quantita.superficieMq * 100) / 100, 110.98);
+  // Lato del displuvio: √(4,000² + 4,624²) = 6,114 m. Otto lati = 48,9 m. L'ufficio deve sapere che il legno lì manca.
+  const riga = r.ufficio.find(x => /displuvi/i.test(x[0]));
+  assert.equal(riga[1], '48,9');
+  assert.match(riga[3], /NON contati/);
   for (const f of r.falde) {
     // Le tegole devono coprire la falda, ma restare sotto il rettangolo intero.
     assert.ok(f.tegole * 0.214 * 0.355 >= f.superficieMq && f.tegole < f.file * f.colonne);
@@ -87,7 +102,27 @@ test('trapezio con un lato dritto', () => {
   assert.equal(r.falde[0].tegole, 281);
 });
 
+test('triangolo storto con decimali: si calcola', () => {
+  assert.ok(tetto({ falde: [{ lunghezza: 4000, larghezza: 3000, larghezzaColmo: 0, rientroSinistra: 29.2, ...senzaSporti }] }).quantita.superficieMq > 5.99);
+});
+
+test('ogni falda può avere la sua pendenza', () => {
+  const f = { lunghezzaInPianta: 4000, larghezza: 5000, ...senzaSporti };
+  const r = tetto({ falde: [f, { ...f, pendenzaPerc: 75 }] });
+  assert.equal(Math.round(r.falde[1].lunghezza), 5000); // triangolo 3-4-5
+});
+
+test('ufficio: la misura della barra non si arrotonda', () => {
+  const testo = JSON.stringify(tetto({ falde: [TRIANGOLO] }, { barraListoni: 4500, barraControlistoni: 2500, barraColmo: 6400 }).ufficio);
+  for (const b of ['4,5', '2,5', '6,4']) assert.match(testo, new RegExp(`barre da ${b} m`));
+});
+
 test('forme impossibili: errore', () => {
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, sportoDestra: 500 }] }), /Triangolo.*displuvio/);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezzacolmo: 0 }] }), /larghezzacolmo/);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, frontoni: true }] }), /frontoni/);
+  assert.throws(() => tetto({ falde: [null] }), /Falda 1/);
+  assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezza: -1 }] }), /Triangolo/);
   assert.throws(() => tetto({ frontoni: true, falde: [TRIANGOLO] }), /frontoni/i);
   assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezzaColmo: 7000 }] }), /colmo/);
   assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezzaColmo: '0' }] }), /colmo/);
