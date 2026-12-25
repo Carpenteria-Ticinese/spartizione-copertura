@@ -2,6 +2,9 @@
 
 - 24.12.2026 — Ramo creato dal Direttore.
 - 25.12.2026 11:26 — ORDINE 25.12 11:10 letto. Sessione cloud partita dal pezzo 1.
+- 25.12.2026 — ORDINE 25.12 11:10 fatto. **Pezzi 1–5 finiti. FERMO.** Aspetto le 3 risposte di Umberto (`PER_UMBERTO_SPARTIZIONE.md`).
+- Prossimo pezzo: mettere le risposte nelle regole, poi l'interfaccia con Umberto.
+- Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Non ricontrollato da un altro.
 
 ## Pezzi
 | Pezzo | Stato |
@@ -9,8 +12,8 @@
 | 1. Analisi app di oggi e dati | FATTO. Controllo separato: prima NO (regole mancanti), corretto, poi SÌ |
 | 2. Motore tegole (`motore/tegole.js`) | FATTO. Controlli: prima NO (colonne strette, regole sbagliate accettate, 1 mm oltre il passo), corretto, poi SÌ copritetto e SÌ programmatore |
 | 3. Motore quantità (`motore/quantita.js`) | FATTO. Controlli: prima NO (blocco con certi valori, controlistone doppio), corretto, poi SÌ carpentiere e SÌ programmatore |
-| 4. Più falde e padiglione (`motore/tetto.js`, `motore/forma.js`) | scritto, prove verdi, controllo separato in corso |
-| 5. Pagina di prova (`prova.html`, si rifà con `node nuova/crea_prova.js`) | scritta, controllo separato in corso |
+| 4. Più falde e padiglione (`motore/tetto.js`, `motore/forma.js`) | FATTO. Controlli: prima NO (listoni scarsi sui displuvi, legno mancante non detto), corretto, poi SÌ copritetto e SÌ programmatore |
+| 5. Pagina di prova (`prova.html`, si rifà con `node nuova/crea_prova.js`) | FATTO. SÌ copritetto e SÌ programmatore |
 
 ## Pezzo 1 — Perché i numeri di oggi sono sbagliati
 App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.

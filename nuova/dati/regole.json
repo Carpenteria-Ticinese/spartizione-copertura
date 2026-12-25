@@ -337,7 +337,7 @@
       "nome": "Strati di isolante",
       "valore": ["casa", "tutta"],
       "unita": "casa / tutta",
-      "frase": "Quasi sempre 2 strati: il primo solo sopra la casa (senza sporto), il secondo su tutta la superficie.",
+      "frase": "Quasi sempre 2 strati: il primo solo sopra la casa (senza sporto), il secondo su tutta la superficie. Elenco vuoto = niente isolante.",
       "fonte": "Umberto",
       "scelte": ["casa", "tutta"]
     }

@@ -63,6 +63,14 @@ function barreListoni(file, barra) {
   return barre;
 }
 
+// Il punto più lungo della falda fra due x: agli spigoli, oppure dove finisce un displuvio.
+function lunghezzaMassima(falda, da, a) {
+  const { sinistra, destra } = rientri(falda);
+  const [inizio, fine] = [Math.max(0, da), Math.min(falda.larghezza, a)];
+  const cime = [sinistra, falda.larghezza - destra].filter(x => x > inizio && x < fine);
+  return Math.max(...[inizio, fine, ...cime].map(x => lunghezzaA(falda, x)));
+}
+
 // Viti (o gommini) su un pezzo: prima e ultima vicino alle teste, le altre al passo.
 const pezziAlPasso = (pezzo, passo, testa) => Math.max(2, inSu((pezzo - 2 * testa) / passo) + 1);
 
@@ -148,7 +156,7 @@ function calcolaQuantita({ falde, colmo }, regole) {
   const mezzo = regole.controlistoneLarghezza / 2;
   const fileControlistoni = falde.flatMap((f, i) => controlistoni[i]
     .filter(x => lunghezzaA(f, x) > EPS)
-    .map(x => Math.max(...[x - mezzo, x, x + mezzo].filter(p => p >= 0 && p <= f.larghezza).map(p => lunghezzaA(f, p)))));
+    .map(x => lunghezzaMassima(f, x - mezzo, x + mezzo)));
   // Per ogni fila di tegole: dove il listone appoggia, bordi compresi. Il bordo basso del listone è il più lungo.
   const appoggi = falde.flatMap((f, i) => f.posizioniListoni.map(y => {
     const { da, a } = bordiA(f, y - regole.listoneLarghezza);

@@ -148,3 +148,11 @@ test('la pagina di prova è aggiornata, senza gradi e senza buchi', () => {
   assert.equal(salvata, pagina(), 'rilanciare: node nuova/crea_prova.js');
   assert.doesNotMatch(salvata, /°|NaN|undefined|null|https?:/);
 });
+
+test('controlistone sotto la punta: si misura fino alla punta', () => {
+  // Caso trovato dal controllore separato: 61,324 m col suo conto (al centro e agli spigoli usciva 61,304).
+  const borgo = tegole.find(t => t.id === 'wierer-coppo-del-borgo');
+  const falda = { lunghezza: 8570.9, larghezza: 8477.8, larghezzaColmo: 0, rientroSinistra: 6014.4, ...senzaSporti };
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [falda] }, borgo, regoleFile);
+  assert.equal(r.quantita.controlistoni.metri.toFixed(3), '61.324');
+});
