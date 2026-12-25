@@ -3,8 +3,8 @@
 - 24.12.2026 — Ramo creato dal Direttore.
 - 25.12.2026 11:26 — ORDINE 25.12 11:10 letto. Sessione cloud partita dal pezzo 1.
 - 25.12.2026 — ORDINE 25.12 11:10 fatto. Pezzi 1–5 finiti.
-- 25.12.2026 — ORDINE 25.12 12:05 letto e scritto: stacco alla testa della tegola, frontoni e doppio bordo ZZ, larghezza che torna o no, pacchi ZZ. Riserva 3 % (Umberto, in chat). Controllo separato in corso.
-- Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Non ricontrollato da un altro.
+- 25.12.2026 — ORDINE 25.12 12:05 letto e scritto: stacco alla testa della tegola, frontoni e doppio bordo ZZ, larghezza che torna o no, pacchi ZZ. Riserva 3 % (Umberto, in chat). Controlli: SÌ copritetto; programmatore prima NO (prima fila più lunga della tegola), corretto, ricontrollo in corso.
+- Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Poi SÌ copritetto e SÌ programmatore.
 
 ## Pezzi
 | Pezzo | Stato |

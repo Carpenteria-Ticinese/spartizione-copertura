@@ -33,11 +33,12 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   });
   const conto = contaTegole(falde, tegola, regole);
   const quantita = calcolaQuantita({ falde, colmo: tetto.colmo }, regole);
-  return { falde, conto, quantita, cantiere: falde.map(uscitaCantiere), ufficio: uscitaUfficio(conto, quantita, regole.riservaTegole) };
+  return { falde, conto, quantita, cantiere: falde.map(f => uscitaCantiere(f, regole)), ufficio: uscitaUfficio(falde, conto, quantita, regole.riservaTegole) };
 }
 
 // Uscita per il cantiere: una falda, righe [voce, valore].
-function uscitaCantiere(f) {
+function uscitaCantiere(f, regole) {
+  const staccoDa = `Stacco fra listone di colmo e ${regole.riferimentoColmo === 'tegola' ? 'testa della tegola' : 'ultimo listone'}`;
   const doppio = f.doppioBordo ? ' + 1 doppio bordo accanto al frontone sinistro' : '';
   const scarto = f.scartoLarghezza;
   let larghezza = ['Taglio ultima colonna', f.displuvi ? 'lungo i displuvi' : f.taglioColonna ? cm(f.taglioColonna) : 'nessuno'];
@@ -51,7 +52,7 @@ function uscitaCantiere(f) {
     ['File', numero(f.file)],
     ['Passo dei listoni, dalla gronda', passi],
     ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica`],
-    [f.larghezzaColmo === 0 ? 'Stacco in punta' : 'Stacco dal listone di colmo', cm(f.staccoColmo)],
+    [f.larghezzaColmo === 0 ? 'Stacco in punta' : staccoDa, cm(f.staccoColmo)],
     ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni${doppio})` : numero(f.colonne)],
     ['Taglio ultima fila', f.taglioUltimaFila ? `${cm(f.taglioUltimaFila)} in alto` : 'nessuno'],
     larghezza,
@@ -62,7 +63,7 @@ function uscitaCantiere(f) {
 }
 
 // Uscita per l'ufficio: righe [voce, quantità, unità, nota].
-function uscitaUfficio(conto, q, riservaPerc) {
+function uscitaUfficio(falde, conto, q, riservaPerc) {
   const pacchi = c => (c.manca ? `manca: ${c.manca}` : `${c.pacchi} pacchi`);
   const righe = [
     ['Superficie del tetto', numero(q.superficieMq, 2), 'm²', ''],
@@ -90,6 +91,11 @@ function uscitaUfficio(conto, q, riservaPerc) {
     ['Ganci paraneve', numero(q.ganciParaneve), 'pezzi', ''],
     ['Controllo listoni (m² × 3 + 10 %)', numero(q.listoni.metriRegola, 1), 'm', `differenza ${numero(q.listoni.differenzaRegola, 1)} m`],
   );
+  // Tegole e doppi bordi dipendono da come si aggiusta lo sporto: l'ufficio deve saperlo prima di ordinare.
+  for (const f of falde) {
+    const a = f.avvisi.find(x => x.codice === 'larghezzaNonTorna');
+    if (a) righe.push([`⚠ ${f.nome}: larghezza`, '', '', a.testo]);
+  }
   if (q.latiDispluvioMetri) {
     righe.push(['⚠ Lati lungo i displuvi', numero(q.latiDispluvioMetri, 1), 'm',
       'NON contati: legno e tegole di colmo dei displuvi. Ogni displuvio è misurato due volte, una per falda']);

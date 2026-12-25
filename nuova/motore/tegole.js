@@ -8,6 +8,7 @@ const { eRettangolo, controllaForma, bordiA, superficieMq } = require('./forma.j
 const EPS = 1e-6;
 const QUASI = 10; // mm: sotto questa differenza si dice che il taglio è «per poco»
 const cm = mm => (Math.round(mm) / 10).toString().replace('.', ',') + ' cm';
+const misura = mm => (mm < 1 ? 'meno di 1 mm' : cm(mm));
 const perc = p => (Math.round(p * 10) / 10).toString().replace('.', ',') + ' %';
 
 function esigiNumero(valore, nome) {
@@ -124,6 +125,7 @@ function spartisciLarghezza(larghezza, tegola, frontoni, gioco) {
   };
   const piuVicina = prove => prove.reduce((a, b) => (Math.abs(b.scarto) < Math.abs(a.scarto) - EPS ? b : a));
   const senza = prova(false);
+  if (!senza.length) throw new Error('Falda troppo stretta: con i frontoni non resta posto per le tegole');
   const con = tegola.largDoppioBordo ? prova(true) : [];
   for (const prove of [senza, con]) {
     if (prove.length && Math.abs(piuVicina(prove).scarto) <= gioco + EPS) return { ...piuVicina(prove), torna: true, taglio: 0 };
@@ -161,12 +163,14 @@ function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, alto, largo) {
     if (mia === minima) mia = `appena meno di ${minima}`;
     avviso('pendenza', `Pendenza ${mia}: sotto il minimo della tegola (${minima}).`);
   }
+  if (!tegola.primaFilaConfermata) {
+    avviso('primaFila', `Prima fila a ${cm(regole.primaFila)}: non è confermata per questa tegola. Controllare prima di segnare i listoni.`);
+  }
   if (regole.ventilazione < regole.ventilazioneMin) {
     avviso('ventilazione', `Ventilazione ${cm(regole.ventilazione)}: sotto il minimo di ${cm(regole.ventilazioneMin)}.`);
   }
   if (alto.taglio) {
-    const quanto = alto.taglio < 1 ? 'meno di 1 mm' : cm(alto.taglio);
-    let testo = `Ultima fila da tagliare in alto di ${quanto} e da fissare.`;
+    let testo = `Ultima fila da tagliare in alto di ${misura(alto.taglio)} e da fissare.`;
     if (alto.staccoStretto >= Math.max(0, regole.staccoColmo - QUASI)) {
       testo += ` Per poco: con lo stacco a ${cm(alto.staccoStretto)} non si taglia.`;
     } else if (alto.staccoLargo <= regole.staccoColmoMax + QUASI) {
@@ -182,9 +186,9 @@ function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, alto, largo) {
   if (displuvi) {
     avviso('displuvio', 'Lungo i displuvi le tegole vanno tagliate: sono contate intere. Legno e tegole di colmo dei displuvi NON sono contati.');
   } else if (!largo.torna) {
-    const come = p => `${p.tegole} tegole per fila, ${p.doppioBordo ? 'con' : 'senza'} doppio bordo`;
-    const stringi = largo.stringi ? `, oppure stringerlo di ${cm(largo.stringi.scarto)} (${come(largo.stringi)})` : '';
-    avviso('larghezzaNonTorna', `Con i frontoni la larghezza non torna: allargare lo sporto laterale di ${cm(largo.taglio)} (${come(largo)})${stringi}. Tagliare una tegola è l'ultima scelta.`);
+    const come = p => `${p.tegole} ${p.tegole === 1 ? 'tegola' : 'tegole'} per fila, ${p.doppioBordo ? 'con' : 'senza'} doppio bordo`;
+    const stringi = largo.stringi ? `, oppure stringerlo di ${misura(largo.stringi.scarto)} (${come(largo.stringi)})` : '';
+    avviso('larghezzaNonTorna', `Con i frontoni la larghezza non torna: allargare lo sporto laterale di ${misura(largo.taglio)} in tutto, i due lati insieme (${come(largo)})${stringi}. Tagliare una tegola è l'ultima scelta.`);
   } else if (largo.taglio) {
     const resta = tegola.largCop - largo.taglio;
     if (resta < regole.colonnaMinima) {
@@ -214,8 +218,8 @@ function spartisciFalda(falda, tegola, regole) {
   controllaTegola(tegola);
 
   if (frontoni) {
-    for (const lato of ['Sinistra', 'Destra']) {
-      esigiNumero(tegola[`largFrontone${lato}`], `larghezza del frontone ${lato.toLowerCase()} di ${tegola.marca} ${tegola.modello}`);
+    for (const [lato, nome] of [['Sinistra', 'sinistro'], ['Destra', 'destro']]) {
+      esigiNumero(tegola[`largFrontone${lato}`], `larghezza del frontone ${nome} di ${tegola.marca} ${tegola.modello}`);
     }
   }
 
@@ -224,6 +228,9 @@ function spartisciFalda(falda, tegola, regole) {
   if (regole.riferimentoColmo === 'tegola') {
     esigiNumero(tegola.lunghezza, `lunghezza della tegola ${tegola.marca} ${tegola.modello}`);
     testa = tegola.lunghezza - regole.primaFila - regole.sporgenzaGronda;
+    if (testa < 0) {
+      throw new Error(`La tegola ${tegola.marca} ${tegola.modello} (${cm(tegola.lunghezza)}) non arriva al suo listone: prima fila ${cm(regole.primaFila)} + sporgenza ${cm(regole.sporgenzaGronda)}`);
+    }
   } else if (regole.riferimentoColmo !== 'listone') {
     throw new Error('Regola riferimentoColmo: scrivere «listone» oppure «tegola»');
   }

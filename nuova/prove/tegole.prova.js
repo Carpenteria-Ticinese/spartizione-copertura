@@ -68,7 +68,7 @@ test('frontoni: la larghezza non torna → avviso con quanto allargare o stringe
   assert.equal(f.doppioBordo, false);
   vicino(f.taglioColonna, 92);
   const testo = f.avvisi.find(a => a.codice === 'larghezzaNonTorna').testo;
-  assert.match(testo, /allargare lo sporto laterale di 9,2 cm \(39 tegole per fila, senza doppio bordo\)/);
+  assert.match(testo, /allargare lo sporto laterale di 9,2 cm in tutto, i due lati insieme \(39 tegole per fila, senza doppio bordo\)/);
   assert.match(testo, /stringerlo di 6,4 cm \(37 tegole per fila, con doppio bordo\)/);
   assert.match(testo, /ultima scelta/i);
 });
@@ -114,7 +114,33 @@ test('larghezze contro-calcolate a tentativi', () => {
   }
 });
 
+test('prima fila più lunga della tegola: errore, non un listone dentro il colmo', () => {
+  // 450 + 25 = 475 > 423: la tegola non arriva al suo listone.
+  for (const primaFila of [420, 450]) {
+    assert.throws(() => falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila })), /non arriva al suo listone/);
+  }
+  // Con 330 la testa sale 423 − 355 = 68. Utile 6000 − 330 − 34,7 − 68 − 30 = 5537,3 → 346, stacco 31,3.
+  const f = falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila: 330 }));
+  assert.equal(f.passo, 346);
+  vicino(f.staccoColmo, 31.3);
+});
+
+test('prima fila non confermata per la tegola: avviso', () => {
+  const ha = id => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, tegole.find(t => t.id === id), R)
+    .avvisi.some(a => a.codice === 'primaFila');
+  assert.equal(ha('zz-arteso'), true);
+  assert.equal(ha('zz-pada'), false);
+});
+
+test('falda strettissima e scarti minimi: testi giusti', () => {
+  assert.throws(() => falda(6000, 446.0001, { frontoni: true }, R), /troppo stretta/);
+  const testo = f => f.avvisi.find(a => a.codice === 'larghezzaNonTorna').testo;
+  assert.match(testo(falda(6000, 9006.1, { frontoni: true }, leggiRegole(regoleFile, { giocoLaterale: 0 }))), /stringerlo di meno di 1 mm/);
+  assert.match(testo(falda(6000, 500, { frontoni: true }, R)), /1 tegola per fila/);
+});
+
 test('dati mancanti: errore chiaro, non un numero', () => {
+  assert.throws(() => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: true }, { ...pada, largFrontoneDestra: null }, R), /frontone destro/);
   const con = (id, frontoni) => () => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni }, tegole.find(t => t.id === id), R);
   assert.throws(con('wierer-doppia-romana', false), /lunghezza della tegola/);
   assert.throws(con('zz-monteso', true), /larghezza del frontone/);

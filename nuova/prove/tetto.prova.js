@@ -38,6 +38,13 @@ test('regole vere: esempio 1 della pagina, riserva su una riga sua', () => {
   assert.equal(riga('Doppio bordo'), undefined);
 });
 
+test('larghezza che non torna: lo sa anche l\'ufficio', () => {
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: true, colmo: 8700, falde: [{ nome: 'Nord', lunghezza: 6000, larghezza: 8700, ...senzaSporti }] },
+    pada, regoleFile, { riservaTegole: 7.5 });
+  assert.match(r.ufficio.find(x => /Nord/.test(x[0]))[3], /allargare/);
+  assert.ok(r.ufficio.some(x => x[0] === 'Riserva di tegole 7,5 %'));
+});
+
 test('doppio bordo: in cantiere e in ufficio', () => {
   // 446 + 272 + 36 × 214 = 8422. File 17 → 17 doppi bordi → 4,25 → 5 pacchi.
   const r = calcolaTetto({ pendenzaPerc: 58, frontoni: true, colmo: 8422, falde: [{ lunghezza: 6000, larghezza: 8422, ...senzaSporti }] }, pada, regoleFile);
