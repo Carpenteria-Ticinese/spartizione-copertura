@@ -21,7 +21,7 @@ function tagliaBarre(lunghezze, barra, minimo) {
   for (const lunghezza of lunghezze) {
     let resta = lunghezza;
     while (resta > EPS) {
-      if (avanzo < Math.min(minimo, resta) - EPS) { barre++; avanzo = barra; }
+      if (avanzo < EPS || avanzo < Math.min(minimo, resta) - EPS) { barre++; avanzo = barra; }
       let pezzo = Math.min(avanzo, resta);
       const dopo = resta - pezzo;
       if (dopo > EPS && dopo < minimo) pezzo = resta - minimo; // non lasciare un pezzetto in fondo

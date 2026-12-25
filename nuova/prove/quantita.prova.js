@@ -184,3 +184,8 @@ test('teli: casi al limite', () => {
   // Strisce 20, 20, 30, 30: messe bene fanno 30+20 e 30+20 → 2 rotoli.
   assert.equal(contaRotoli([{ lunghezza: 2400, larghezza: 19500 }, { lunghezza: 2400, larghezza: 29500 }], R).rotoli, 2);
 });
+
+test('pezzo minimo di pannello a 0: si riusa ogni avanzo, senza bloccarsi', () => {
+  // Strato 2 della falda A: 10 file × 10 m = 100 m / 1,20 = 83,3 → 84.
+  assert.equal(quantita([A], { pannelloMinimo: 0 }).isolante[1].pannelli, 84);
+});
