@@ -3,7 +3,10 @@
 - 24.12.2026 — Ramo creato dal Direttore.
 - 25.12.2026 11:26 — ORDINE 25.12 11:10 letto. Sessione cloud partita dal pezzo 1.
 - 25.12.2026 — ORDINE 25.12 11:10 fatto. Pezzi 1–5 finiti.
-- 25.12.2026 — ORDINE 25.12 12:05 letto e scritto: stacco alla testa della tegola, frontoni e doppio bordo ZZ, larghezza che torna o no, pacchi ZZ. Riserva 3 % (Umberto, in chat). Controlli: SÌ copritetto; programmatore prima NO (prima fila più lunga della tegola), corretto, ricontrollo in corso.
+- 25.12.2026 — ORDINE 25.12 12:05 letto e scritto: stacco alla testa della tegola, frontoni e doppio bordo ZZ, larghezza che torna o no, pacchi ZZ. Riserva 3 % (Umberto, in chat). Controlli: SÌ copritetto; programmatore prima NO (prima fila più lunga della tegola), corretto, poi SÌ.
+- **ORDINE 25.12 12:05 fatto. FERMO.** 82 prove verdi. Aspetto le 3 risposte nuove in `PER_UMBERTO_SPARTIZIONE.md`.
+- Prossimo pezzo: risposte nelle regole, poi l'interfaccia con Umberto.
+- Resta aperto, non blocca: messaggio in inglese in un caso solo teorico (gioco 0 e scarto sotto il decimo di mm); nessun avviso se si cambia la prima fila della Pada; due prove in più per la punta dei controlistoni.
 - Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Poi SÌ copritetto e SÌ programmatore.
 
 ## Pezzi
