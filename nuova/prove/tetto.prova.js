@@ -7,7 +7,9 @@ const { tegole } = require('../dati/tegole.json');
 const regoleFile = require('../dati/regole.json');
 
 const pada = tegole.find(t => t.id === 'zz-pada');
-const tetto = (t, modifiche) => calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, ...t }, pada, regoleFile, modifiche);
+// Conti fatti con lo stacco al listone e senza riserva; le regole vere sono provate in «regole vere».
+const tetto = (t, modifiche) => calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, ...t }, pada, regoleFile,
+  { riferimentoColmo: 'listone', riservaTegole: 0, ...modifiche });
 const senzaSporti = { sportoGronda: 0, sportoSinistra: 0, sportoDestra: 0 };
 
 test('due falde diverse con frontoni: i pacchi sono del tetto intero', () => {
@@ -17,9 +19,30 @@ test('due falde diverse con frontoni: i pacchi sono del tetto intero', () => {
     { nome: 'Nord', lunghezza: 6200, larghezza: 8560, ...senzaSporti },
     { nome: 'Sud', lunghezza: 3980, larghezza: 8560, ...senzaSporti }] });
   assert.deepEqual(r.falde.map(f => [f.nome, f.file, f.tegole]), [['Nord', 18, 684], ['Sud', 11, 418]]);
-  assert.deepEqual(r.conto.tegole, { pezzi: 1102, pacchi: 184 });
+  assert.deepEqual(r.conto.tegole, { pezzi: 1102, riserva: 0, totale: 1102, pacchi: 184 });
   assert.deepEqual(r.conto.frontoneSinistra, { pezzi: 29, pacchi: 15 });
   assert.equal(r.quantita.listoneColmo.metri, 8.56);
+});
+
+test('regole vere: esempio 1 della pagina, riserva su una riga sua', () => {
+  // Falda 6,00 × 10,70: 17 file, passo 34,6. 10700 − 446 = 10254; 48 × 214 = 10272 → 18: torna. Due falde: 2 × 17 × 48 = 1632.
+  // Riserva 3 %: 48,96 → 49. 1681/6 = 280,2 → 281 pacchi. Frontoni 34 per lato → 17 pacchi.
+  const f = { lunghezza: 6000, larghezza: 10700, ...senzaSporti };
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: true, colmo: 10700, falde: [f, f] }, pada, regoleFile);
+  assert.equal(r.falde[0].passo, 346);
+  const riga = nome => r.ufficio.find(x => x[0] === nome);
+  assert.deepEqual(riga('Tegole da posare'), ['Tegole da posare', '1632', 'pezzi', '']);
+  assert.deepEqual(riga('Riserva di tegole 3 %'), ['Riserva di tegole 3 %', '49', 'pezzi', '']);
+  assert.deepEqual(riga('Tegole da ordinare'), ['Tegole da ordinare', '1681', 'pezzi', '281 pacchi']);
+  assert.equal(riga('Frontone sinistra')[3], '17 pacchi');
+  assert.equal(riga('Doppio bordo'), undefined);
+});
+
+test('doppio bordo: in cantiere e in ufficio', () => {
+  // 446 + 272 + 36 × 214 = 8422. File 17 → 17 doppi bordi → 4,25 → 5 pacchi.
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: true, colmo: 8422, falde: [{ lunghezza: 6000, larghezza: 8422, ...senzaSporti }] }, pada, regoleFile);
+  assert.deepEqual(r.ufficio.find(x => x[0] === 'Doppio bordo'), ['Doppio bordo', '17', 'pezzi', '5 pacchi']);
+  assert.match(JSON.stringify(r.cantiere), /36 tegole \+ 2 frontoni \+ 1 doppio bordo accanto al frontone sinistro/);
 });
 
 test('casa 10 × 10 m da gronda a gronda: 115,6 m², non il doppio come l\'app vecchia', () => {
@@ -153,6 +176,6 @@ test('controlistone sotto la punta: si misura fino alla punta', () => {
   // Caso trovato dal controllore separato: 61,324 m col suo conto (al centro e agli spigoli usciva 61,304).
   const borgo = tegole.find(t => t.id === 'wierer-coppo-del-borgo');
   const falda = { lunghezza: 8570.9, larghezza: 8477.8, larghezzaColmo: 0, rientroSinistra: 6014.4, ...senzaSporti };
-  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [falda] }, borgo, regoleFile);
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [falda] }, borgo, regoleFile, { riferimentoColmo: 'listone' });
   assert.equal(r.quantita.controlistoni.metri.toFixed(3), '61.324');
 });

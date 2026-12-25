@@ -102,13 +102,36 @@ function spartisciAltezza(spazio, tegola, regole) {
   };
 }
 
-// Divide la larghezza in colonne. Ogni frontone prende il posto di una tegola.
-function spartisciLarghezza(larghezza, tegola, frontoni) {
-  const bordo = frontoni ? tegola.largFrontone ?? tegola.largCop : 0;
-  const colonneTegole = Math.ceil((larghezza - 2 * bordo) / tegola.largCop - EPS);
-  if (colonneTegole < 1) throw new Error('Falda troppo stretta: con i frontoni non resta posto per le tegole');
-  const taglio = colonneTegole * tegola.largCop + 2 * bordo - larghezza;
-  return { colonneTegole, colonne: colonneTegole + (frontoni ? 2 : 0), taglio: taglio < EPS ? 0 : taglio };
+// Divide la larghezza in colonne.
+// Senza frontoni: colonne in su, l'ultima si taglia.
+// Con i frontoni: 1) senza doppio bordo; 2) con un doppio bordo accanto al frontone sinistro;
+// 3) se non torna, dice di quanto allargare o stringere lo sporto e conta la soluzione che copre tutto.
+// «scarto» = larghezza della falda meno larghezza dei pezzi: sopra zero avanza spazio, sotto zero manca.
+function spartisciLarghezza(larghezza, tegola, frontoni, gioco) {
+  if (!frontoni) {
+    const colonne = Math.ceil(larghezza / tegola.largCop - EPS);
+    const taglio = colonne * tegola.largCop - larghezza;
+    return { tegole: colonne, colonne, doppioBordo: false, torna: true, scarto: 0, taglio: taglio < EPS ? 0 : taglio };
+  }
+  const spazio = larghezza - tegola.largFrontoneSinistra - tegola.largFrontoneDestra;
+  if (spazio <= EPS) throw new Error('Falda troppo stretta: con i frontoni non resta posto per le tegole');
+
+  const prova = doppioBordo => {
+    const resto = spazio - (doppioBordo ? tegola.largDoppioBordo : 0);
+    const n = resto / tegola.largCop;
+    return [Math.floor(n + EPS), Math.ceil(n - EPS)].filter(tegole => tegole >= 1)
+      .map(tegole => ({ tegole, doppioBordo, colonne: tegole + 2 + (doppioBordo ? 1 : 0), scarto: resto - tegole * tegola.largCop }));
+  };
+  const piuVicina = prove => prove.reduce((a, b) => (Math.abs(b.scarto) < Math.abs(a.scarto) - EPS ? b : a));
+  const senza = prova(false);
+  const con = tegola.largDoppioBordo ? prova(true) : [];
+  for (const prove of [senza, con]) {
+    if (prove.length && Math.abs(piuVicina(prove).scarto) <= gioco + EPS) return { ...piuVicina(prove), torna: true, taglio: 0 };
+  }
+  const tutte = [...senza, ...con];
+  const allarga = piuVicina(tutte.filter(p => p.scarto <= 0));
+  const piuStrette = tutte.filter(p => p.scarto > 0);
+  return { ...allarga, torna: false, taglio: -allarga.scarto, stringi: piuStrette.length ? piuVicina(piuStrette) : null };
 }
 
 // Dati obbligatori: interi. Dati facoltativi: vuoti (null) oppure giusti.
@@ -118,7 +141,7 @@ function controllaTegola(tegola) {
     if (!(Number.isInteger(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: manca ${dato} (millimetri interi)`);
   }
   if (tegola.passoMin > tegola.passoMax) throw new Error(`${chi}: passoMin più grande di passoMax`);
-  for (const dato of ['lunghezza', 'pendMinPerc', 'largFrontone']) {
+  for (const dato of ['lunghezza', 'pendMinPerc', 'largFrontoneSinistra', 'largFrontoneDestra', 'largDoppioBordo']) {
     if (tegola[dato] != null && !(numero(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: ${dato} sbagliato`);
   }
   for (const dato of ['pzPacco', 'pzPaccoFrontone', 'pzPaccoDoppioBordo']) {
@@ -129,7 +152,7 @@ function controllaTegola(tegola) {
 }
 
 // Avvisi gialli: il calcolo si fa lo stesso, decide chi posa.
-function trovaAvvisi({ pendenzaPerc, frontoni, displuvi }, tegola, regole, alto, largo) {
+function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, alto, largo) {
   const avvisi = [];
   const avviso = (codice, testo) => avvisi.push({ livello: 'giallo', codice, testo });
 
@@ -158,11 +181,13 @@ function trovaAvvisi({ pendenzaPerc, frontoni, displuvi }, tegola, regole, alto,
   }
   if (displuvi) {
     avviso('displuvio', 'Lungo i displuvi le tegole vanno tagliate: sono contate intere. Legno e tegole di colmo dei displuvi NON sono contati.');
+  } else if (!largo.torna) {
+    const come = p => `${p.tegole} tegole per fila, ${p.doppioBordo ? 'con' : 'senza'} doppio bordo`;
+    const stringi = largo.stringi ? `, oppure stringerlo di ${cm(largo.stringi.scarto)} (${come(largo.stringi)})` : '';
+    avviso('larghezzaNonTorna', `Con i frontoni la larghezza non torna: allargare lo sporto laterale di ${cm(largo.taglio)} (${come(largo)})${stringi}. Tagliare una tegola è l'ultima scelta.`);
   } else if (largo.taglio) {
     const resta = tegola.largCop - largo.taglio;
-    if (frontoni) {
-      avviso('colonnaConFrontoni', `La larghezza non torna con tegole intere: una colonna resta larga ${cm(resta)} (${cm(largo.taglio)} di troppo). Fra i frontoni può servire il doppio bordo: decidere sul posto.`);
-    } else if (resta < regole.colonnaMinima) {
+    if (resta < regole.colonnaMinima) {
       avviso('colonnaStretta', `Dell'ultima colonna restano solo ${cm(resta)}: controllare se si può fare con una colonna in meno.`);
     }
   }
@@ -188,17 +213,23 @@ function spartisciFalda(falda, tegola, regole) {
   if (displuvi && frontoni) throw new Error('Tetto con displuvi e frontoni insieme: non ancora calcolato');
   controllaTegola(tegola);
 
+  if (frontoni) {
+    for (const lato of ['Sinistra', 'Destra']) {
+      esigiNumero(tegola[`largFrontone${lato}`], `larghezza del frontone ${lato.toLowerCase()} di ${tegola.marca} ${tegola.modello}`);
+    }
+  }
+
   const mezzoColmo = (regole.listoneColmoLarghezza / 2) * fattoreFalda(pendenzaPerc);
   let testa = 0; // quanto la tegola sale sopra il bordo alto del suo listone
   if (regole.riferimentoColmo === 'tegola') {
-    esigiNumero(tegola.lunghezza, `lunghezza della tegola ${tegola.modello}`);
+    esigiNumero(tegola.lunghezza, `lunghezza della tegola ${tegola.marca} ${tegola.modello}`);
     testa = tegola.lunghezza - regole.primaFila - regole.sporgenzaGronda;
   } else if (regole.riferimentoColmo !== 'listone') {
     throw new Error('Regola riferimentoColmo: scrivere «listone» oppure «tegola»');
   }
 
   const alto = spartisciAltezza(lunghezza - regole.primaFila - mezzoColmo - testa, tegola, regole);
-  const largo = spartisciLarghezza(larghezza, tegola, frontoni);
+  const largo = spartisciLarghezza(larghezza, tegola, frontoni, regole.giocoLaterale);
   const file = alto.passi.length + 1;
 
   // Segni sul tetto, dal filo dell'asse conica al bordo alto di ogni listone.
@@ -211,7 +242,7 @@ function spartisciFalda(falda, tegola, regole) {
   const punte = posizioniListoni.map((p, i) => p + (i === file - 1 ? alto.taglio : 0) - sottoIlListone);
   const tegoleFile = displuvi
     ? tegoleSuiDispluvi(falda, punte, tegola.largCop)
-    : Array(file).fill(largo.colonneTegole);
+    : Array(file).fill(largo.tegole);
 
   // Quanti passi di ogni misura, in ordine dalla gronda.
   const gruppiPassi = [];
@@ -232,13 +263,17 @@ function spartisciFalda(falda, tegola, regole) {
     staccoColmo: alto.stacco,
     taglioUltimaFila: alto.taglio,
     colonne: largo.colonne,
-    tegolePerFila: largo.colonneTegole,
+    tegolePerFila: largo.tegole,
+    doppioBordo: largo.doppioBordo,
+    larghezzaTorna: largo.torna,
+    scartoLarghezza: largo.scarto,
     taglioColonna: largo.taglio,
     tegoleFile,
     tegole: tegoleFile.reduce((a, b) => a + b, 0),
     frontoniSinistra: frontoni ? file : 0,
     frontoniDestra: frontoni ? file : 0,
-    avvisi: trovaAvvisi({ pendenzaPerc, frontoni, displuvi }, tegola, regole, alto, largo),
+    doppiBordi: largo.doppioBordo ? file : 0,
+    avvisi: trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, alto, largo),
   };
 }
 
@@ -253,11 +288,15 @@ function contaTegole(falde, tegola, regole) {
     if (pzPacco == null) return { pezzi, pacchi: null, manca: `pezzi per pacco (${nome}) di ${tegola.marca} ${tegola.modello}` };
     return { pezzi, pacchi: Math.ceil(pezzi / pzPacco) };
   };
-  const conRiserva = pezzi => Math.ceil(pezzi * (1 + regole.riservaTegole / 100) - EPS);
+  // La riserva resta a parte: i pacchi si contano sul totale da ordinare.
+  const pezzi = somma('tegole');
+  const riserva = Math.max(0, Math.ceil((pezzi * regole.riservaTegole) / 100 - EPS));
+  const { pezzi: totale, ...pacchi } = conto(pezzi + riserva, tegola.pzPacco, 'tegole');
   return {
-    tegole: conto(conRiserva(somma('tegole')), tegola.pzPacco, 'tegole'),
+    tegole: { pezzi, riserva, totale, ...pacchi },
     frontoneSinistra: conto(somma('frontoniSinistra'), tegola.pzPaccoFrontone, 'frontone'),
     frontoneDestra: conto(somma('frontoniDestra'), tegola.pzPaccoFrontone, 'frontone'),
+    doppioBordo: conto(somma('doppiBordi'), tegola.pzPaccoDoppioBordo, 'doppio bordo'),
   };
 }
 

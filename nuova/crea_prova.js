@@ -13,11 +13,11 @@ const TETTI = [
   { titolo: '1. Due falde uguali, con frontoni', pendenzaPerc: 58, frontoni: true, colmo: 10700, falde: [
     { nome: 'Falda nord', lunghezza: 6000, larghezza: 10700, ...sporti(1000, 800, 800) },
     { nome: 'Falda sud', lunghezza: 6000, larghezza: 10700, ...sporti(1000, 800, 800) }] },
-  { titolo: '2. Una falda che non torna: si taglia l\'ultima fila', pendenzaPerc: 45, frontoni: false, colmo: 6420, falde: [
-    { nome: 'Falda unica', lunghezza: 4000, larghezza: 6420, ...sporti(600, 500, 500) }] },
-  { titolo: '3. Due falde diverse, con frontoni', pendenzaPerc: 50, frontoni: true, colmo: 8560, falde: [
-    { nome: 'Falda lunga', lunghezza: 7500, larghezza: 8560, ...sporti(900, 600, 600) },
-    { nome: 'Falda corta', lunghezza: 3980, larghezza: 8560, ...sporti(900, 600, 600) }] },
+  { titolo: '2. Una falda che non torna, né in alto né in larghezza', pendenzaPerc: 45, frontoni: true, colmo: 6560, falde: [
+    { nome: 'Falda unica', lunghezza: 4200, larghezza: 6560, ...sporti(600, 500, 500) }] },
+  { titolo: '3. Due falde diverse, con frontoni e doppio bordo', pendenzaPerc: 50, frontoni: true, colmo: 8430, falde: [
+    { nome: 'Falda lunga', lunghezza: 7500, larghezza: 8430, ...sporti(900, 600, 600) },
+    { nome: 'Falda corta', lunghezza: 3980, larghezza: 8430, ...sporti(900, 600, 600) }] },
   { titolo: '4. Padiglione 12 × 8 m', pendenzaPerc: 58, frontoni: false, colmo: 4000, falde: [
     { nome: 'Trapezio nord', lunghezzaInPianta: 4000, larghezza: 12000, larghezzaColmo: 4000, ...sporti(900, 0, 0) },
     { nome: 'Trapezio sud', lunghezzaInPianta: 4000, larghezza: 12000, larghezzaColmo: 4000, ...sporti(900, 0, 0) },

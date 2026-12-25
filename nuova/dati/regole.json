@@ -21,7 +21,7 @@
       "nome": "Stacco dal colmo",
       "valore": 30,
       "unita": "mm",
-      "frase": "In alto restano 3 cm dal listone di colmo.",
+      "frase": "In alto restano 3 cm fra il listone di colmo e la testa della tegola.",
       "fonte": "Umberto",
       "limiti": [0, 49]
     },
@@ -35,10 +35,10 @@
     },
     "riferimentoColmo": {
       "nome": "Da dove si misura lo stacco",
-      "valore": "listone",
+      "valore": "tegola",
       "unita": "listone / tegola",
-      "frase": "I 3 cm vanno dal listone di colmo al bordo alto dell'ultimo listone. Con «tegola» vanno alla testa della tegola, che sta più in alto.",
-      "fonte": "DA CONFERMARE",
+      "frase": "I 3 cm vanno dal listone di colmo alla testa della tegola. Con «listone» andrebbero al bordo alto dell'ultimo listone.",
+      "fonte": "Umberto",
       "scelte": ["listone", "tegola"]
     },
     "listoneColmoLarghezza": {
@@ -73,6 +73,14 @@
       "fonte": "DA CONFERMARE",
       "limiti": [0, 300]
     },
+    "giocoLaterale": {
+      "nome": "Gioco laterale",
+      "valore": 20,
+      "unita": "mm",
+      "frase": "Con i frontoni la larghezza torna se avanzano o mancano al massimo 2 cm su tutta la falda.",
+      "fonte": "DA CONFERMARE",
+      "limiti": [0, 100]
+    },
     "ventilazione": {
       "nome": "Ventilazione sotto le tegole",
       "valore": 60,
@@ -91,10 +99,10 @@
     },
     "riservaTegole": {
       "nome": "Riserva di tegole",
-      "valore": 0,
+      "valore": 3,
       "unita": "%",
-      "frase": "Tegole in più per rotture. L'app vecchia metteva 7 %; Umberto non ha dato un numero.",
-      "fonte": "DA CONFERMARE",
+      "frase": "Tegole in più per rotture e tagli: 3 %. In ufficio sta su una riga sua.",
+      "fonte": "Umberto",
       "limiti": [0, 30]
     },
     "interasseControlistoni": {
@@ -305,7 +313,15 @@
       "nome": "Posto del frontone",
       "valore": 1,
       "unita": "",
-      "frase": "Ogni frontone prende il posto di una tegola.",
+      "frase": "Ogni frontone prende il posto di una tegola, con la sua larghezza vera (sinistra e destra diverse).",
+      "fonte": "Umberto",
+      "fissa": true
+    },
+    "ordineLarghezza": {
+      "nome": "Se la larghezza non torna",
+      "valore": "senza doppio bordo, con doppio bordo, sporto",
+      "unita": "",
+      "frase": "Prima si prova senza doppio bordo, poi con uno accanto al frontone sinistro, poi si cambia lo sporto laterale. Tagliare una tegola è l'ultima scelta.",
       "fonte": "Umberto",
       "fissa": true
     },

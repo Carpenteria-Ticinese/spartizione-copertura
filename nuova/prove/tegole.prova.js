@@ -9,43 +9,43 @@ const tegole = require('../dati/tegole.json').tegole;
 const regoleFile = require('../dati/regole.json');
 
 const pada = tegole.find(t => t.id === 'zz-pada');
-const R = leggiRegole(regoleFile);
-const falda = (lunghezza, larghezza, piu = {}, regole = R) =>
+const R = leggiRegole(regoleFile); // le regole vere: stacco alla testa della tegola, riserva 3 %
+// Le prove più vecchie misurano lo stacco al listone e non hanno riserva: la scelta esiste ancora.
+const conListone = (modifiche = {}) => leggiRegole(regoleFile, { riferimentoColmo: 'listone', riservaTegole: 0, ...modifiche });
+const RL = conListone();
+const falda = (lunghezza, larghezza, piu = {}, regole = RL) =>
   spartisciFalda({ lunghezza, larghezza, pendenzaPerc: 58, frontoni: false, ...piu }, pada, regole);
 const vicino = (a, b) => assert.ok(Math.abs(a - b) < 0.06, `atteso ${b}, uscito ${a}`);
 
-// Tutti i casi: Pada (passo 345–355, larghezza 214), pendenza 58 %.
-// Mezzo listone di colmo 6×6 in pianta = 30 mm; sulla falda 30 × √(1 + 0,58²) = 30 × 1,1560 = 34,7 mm.
-// «Spazio» = lunghezza − 350 (prima fila) − 34,7 (mezzo listone di colmo).
+// Tutti i casi: Pada (lunga 423, passo 345–355, larghezza 214), pendenza 58 %, regole vere.
+// Mezzo listone di colmo 6×6 sulla falda: 30 × √(1 + 0,58²) = 34,7. Testa sopra il listone: 423 − 350 − 25 = 48.
+// «Utile» = lunghezza − 350 − 34,7 − 48 − 30 = lunghezza − 462,7: dal primo all'ultimo listone, con 3 cm di stacco.
+// Frontoni: sinistra 252 + destra 194 = 446. Doppio bordo 272. Gioco laterale 20.
+// Riserva 3 % in su, poi pacchi da 6.
 const CASI = [
-  // Spazio 5615,3. Con 16 passi: (5615,3−30)/16 = 349,08 → 349. 16×349 = 5584. Stacco 31,3.
-  // Colonne 10000/214 = 46,7 → 47. 47×214 = 10058 → si tagliano 58 mm. Tegole 17×47 = 799 → /6 = 133,2 → 134.
-  { nome: 'falda 6,00 × 10,00 m', L: 6000, W: 10000, passo: 349, file: 17, taglio: 0, stacco: 31.3, colonne: 47, tagliaColonna: 58, tegole: 799, frontoni: 0, pacchi: 134 },
-  // Spazio 5815,3. 16 passi al massimo = 5680 → stacco 135 (troppo). 17 al minimo = 5865 (non ci sta). Si taglia.
-  // 17 × 345 = 5865; ultimo listone a 5785,3 → taglio 79,7. File 18, colonne 8560/214 = 40 giuste.
-  // Frontoni: 40−2 = 38 tegole per fila → 684 → 114 pacchi. Frontoni 18+18, 9+9 pacchi.
-  { nome: 'falda 6,20 × 8,56 m con frontoni', L: 6200, W: 8560, fr: true, passo: 345, file: 18, taglio: 79.7, stacco: 30, colonne: 40, tagliaColonna: 0, tegole: 684, frontoni: 36, pacchi: 114 },
-  // Spazio 3615,3. 10 passi: 358,5 → oltre 355, uso 355: 3550 → stacco 65,3 (troppo). 11 × 345 = 3795 non ci sta. Si taglia.
-  // 11 × 345 = 3795 − 3585,3 = 209,7 di taglio. File 12, colonne 6420/214 = 30. 12×30 = 360 → 60 pacchi.
-  { nome: 'falda 4,00 × 6,42 m', L: 4000, W: 6420, passo: 345, file: 12, taglio: 209.7, stacco: 30, colonne: 30, tagliaColonna: 0, tegole: 360, frontoni: 0, pacchi: 60 },
-  // Spazio 3595,3. 10 passi: (3595,3−30)/10 = 356,5 → 355: 3550 → stacco 45,3: accettato (sotto 5 cm). File 11.
-  // Colonne 30, frontoni sì: 28 → 11×28 = 308 → 51,3 → 52 pacchi. Frontoni 11 per lato → 5,5 → 6+6 pacchi.
-  { nome: 'falda 3,98 × 6,42 m: stacco 4,5 cm invece del taglio', L: 3980, W: 6420, fr: true, passo: 355, file: 11, taglio: 0, stacco: 45.3, colonne: 30, tagliaColonna: 0, tegole: 308, frontoni: 22, pacchi: 52 },
-  // Spazio 7115,3. 20 passi: 354,3 → 354: 7080 → stacco 35,3. File 21. Colonne 12000/214 = 56,07 → 57; 57×214 = 12198 → 198.
-  // 21×57 = 1197 → 199,5 → 200.
-  { nome: 'falda 7,50 × 12,00 m', L: 7500, W: 12000, passo: 354, file: 21, taglio: 0, stacco: 35.3, colonne: 57, tagliaColonna: 198, tegole: 1197, frontoni: 0, pacchi: 200 },
-  // Spazio 1115,3. 3 passi: 361,8 → 355: 1065 → stacco 50,3 (di poco sopra 5 cm). 4 × 345 = 1380. Si taglia: 1380 − 1085,3 = 294,7.
-  // Ultimo listone a 1085,3 − 1035 = 50,3 dal penultimo. File 5, colonne 2140/214 = 10 → 50 → 8,3 → 9.
-  { nome: 'falda corta 1,50 × 2,14 m', L: 1500, W: 2140, passo: 345, file: 5, taglio: 294.7, stacco: 30, colonne: 10, tagliaColonna: 0, tegole: 50, frontoni: 0, pacchi: 9 },
-  // Spazio 14615,3. 42 passi: 347,3 → 347; 41 passi: 355,7 → 355: 14555 → stacco 60,3 (troppo). Quindi 42 × 347 = 14574 → stacco 41,3.
-  // File 43, colonne 20000/214 = 93,5 → 94 → 94×214 = 20116 → 116. Frontoni: 92 × 43 = 3956 → 659,3 → 660. Frontoni 43 per lato → 22+22.
-  { nome: 'falda molto lunga 15,00 × 20,00 m con frontoni', L: 15000, W: 20000, fr: true, passo: 347, file: 43, taglio: 0, stacco: 41.3, colonne: 94, tagliaColonna: 116, tegole: 3956, frontoni: 86, pacchi: 660 },
-  // Spazio 9615,3. 27 passi: 355,01 → 355: 9585 → stacco 30,3. File 28. Colonne 9630/214 = 45. 28×45 = 1260 → 210 pacchi.
-  { nome: 'falda 10,00 × 9,63 m', L: 10000, W: 9630, passo: 355, file: 28, taglio: 0, stacco: 30.3, colonne: 45, tagliaColonna: 0, tegole: 1260, frontoni: 0, pacchi: 210 },
+  // Utile 5537,3 / 16 = 346,08 → 346 → 5536, stacco 31,3. Colonne 46,7 → 47, taglio 58. 17 × 47 = 799. Riserva 23,97 → 24. 823/6 → 138.
+  { nome: 'falda 6,00 × 10,00 m', L: 6000, W: 10000, passo: 346, file: 17, taglio: 0, stacco: 31.3, colonne: 47, tagliaColonna: 58, tegole: 799, riserva: 24, pacchi: 138 },
+  // Utile 5737,3. 16 × 355 = 5680 → stacco 87,3 no; 17 × 345 = 5865 → taglio 127,7. File 18.
+  // 8560 − 446 = 8114; 38 × 214 = 8132 → 18 in più: dentro il gioco. 18 × 38 = 684. Riserva 20,52 → 21. 705/6 → 118.
+  { nome: 'falda 6,20 × 8,56 m con frontoni: si taglia in alto', L: 6200, W: 8560, fr: true, passo: 345, file: 18, taglio: 127.7, stacco: 30, colonne: 40, tagliaColonna: 0, tegole: 684, riserva: 21, pacchi: 118 },
+  // Utile 3537,3 / 10 = 353,7 → 353 → stacco 37,3. File 11 × 30 = 330. Riserva 9,9 → 10. 340/6 → 57.
+  { nome: 'falda 4,00 × 6,42 m', L: 4000, W: 6420, passo: 353, file: 11, taglio: 0, stacco: 37.3, colonne: 30, tagliaColonna: 0, tegole: 330, riserva: 10, pacchi: 57 },
+  // Utile 3567,3: 10 × 355 = 3550 → stacco 47,3: accettato. 6420 − 446 = 5974; 28 × 214 = 5992 → 18: gioco. 11 × 28 = 308. Riserva 9,24 → 10. 318/6 = 53.
+  { nome: 'falda 4,03 × 6,42 m con frontoni: stacco 4,7 cm invece del taglio', L: 4030, W: 6420, fr: true, passo: 355, file: 11, taglio: 0, stacco: 47.3, colonne: 30, tagliaColonna: 0, tegole: 308, riserva: 10, pacchi: 53 },
+  // Utile 7037,3 / 20 = 351,9 → 351 → 7020, stacco 47,3. 21 × 57 = 1197. Riserva 35,91 → 36. 1233/6 → 206.
+  { nome: 'falda 7,50 × 12,00 m', L: 7500, W: 12000, passo: 351, file: 21, taglio: 0, stacco: 47.3, colonne: 57, tagliaColonna: 198, tegole: 1197, riserva: 36, pacchi: 206 },
+  // Utile 1037,3: 3 × 345 = 1035, stacco 32,3. File 4 × 10 = 40. Riserva 1,2 → 2. 42/6 = 7.
+  { nome: 'falda corta 1,50 × 2,14 m', L: 1500, W: 2140, passo: 345, file: 4, taglio: 0, stacco: 32.3, colonne: 10, tagliaColonna: 0, tegole: 40, riserva: 2, pacchi: 7 },
+  // Utile 14537,3: 41 × 354 = 14514 → stacco 53,3, troppo: 23 passi da 355 e 18 da 354 → stacco 30,3. File 42.
+  // 19990 − 446 = 19544: 91 tegole → avanzano 70, 92 → mancano 144. Con doppio bordo 19272: 90 → avanzano 12: torna.
+  // 42 × 90 = 3780. Riserva 113,4 → 114. 3894/6 = 649. Doppi bordi 42 → 10,5 → 11 pacchi da 4.
+  { nome: 'falda molto lunga 15,00 × 19,99 m: serve il doppio bordo', L: 15000, W: 19990, fr: true, passo: 354, file: 42, taglio: 0, stacco: 30.3, colonne: 93, tagliaColonna: 0, tegole: 3780, riserva: 114, pacchi: 649, doppi: 42, pacchiDoppi: 11 },
+  // Utile 9537,3 / 27 = 353,2 → 353 → 9531, stacco 36,3. 28 × 45 = 1260. Riserva 37,8 → 38. 1298/6 → 217.
+  { nome: 'falda 10,00 × 9,63 m', L: 10000, W: 9630, passo: 353, file: 28, taglio: 0, stacco: 36.3, colonne: 45, tagliaColonna: 0, tegole: 1260, riserva: 38, pacchi: 217 },
 ];
 
 for (const c of CASI) test(c.nome, () => {
-  const f = falda(c.L, c.W, { frontoni: !!c.fr });
+  const f = falda(c.L, c.W, { frontoni: !!c.fr }, R);
   assert.equal(f.passo, c.passo, 'passo');
   assert.equal(f.file, c.file, 'file');
   vicino(f.taglioUltimaFila, c.taglio);
@@ -54,13 +54,85 @@ for (const c of CASI) test(c.nome, () => {
   vicino(f.taglioColonna, c.tagliaColonna);
   assert.equal(f.tegole, c.tegole, 'tegole');
   const conto = contaTegole([f], pada, R);
-  assert.equal(conto.tegole.pezzi, c.tegole);
-  assert.equal(conto.tegole.pacchi, c.pacchi, 'pacchi');
-  assert.equal(conto.frontoneSinistra.pezzi + conto.frontoneDestra.pezzi, c.frontoni, 'frontoni');
+  assert.deepEqual(conto.tegole, { pezzi: c.tegole, riserva: c.riserva, totale: c.tegole + c.riserva, pacchi: c.pacchi });
+  assert.equal(conto.frontoneSinistra.pezzi, c.fr ? c.file : 0, 'frontoni');
+  assert.deepEqual(conto.doppioBordo, { pezzi: c.doppi ?? 0, pacchi: c.pacchiDoppi ?? 0 });
+});
+
+test('frontoni: la larghezza non torna → avviso con quanto allargare o stringere', () => {
+  // 8700 − 446 = 8254: 39 tegole → mancano 92; 38 → avanzano 122.
+  // Con doppio bordo 7982: 37 tegole → avanzano 64; 38 → mancano 150.
+  // Allargare 9,2 (senza doppio bordo) oppure stringere 6,4 (con doppio bordo). Il conto tiene le 39: mai scarso.
+  const f = falda(6000, 8700, { frontoni: true }, R);
+  assert.equal(f.tegolePerFila, 39);
+  assert.equal(f.doppioBordo, false);
+  vicino(f.taglioColonna, 92);
+  const testo = f.avvisi.find(a => a.codice === 'larghezzaNonTorna').testo;
+  assert.match(testo, /allargare lo sporto laterale di 9,2 cm \(39 tegole per fila, senza doppio bordo\)/);
+  assert.match(testo, /stringerlo di 6,4 cm \(37 tegole per fila, con doppio bordo\)/);
+  assert.match(testo, /ultima scelta/i);
+});
+
+test('frontoni: gioco laterale cambiato, e bordo del gioco', () => {
+  const torna = (W, gioco) => falda(6000, W, { frontoni: true }, leggiRegole(regoleFile, { giocoLaterale: gioco })).larghezzaTorna;
+  // 446 + 40 × 214 = 9006.
+  assert.equal(torna(9006, 0), true);
+  assert.equal(torna(9026, 20), true);
+  assert.equal(torna(8986, 20), true);
+  assert.equal(torna(9027, 20), false);
+  assert.equal(torna(9027, 21), true);
+});
+
+test('frontoni: se torna senza doppio bordo, il doppio bordo non si usa', () => {
+  // Gioco largo 60: 446 + 272 + 36 × 214 = 8422 tornerebbe giusto col doppio bordo; senza, 37 tegole avanzano 58: basta.
+  const f = falda(6000, 8422, { frontoni: true }, leggiRegole(regoleFile, { giocoLaterale: 60 }));
+  assert.equal(f.doppioBordo, false);
+  assert.equal(falda(6000, 8422, { frontoni: true }, R).doppioBordo, true); // gioco 20: 58 è troppo
+});
+
+test('tegola senza doppio bordo: non lo propone mai', () => {
+  const campa = tegole.find(t => t.id === 'zz-campa');
+  for (let W = 3000; W < 6000; W += 17) {
+    const f = spartisciFalda({ lunghezza: 6000, larghezza: W, pendenzaPerc: 58, frontoni: true }, campa, R);
+    assert.equal(f.doppioBordo, false);
+    assert.doesNotMatch(JSON.stringify(f.avvisi), /con doppio bordo/);
+  }
+});
+
+test('larghezze contro-calcolate a tentativi', () => {
+  for (let W = 1500; W < 15000; W += 7) {
+    const f = falda(6000, W, { frontoni: true }, R);
+    const larga = f.tegolePerFila * 214 + 446 + (f.doppioBordo ? 272 : 0);
+    let senza = false, con = false;
+    for (let n = 1; n < 80; n++) {
+      senza ||= Math.abs(W - 446 - n * 214) <= 20;
+      con ||= Math.abs(W - 718 - n * 214) <= 20;
+    }
+    assert.equal(f.larghezzaTorna, senza || con, String(W));
+    assert.equal(f.doppioBordo && f.larghezzaTorna, con && !senza, String(W));
+    assert.ok(larga >= W - 20, String(W));
+  }
+});
+
+test('dati mancanti: errore chiaro, non un numero', () => {
+  const con = (id, frontoni) => () => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni }, tegole.find(t => t.id === id), R);
+  assert.throws(con('wierer-doppia-romana', false), /lunghezza della tegola/);
+  assert.throws(con('zz-monteso', true), /larghezza del frontone/);
+  assert.doesNotThrow(con('zz-monteso', false));
+});
+
+test('dati ZZ: larghezze e pacchi dell\'ordine del 25.12', () => {
+  const attesi = { 'zz-pada': [252, 194, 272, 6], 'zz-campa': [230, 195, null, 6], 'zz-arteso': [230, 235, null, 5], 'zz-neva-nova': [240, 195, null, 6],
+    'zz-fama': [240, 195, 260, 6], 'zz-jura': [230, 195, 260, 6], 'zz-swiss-tl': [230, 235, 255, 5], 'zz-monteso': [null, null, null, 5], 'zz-plano': [null, null, null, 5] };
+  for (const [id, dati] of Object.entries(attesi)) {
+    const t = tegole.find(x => x.id === id);
+    assert.deepEqual([t.largFrontoneSinistra, t.largFrontoneDestra, t.largDoppioBordo, t.pzPacco], dati, id);
+  }
+  assert.ok(tegole.every(t => t.pzPacco !== 10)); // i «10 per pacco» dell'app vecchia erano sbagliati
 });
 
 test('pacchi dei frontoni: sinistra e destra si arrotondano da soli', () => {
-  const c = contaTegole([falda(3980, 6420, { frontoni: true })], pada, R); // 11 per lato, pacchi da 2
+  const c = contaTegole([falda(3980, 6420, { frontoni: true })], pada, RL); // 11 per lato, pacchi da 2
   assert.deepEqual(c.frontoneSinistra, { pezzi: 11, pacchi: 6 });
   assert.deepEqual(c.frontoneDestra, { pezzi: 11, pacchi: 6 });
 });
@@ -68,7 +140,7 @@ test('pacchi dei frontoni: sinistra e destra si arrotondano da soli', () => {
 test('i pacchi si arrotondano sul totale del tetto, non per falda', () => {
   // 308 + 308 = 616 tegole → 102,7 → 103 pacchi (per falda sarebbero 52 + 52 = 104). Frontoni 22 per lato → 11.
   const f = falda(3980, 6420, { frontoni: true });
-  const c = contaTegole([f, f], pada, R);
+  const c = contaTegole([f, f], pada, RL);
   assert.equal(c.tegole.pacchi, 103);
   assert.equal(c.frontoneSinistra.pacchi, 11);
 });
@@ -79,16 +151,19 @@ test('ogni frontone toglie una tegola', () => {
   assert.equal(con.frontoniSinistra, con.file);
 });
 
-test('regole su tutte le lunghezze da 0,42 a 20 m, per ogni tegola', () => {
-  for (const t of tegole.filter(x => x.passoMin)) for (let L = 420; L <= 20000; L += 7) {
-    const f = spartisciFalda({ lunghezza: L, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, t, R);
+for (const [dove, regole] of [['listone', RL], ['tegola', R]]) test(`regole su tutte le lunghezze da 0,52 a 20 m, per ogni tegola (stacco: ${dove})`, () => {
+  const buone = tegole.filter(x => x.passoMin && (dove === 'listone' || x.lunghezza));
+  assert.ok(buone.length >= 8);
+  for (const t of buone) for (let L = 520; L <= 20000; L += 7) {
+    const f = spartisciFalda({ lunghezza: L, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, t, regole);
+    const testa = dove === 'tegola' ? t.lunghezza - 375 : 0;
     const qui = `${t.id} ${L}`;
     const p = f.posizioniListoni;
     assert.equal(p[0], 350, qui);
     assert.equal(p.length, f.file, qui);
     assert.ok(f.staccoColmo >= 30 - 1e-6 && f.staccoColmo <= 50 + 1e-6, `${qui} stacco ${f.staccoColmo}`);
     // Contro-calcolo a tentativi: esiste un numero di passi che ci sta senza taglio?
-    const spazio = L - 350 - 30 * Math.sqrt(1 + 0.58 ** 2);
+    const spazio = L - 350 - testa - 30 * Math.sqrt(1 + 0.58 ** 2);
     let ciSta = spazio >= 30 && spazio <= 50;
     for (let n = 1; n < 140 && !ciSta; n++) ciSta = n * t.passoMin <= spazio - 30 && n * t.passoMax >= spazio - 50;
     assert.equal(f.taglioUltimaFila === 0, ciSta, `${qui}: taglio solo se necessario`);
@@ -99,7 +174,7 @@ test('regole su tutte le lunghezze da 0,42 a 20 m, per ogni tegola', () => {
     }
     if (f.taglioUltimaFila) assert.ok(f.taglioUltimaFila < t.passoMin, qui);
     // L'ultimo listone segnato e lo stacco devono chiudere la falda (segni al millimetro).
-    assert.ok(Math.abs(p.at(-1) + f.staccoColmo + 30 * Math.sqrt(1 + 0.58 ** 2) - L) <= 0.51, qui);
+    assert.ok(Math.abs(p.at(-1) + f.staccoColmo + testa + 30 * Math.sqrt(1 + 0.58 ** 2) - L) <= 0.51, qui);
   }
 });
 
@@ -110,10 +185,12 @@ test('le colonne coprono sempre tutta la larghezza, senza una colonna di troppo'
   }
 });
 
-test('riserva: 0 vuol dire 0, 5 % si aggiunge prima dei pacchi', () => {
+test('riserva: a parte, in su, prima dei pacchi; 0 vuol dire 0', () => {
   const f = falda(6000, 10000); // 799 tegole
-  assert.equal(contaTegole([f], pada, leggiRegole(regoleFile, { riservaTegole: 0 })).tegole.pezzi, 799);
-  assert.equal(contaTegole([f], pada, leggiRegole(regoleFile, { riservaTegole: 5 })).tegole.pezzi, 839); // 838,95 → 839
+  assert.deepEqual(contaTegole([f], pada, conListone()).tegole, { pezzi: 799, riserva: 0, totale: 799, pacchi: 134 });
+  // 5 %: 39,95 → 40. 839/6 = 139,8 → 140.
+  assert.deepEqual(contaTegole([f], pada, conListone({ riservaTegole: 5 })).tegole, { pezzi: 799, riserva: 40, totale: 839, pacchi: 140 });
+  assert.equal(regoleFile.regole.riservaTegole.valore, 3);
 });
 
 test('pendenza bassa: avviso giallo, ma il calcolo si fa', () => {
@@ -126,8 +203,8 @@ test('pendenza bassa: avviso giallo, ma il calcolo si fa', () => {
 });
 
 test('ventilazione sotto 5 cm: avviso; 5 cm giusti: niente', () => {
-  assert.ok(falda(6000, 5000, {}, leggiRegole(regoleFile, { ventilazione: 40 })).avvisi.some(a => a.codice === 'ventilazione'));
-  assert.ok(!falda(6000, 5000, {}, leggiRegole(regoleFile, { ventilazione: 50 })).avvisi.some(a => a.codice === 'ventilazione'));
+  assert.ok(falda(6000, 5000, {}, conListone({ ventilazione: 40 })).avvisi.some(a => a.codice === 'ventilazione'));
+  assert.ok(!falda(6000, 5000, {}, conListone({ ventilazione: 50 })).avvisi.some(a => a.codice === 'ventilazione'));
 });
 
 test('ultima fila troppo stretta: avviso', () => {
@@ -138,14 +215,14 @@ test('ultima fila troppo stretta: avviso', () => {
 test('stacco misurato alla testa della tegola, se Umberto lo sceglie', () => {
   // La tegola 423 sporge 25: sotto il bordo del listone ne stanno 375, sopra 48. Spazio 5615,3 − 48 = 5567,3.
   // 16 passi: 5537,3/16 = 346,08 → 346 → 5536. Stacco 31,3 alla testa.
-  const f = falda(6000, 5000, {}, leggiRegole(regoleFile, { riferimentoColmo: 'tegola' }));
+  const f = falda(6000, 5000, {}, conListone({ riferimentoColmo: 'tegola' }));
   assert.equal(f.passo, 346);
   vicino(f.staccoColmo, 31.3);
 });
 
 test('listone di colmo 5×6: mezzo listone più stretto', () => {
   // 25 × 1,1560 = 28,9. Spazio 5621,1 → (5621,1−30)/16 = 349,4 → 349 → stacco 37,1.
-  vicino(falda(6000, 5000, {}, leggiRegole(regoleFile, { listoneColmoLarghezza: 50 })).staccoColmo, 37.1);
+  vicino(falda(6000, 5000, {}, conListone({ listoneColmoLarghezza: 50 })).staccoColmo, 37.1);
 });
 
 test('casi impossibili: messaggio chiaro, niente numeri a caso', () => {
@@ -157,11 +234,11 @@ test('casi impossibili: messaggio chiaro, niente numeri a caso', () => {
   assert.throws(() => falda(6000, 5000, { frontoni: undefined }), /frontoni/);
   const nel = tegole.find(t => t.id === 'nelskamp');
   assert.throws(() => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, nel, R), /Nelskamp.*passoMin/);
-  assert.throws(() => leggiRegole(regoleFile, { primafila: 300 }), /primafila/);
+  assert.throws(() => conListone({ primafila: 300 }), /primafila/);
 });
 
 test('regola fuori dai limiti di Umberto: rifiutata', () => {
-  assert.throws(() => leggiRegole(regoleFile, { sporgenzaGronda: 60 }), /fra 20 e 30 mm/);
+  assert.throws(() => conListone({ sporgenzaGronda: 60 }), /fra 20 e 30 mm/);
 });
 
 test('valori sbagliati nelle regole: errore, mai un numero falso', () => {
@@ -175,7 +252,7 @@ test('valori sbagliati nelle regole: errore, mai un numero falso', () => {
 });
 
 test('dati sbagliati nella tegola: errore', () => {
-  for (const s of [{ largFrontone: 'abc' }, { largFrontone: -50 }, { pendMinPerc: '32,5' }, { pzPacco: 6.5 }, { passoMin: 360 }]) {
+  for (const s of [{ largFrontoneSinistra: 'abc' }, { largFrontoneDestra: -50 }, { largDoppioBordo: '272' }, { pendMinPerc: '32,5' }, { pzPacco: 6.5 }, { passoMin: 360 }]) {
     assert.throws(() => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: true }, { ...pada, ...s }, R), Error, JSON.stringify(s));
   }
 });
@@ -189,15 +266,11 @@ test('passo mai oltre il massimo, neanche per i decimali', () => {
   assert.ok(falda(lunghezzaDaPianta(1046, 44), 5000, { pendenzaPerc: 44 }).gruppiPassi.every(g => g.passo <= 355));
 });
 
-test('colonna quasi inesistente o fra due frontoni: avviso', () => {
+test('colonna quasi inesistente: avviso', () => {
   const codici = f => f.avvisi.map(a => a.codice);
   // 10060 = 47 × 214 + 2 → della colonna 48 restano 2 mm.
   assert.ok(codici(falda(6000, 10060)).includes('colonnaStretta'));
   assert.ok(!codici(falda(6000, 10000)).includes('colonnaStretta')); // restano 156 mm
-  // 9000 = 42 × 214 + 12.
-  const f = falda(5250, 9000, { frontoni: true });
-  assert.match(f.avvisi.find(a => a.codice === 'colonnaConFrontoni').testo, /1,2 cm/);
-  assert.ok(!codici(falda(6200, 8560, { frontoni: true })).includes('colonnaConFrontoni')); // 40 colonne giuste
 });
 
 test('taglio per pochi millimetri: lo dice', () => {
@@ -210,7 +283,7 @@ test('taglio per pochi millimetri: lo dice', () => {
   // Taglio di 0,3 mm: 350 + 34,7 + 30 + 16 × 345 = 5934,7 → 5934,4.
   assert.match(testo(falda(5934.4, 5000)), /meno di 1 mm/);
   // Mai proporre uno stacco sotto zero.
-  assert.doesNotMatch(testo(falda(7970, 5000, {}, leggiRegole(regoleFile, { staccoColmo: 5, staccoColmoMax: 10 }))), /-/);
+  assert.doesNotMatch(testo(falda(7970, 5000, {}, conListone({ staccoColmo: 5, staccoColmoMax: 10 }))), /-/);
 });
 
 test('falda lunga con due passi: i gruppi dicono quanti', () => {
@@ -235,17 +308,9 @@ test('i passi mostrati sono millimetri interi', () => {
   assert.deepEqual(falda(4000, 6420).gruppiPassi, [{ passo: 345, quanti: 10 }, { passo: 135, quanti: 1 }]);
 });
 
-test('frontone di larghezza sua', () => {
-  // 8560 − 2 × 150 = 8260 / 214 = 38,6 → 39 tegole + 2 frontoni = 41 posti. 39 × 214 + 300 = 8646 → 86.
-  const f = spartisciFalda({ lunghezza: 6200, larghezza: 8560, pendenzaPerc: 58, frontoni: true }, { ...pada, largFrontone: 150 }, R);
-  assert.equal(f.colonne, 41);
-  assert.equal(f.tegolePerFila, 39);
-  vicino(f.taglioColonna, 86);
-});
-
 test('prima fila cambiata nelle regole', () => {
   // Con 300: spazio 5665,3 → 5635,3/16 = 352,2 → 352 × 16 = 5632 → stacco 33,3.
-  const f = falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila: 300 }));
+  const f = falda(6000, 5000, {}, conListone({ primaFila: 300 }));
   assert.equal(f.posizioniListoni[0], 300);
   assert.equal(f.passo, 352);
   vicino(f.staccoColmo, 33.3);
@@ -263,8 +328,8 @@ test('una fila sola, superficie, pendenza al limite', () => {
 test('conto del tetto: frontoni uguali per tutte le falde; pacco mancante detto chiaro', () => {
   assert.throws(() => contaTegole([falda(6000, 5000), falda(6000, 5000, { frontoni: true })], pada, R), /tutto il tetto/);
   assert.throws(() => contaTegole([], pada, R), /falda/);
-  const campa = tegole.find(t => t.id === 'zz-campa');
-  const c = contaTegole([spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: true }, campa, R)], campa, R);
+  const senzaPacco = { ...pada, pzPaccoFrontone: null };
+  const c = contaTegole([spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: true }, senzaPacco, R)], senzaPacco, R);
   assert.ok(c.tegole.pacchi > 0);
   assert.equal(c.frontoneSinistra.pacchi, null);
   assert.match(c.frontoneSinistra.manca, /frontone/);

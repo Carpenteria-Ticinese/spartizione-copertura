@@ -33,11 +33,18 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   });
   const conto = contaTegole(falde, tegola, regole);
   const quantita = calcolaQuantita({ falde, colmo: tetto.colmo }, regole);
-  return { falde, conto, quantita, cantiere: falde.map(uscitaCantiere), ufficio: uscitaUfficio(conto, quantita) };
+  return { falde, conto, quantita, cantiere: falde.map(uscitaCantiere), ufficio: uscitaUfficio(conto, quantita, regole.riservaTegole) };
 }
 
 // Uscita per il cantiere: una falda, righe [voce, valore].
 function uscitaCantiere(f) {
+  const doppio = f.doppioBordo ? ' + 1 doppio bordo accanto al frontone sinistro' : '';
+  const scarto = f.scartoLarghezza;
+  let larghezza = ['Taglio ultima colonna', f.displuvi ? 'lungo i displuvi' : f.taglioColonna ? cm(f.taglioColonna) : 'nessuno'];
+  if (f.frontoni) {
+    const gioco = Math.abs(scarto) < 0.5 ? 'giusta' : `${scarto > 0 ? 'aprire' : 'stringere'} le tegole di ${cm(Math.abs(scarto))} in tutto`;
+    larghezza = ['Larghezza', f.larghezzaTorna ? `torna: ${gioco}` : 'non torna: vedi avviso'];
+  }
   const passi = f.gruppiPassi.map(g => `${g.quanti} × ${cm(g.passo)}`).join(' + ') || 'una fila sola';
   const righe = [
     ['Falda', `${cm(f.lunghezza)} sul tetto × ${cm(f.larghezza)} in gronda, pendenza ${perc(f.pendenzaPerc)}`],
@@ -45,9 +52,9 @@ function uscitaCantiere(f) {
     ['Passo dei listoni, dalla gronda', passi],
     ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica`],
     [f.larghezzaColmo === 0 ? 'Stacco in punta' : 'Stacco dal listone di colmo', cm(f.staccoColmo)],
-    ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni)` : numero(f.colonne)],
+    ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni${doppio})` : numero(f.colonne)],
     ['Taglio ultima fila', f.taglioUltimaFila ? `${cm(f.taglioUltimaFila)} in alto` : 'nessuno'],
-    ['Taglio ultima colonna', f.displuvi ? 'lungo i displuvi' : f.taglioColonna ? cm(f.taglioColonna) : 'nessuno'],
+    larghezza,
     ['Segni dei listoni dal filo dell\'asse conica', f.posizioniListoni.map(p => cm(p).replace(' cm', '')).join(' · ') + ' cm'],
   ];
   if (f.displuvi) righe.splice(6, 0, ['Tegole per fila, dalla gronda', f.tegoleFile.join(' · ')]);
@@ -55,16 +62,19 @@ function uscitaCantiere(f) {
 }
 
 // Uscita per l'ufficio: righe [voce, quantità, unità, nota].
-function uscitaUfficio(conto, q) {
+function uscitaUfficio(conto, q, riservaPerc) {
   const pacchi = c => (c.manca ? `manca: ${c.manca}` : `${c.pacchi} pacchi`);
   const righe = [
     ['Superficie del tetto', numero(q.superficieMq, 2), 'm²', ''],
-    ['Tegole', numero(conto.tegole.pezzi), 'pezzi', pacchi(conto.tegole)],
+    ['Tegole da posare', numero(conto.tegole.pezzi), 'pezzi', ''],
+    [`Riserva di tegole ${perc(riservaPerc)}`, numero(conto.tegole.riserva), 'pezzi', ''],
+    ['Tegole da ordinare', numero(conto.tegole.totale), 'pezzi', pacchi(conto.tegole)],
   ];
   if (conto.frontoneSinistra.pezzi) {
     righe.push(['Frontone sinistra', numero(conto.frontoneSinistra.pezzi), 'pezzi', pacchi(conto.frontoneSinistra)]);
     righe.push(['Frontone destra', numero(conto.frontoneDestra.pezzi), 'pezzi', pacchi(conto.frontoneDestra)]);
   }
+  if (conto.doppioBordo.pezzi) righe.push(['Doppio bordo', numero(conto.doppioBordo.pezzi), 'pezzi', pacchi(conto.doppioBordo)]);
   const barre = (nome, x) => [nome, numero(x.barre), `barre da ${String(x.lunghezzaBarra / 1000).replace('.', ',')} m`, `${numero(x.metri, 1)} m`];
   righe.push(
     barre('Listoni', q.listoni),

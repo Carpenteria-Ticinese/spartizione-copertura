@@ -8,7 +8,8 @@ const pada = require('../dati/tegole.json').tegole.find(t => t.id === 'zz-pada')
 const regoleFile = require('../dati/regole.json');
 
 const quantita = (falde, modifiche = {}, colmo = falde[0].larghezza) => {
-  const R = leggiRegole(regoleFile, modifiche);
+  // Conti fatti con lo stacco misurato al listone: la scelta non cambia il modo di contare il legno.
+  const R = leggiRegole(regoleFile, { riferimentoColmo: 'listone', ...modifiche });
   return calcolaQuantita({
     colmo,
     falde: falde.map(f => ({
