@@ -12,7 +12,8 @@
     "largFrontoneSinistra": "larghezza utile del frontone sinistro",
     "largFrontoneDestra": "larghezza utile del frontone destro",
     "largDoppioBordo": "larghezza utile del doppio bordo («Tegola di bordo» ZZ); vuoto = non c'è o non si sa",
-    "primaFilaConfermata": "true = i 35 cm della prima fila sono confermati da Umberto per questa tegola; false = esce un avviso"
+    "primaFila": "dal filo dell'asse conica al bordo alto del primo listone; vuoto = il programma la propone e avvisa",
+    "testaSopraListone": "quanto la tegola sale sopra il bordo alto del suo listone; vuoto = si usa la regola generale (4,8 cm)"
   },
   "fonte": "Passi e larghezze delle tegole: copiati dall'app di oggi (index.html). Frontoni, doppio bordo e pezzi per pacco ZZ: ordine del Direttore 25.12 12:05, dalle schede ZZ.",
   "tegole": [
@@ -25,6 +26,8 @@
       "passoMax": 355,
       "largCop": 214,
       "lunghezza": 423,
+      "primaFila": 350,
+      "testaSopraListone": 48,
       "pendMinPerc": 32.5,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -35,8 +38,7 @@
       "pzMqAppVecchia": 13.4,
       "pzMqDaMisure": "13,2–13,5",
       "daConfermare": [],
-      "nota": "Tegola fiamminga 423×272. Passo FISSO 350 mm (tolleranza ±5 mm). Fabbisogno 13,4 pz/m². Pendenza min: 32,5 % normale / 28,7 % aumentata / 24,9 % straordinaria. Solo posa IN LINEA. Fonte: Catalogo generale ZZ 2025/2026, pag. 33.",
-      "primaFilaConfermata": true
+      "nota": "Tegola fiamminga 423×272. Passo FISSO 350 mm (tolleranza ±5 mm). Fabbisogno 13,4 pz/m². Pendenza min: 32,5 % normale / 28,7 % aumentata / 24,9 % straordinaria. Solo posa IN LINEA. Fonte: Catalogo generale ZZ 2025/2026, pag. 33."
     },
     {
       "id": "zz-campa",
@@ -47,6 +49,8 @@
       "passoMax": 379,
       "largCop": 213,
       "lunghezza": 440,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -58,10 +62,9 @@
       "pzMqDaMisure": "12,4–14,7",
       "daConfermare": [
         "Doppio bordo: non esiste per questa tegola",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Marsigliese scorrevole 440×260. Fabbisogno 12,4–14,7 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Posa in linea o incrociata. Fonte: Catalogo generale ZZ 2025/2026, pag. 25.",
-      "primaFilaConfermata": false
+      "nota": "Marsigliese scorrevole 440×260. Fabbisogno 12,4–14,7 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Posa in linea o incrociata. Fonte: Catalogo generale ZZ 2025/2026, pag. 25."
     },
     {
       "id": "zz-arteso",
@@ -72,6 +75,8 @@
       "passoMax": 400,
       "largCop": 255,
       "lunghezza": 470,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 5,
       "pzPaccoFrontone": 2,
@@ -83,10 +88,9 @@
       "pzMqDaMisure": "9,8–10,9",
       "daConfermare": [
         "Doppio bordo: non esiste per questa tegola",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Grande formato 470×300. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Economica per grandi superfici. Fonte: Catalogo generale ZZ 2025/2026, pag. 27.",
-      "primaFilaConfermata": false
+      "nota": "Grande formato 470×300. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Economica per grandi superfici. Fonte: Catalogo generale ZZ 2025/2026, pag. 27."
     },
     {
       "id": "zz-monteso",
@@ -97,6 +101,8 @@
       "passoMax": 400,
       "largCop": 255,
       "lunghezza": 470,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 5,
       "pzPaccoFrontone": null,
@@ -108,10 +114,9 @@
       "pzMqDaMisure": "9,8–10,9",
       "daConfermare": [
         "Larghezze dei frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Come Arteso ma con 2 elementi fermaneve integrati. 470×300, fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Zone alpine/prealpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 29.",
-      "primaFilaConfermata": false
+      "nota": "Come Arteso ma con 2 elementi fermaneve integrati. 470×300, fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Zone alpine/prealpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 29."
     },
     {
       "id": "zz-neva-nova",
@@ -122,6 +127,8 @@
       "passoMax": 378,
       "largCop": 215,
       "lunghezza": 440,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -133,10 +140,9 @@
       "pzMqDaMisure": "12,3–14,1",
       "daConfermare": [
         "Doppio bordo: non esiste per questa tegola",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Tegola cuore con rilievo fermaneve. 440×260, fabbisogno 12,3–14,1 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Zone alpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 31.",
-      "primaFilaConfermata": false
+      "nota": "Tegola cuore con rilievo fermaneve. 440×260, fabbisogno 12,3–14,1 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Zone alpine. Fonte: Catalogo generale ZZ 2025/2026, pag. 31."
     },
     {
       "id": "zz-alegra",
@@ -147,6 +153,8 @@
       "passoMax": 395,
       "largCop": 330,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 26.8,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -159,11 +167,10 @@
       "daConfermare": [
         "I pezzi al m² dell'app vecchia (10) non tornano con le sue misure (7,7–8,7): controllare passo e larghezza sulla scheda",
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Olandese Ludovici grande formato scorrevole. Sede Laufen (BL).",
-      "primaFilaConfermata": false
+      "nota": "Olandese Ludovici grande formato scorrevole. Sede Laufen (BL)."
     },
     {
       "id": "wierer-doppia-romana",
@@ -174,6 +181,8 @@
       "passoMax": 345,
       "largCop": 300,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 30,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -185,11 +194,10 @@
       "pzMqDaMisure": "9,7–10,6",
       "daConfermare": [
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Fonte: BMI bmigroup.com. Passo listello 315–345 mm. Largh. copertura 300 mm. Pendenza min 30 %. Peso netto 4.35–4.40 kg/pz. Garanzia 30 anni. Posa su aggancio obbligatoria.",
-      "primaFilaConfermata": false
+      "nota": "Fonte: BMI bmigroup.com. Passo listello 315–345 mm. Largh. copertura 300 mm. Pendenza min 30 %. Peso netto 4.35–4.40 kg/pz. Garanzia 30 anni. Posa su aggancio obbligatoria."
     },
     {
       "id": "wierer-coppo-di-francia",
@@ -200,6 +208,8 @@
       "passoMax": 345,
       "largCop": 300,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -211,11 +221,10 @@
       "pzMqDaMisure": "9,7–10,6",
       "daConfermare": [
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Fonte: scheda tecnica BMI. Passo 315–345 mm. Copertura 300 mm. Pendenza min 30,6 %. Peso 4.4–4.6 kg. Impermeabilizzazione secondaria < 46,6 %. Listello consigliato 4×4 cm.",
-      "primaFilaConfermata": false
+      "nota": "Fonte: scheda tecnica BMI. Passo 315–345 mm. Copertura 300 mm. Pendenza min 30,6 %. Peso 4.4–4.6 kg. Impermeabilizzazione secondaria < 46,6 %. Listello consigliato 4×4 cm."
     },
     {
       "id": "wierer-coppo-di-grecia",
@@ -226,6 +235,8 @@
       "passoMax": 345,
       "largCop": 300,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -237,11 +248,10 @@
       "pzMqDaMisure": "9,7–10,6",
       "daConfermare": [
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Fonte: scheda tecnica BMI. Passo 315–345 mm. Copertura 300 mm. Peso 4.7–4.9 kg. Garanzia 30 anni.",
-      "primaFilaConfermata": false
+      "nota": "Fonte: scheda tecnica BMI. Passo 315–345 mm. Copertura 300 mm. Peso 4.7–4.9 kg. Garanzia 30 anni."
     },
     {
       "id": "wierer-coppo-del-borgo",
@@ -252,6 +262,8 @@
       "passoMax": 345,
       "largCop": 380,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": null,
@@ -264,11 +276,10 @@
       "daConfermare": [
         "I pezzi al m² dell'app vecchia (7) non tornano con le sue misure (7,6–8,4): controllare passo e larghezza sulla scheda",
         "Pezzi per pacco (nell'app vecchia: 6), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Fonte: scheda tecnica BMI. Passo 31.5–34.5 cm. Fabbisogno 7–7.5 pz/m². Fissaggio con ganci (no nasello). Listelli battuta H 4 cm.",
-      "primaFilaConfermata": false
+      "nota": "Fonte: scheda tecnica BMI. Passo 31.5–34.5 cm. Fabbisogno 7–7.5 pz/m². Fissaggio con ganci (no nasello). Listelli battuta H 4 cm."
     },
     {
       "id": "wierer-tegal-innotech",
@@ -279,6 +290,8 @@
       "passoMax": 340,
       "largCop": 310,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 26.8,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -290,11 +303,10 @@
       "pzMqDaMisure": "9,5–10,8",
       "daConfermare": [
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Tegola piana moderna cementizia. Profilo grigio ardesia. Passo indicativo 300–340 mm. Verifica passo esatto su manuale BMI.",
-      "primaFilaConfermata": false
+      "nota": "Tegola piana moderna cementizia. Profilo grigio ardesia. Passo indicativo 300–340 mm. Verifica passo esatto su manuale BMI."
     },
     {
       "id": "possagno-portoghese",
@@ -305,6 +317,8 @@
       "passoMax": 335,
       "largCop": 280,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -317,11 +331,10 @@
       "daConfermare": [
         "I pezzi al m² dell'app vecchia (13) non tornano con le sue misure (10,7–11,9): controllare passo e larghezza sulla scheda",
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Tegola portoghese laterizio. ~13 pz/m². Peso ~28–35 kg/m². Posa su listelli 3×5 cm.",
-      "primaFilaConfermata": false
+      "nota": "Tegola portoghese laterizio. ~13 pz/m². Peso ~28–35 kg/m². Posa su listelli 3×5 cm."
     },
     {
       "id": "possagno-doppio-romano",
@@ -332,6 +345,8 @@
       "passoMax": 345,
       "largCop": 295,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -343,11 +358,10 @@
       "pzMqDaMisure": "9,8–10,8",
       "daConfermare": [
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Doppia romana laterizio. ~10 pz/m². Compatibile con accessori BMI.",
-      "primaFilaConfermata": false
+      "nota": "Doppia romana laterizio. ~10 pz/m². Compatibile con accessori BMI."
     },
     {
       "id": "zz-fama",
@@ -358,6 +372,8 @@
       "passoMax": 378,
       "largCop": 215,
       "lunghezza": 440,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -369,10 +385,9 @@
       "pzMqDaMisure": "12,3–14,5",
       "daConfermare": [
         "Pezzi per pacco del doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "La tegola piana più usata in Svizzera. 440×260, fabbisogno 12,3–14,5 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 19.",
-      "primaFilaConfermata": false
+      "nota": "La tegola piana più usata in Svizzera. 440×260, fabbisogno 12,3–14,5 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 19."
     },
     {
       "id": "zz-jura",
@@ -383,6 +398,8 @@
       "passoMax": 378,
       "largCop": 213,
       "lunghezza": 440,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -394,10 +411,9 @@
       "pzMqDaMisure": "12,4–14,7",
       "daConfermare": [
         "Pezzi per pacco del doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Profilo leggermente arcuato. Colori bruno-rossicci. 440×260, fabbisogno 12,4–14,7 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 21.",
-      "primaFilaConfermata": false
+      "nota": "Profilo leggermente arcuato. Colori bruno-rossicci. 440×260, fabbisogno 12,4–14,7 pz/m². Pendenza min: 36,4 % normale / 32,5 % aumentata / 26,8 % straordinaria. Solo posa in linea. Fonte: Catalogo generale ZZ 2025/2026, pag. 21."
     },
     {
       "id": "zz-swiss-tl",
@@ -408,6 +424,8 @@
       "passoMax": 400,
       "largCop": 255,
       "lunghezza": 470,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 36.4,
       "pzPacco": 5,
       "pzPaccoFrontone": 2,
@@ -419,10 +437,9 @@
       "pzMqDaMisure": "9,8–10,9",
       "daConfermare": [
         "Pezzi per pacco del doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Grande formato 470×300, per grandi superfici. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Fonte: Catalogo generale ZZ 2025/2026, pag. 23.",
-      "primaFilaConfermata": false
+      "nota": "Grande formato 470×300, per grandi superfici. Fabbisogno 9,8–10,9 pz/m². Pendenza min: 36,4 % normale / 36,4 % aumentata / 30,6 % straordinaria. Fonte: Catalogo generale ZZ 2025/2026, pag. 23."
     },
     {
       "id": "zz-plano",
@@ -433,6 +450,8 @@
       "passoMax": 215,
       "largCop": 200,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 40.4,
       "pzPacco": 5,
       "pzPaccoFrontone": null,
@@ -445,11 +464,10 @@
       "daConfermare": [
         "I pezzi al m² dell'app vecchia (10) non tornano con le sue misure (23,3–27): controllare passo e larghezza sulla scheda",
         "Larghezze dei frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Tegola liscia moderna. Linee pulite. Sede ZZ Wancor.",
-      "primaFilaConfermata": false
+      "nota": "Tegola liscia moderna. Linee pulite. Sede ZZ Wancor."
     },
     {
       "id": "zz-vauban",
@@ -460,6 +478,8 @@
       "passoMax": 273,
       "largCop": 169,
       "lunghezza": 390,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 57.7,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -471,10 +491,9 @@
       "pzMqDaMisure": "21,7–22,9",
       "daConfermare": [
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Tegola castoro (Biberschwanz) marsigliese ad incastro. 390×202, fabbisogno 22,2 pz/m². Pendenza min: 57,7 % normale / 57,7 % aumentata / 46,6 % straordinaria. Posa incrociata (taglio diritto o rotondo). Fonte: Catalogo generale ZZ 2025/2026, pag. 41.",
-      "primaFilaConfermata": false
+      "nota": "Tegola castoro (Biberschwanz) marsigliese ad incastro. 390×202, fabbisogno 22,2 pz/m². Pendenza min: 57,7 % normale / 57,7 % aumentata / 46,6 % straordinaria. Posa incrociata (taglio diritto o rotondo). Fonte: Catalogo generale ZZ 2025/2026, pag. 41."
     },
     {
       "id": "zz-casta",
@@ -485,6 +504,8 @@
       "passoMax": 150,
       "largCop": 170,
       "lunghezza": 380,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 57.7,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -497,10 +518,9 @@
       "daConfermare": [
         "I pezzi al m² dell'app vecchia (17) non tornano con le sue misure (39,2): controllare passo e larghezza sulla scheda",
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola"
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Casta 17/38 coda di castoro tradizionale, 380×170. Passo FISSO 150 mm con doppia copertura (fabbisogno 39,2 pz/m²); con copertura semplice listonatura 240 mm (24,5 pz/m², pend. min ≥ 36,4 %). Pendenza min doppia copertura: 57,7 % normale / 46,6 % aumentata / 26,8 % straordinaria. Punta arrotondata o dritta. Fonte: Catalogo generale ZZ 2025/2026, pag. 43.",
-      "primaFilaConfermata": false
+      "nota": "Casta 17/38 coda di castoro tradizionale, 380×170. Passo FISSO 150 mm con doppia copertura (fabbisogno 39,2 pz/m²); con copertura semplice listonatura 240 mm (24,5 pz/m², pend. min ≥ 36,4 %). Pendenza min doppia copertura: 57,7 % normale / 46,6 % aumentata / 26,8 % straordinaria. Punta arrotondata o dritta. Fonte: Catalogo generale ZZ 2025/2026, pag. 43."
     },
     {
       "id": "zz-bellus",
@@ -511,6 +531,8 @@
       "passoMax": 160,
       "largCop": 160,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 46.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -523,11 +545,10 @@
       "daConfermare": [
         "I pezzi al m² dell'app vecchia (28) non tornano con le sue misure (39,1–52,1): controllare passo e larghezza sulla scheda",
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Tegola ardesia ceramica sottile. La più leggera del mercato CH. ~28 pz/m². Simula ardesia naturale. Magazzino Istighofen (TG).",
-      "primaFilaConfermata": false
+      "nota": "Tegola ardesia ceramica sottile. La più leggera del mercato CH. ~28 pz/m². Simula ardesia naturale. Magazzino Istighofen (TG)."
     },
     {
       "id": "wierer-tegal-innotech-piana",
@@ -538,6 +559,8 @@
       "passoMax": 340,
       "largCop": 310,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 26.8,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -549,11 +572,10 @@
       "pzMqDaMisure": "9,5–10,8",
       "daConfermare": [
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Profilo piano moderno in cemento. Colore grigio naturale. Passo verificare scheda BMI.",
-      "primaFilaConfermata": false
+      "nota": "Profilo piano moderno in cemento. Colore grigio naturale. Passo verificare scheda BMI."
     },
     {
       "id": "zz-roma-1-2",
@@ -564,6 +586,8 @@
       "passoMax": 340,
       "largCop": 180,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 40.4,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -577,11 +601,10 @@
         "I pezzi al m² dell'app vecchia (12) non tornano con le sue misure (16,3–19,2): controllare passo e larghezza sulla scheda",
         "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi",
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Coppo romano + embrice (tegola piana sotto). Posa su doppia listellatura. Sede ZZ Wancor. Richiedere istruzioni posa specifica.",
-      "primaFilaConfermata": false
+      "nota": "Coppo romano + embrice (tegola piana sotto). Posa su doppia listellatura. Sede ZZ Wancor. Richiedere istruzioni posa specifica."
     },
     {
       "id": "wierer-coppo-titan",
@@ -592,6 +615,8 @@
       "passoMax": 330,
       "largCop": 170,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 26.8,
       "pzPacco": 6,
       "pzPaccoFrontone": null,
@@ -604,11 +629,10 @@
       "daConfermare": [
         "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi",
         "Pezzi per pacco (nell'app vecchia: 6), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Coppo cementizio BMI. Sistema Isotegola Evolution per bassa pendenza (min 10%). Posa dal basso verso colmo.",
-      "primaFilaConfermata": false
+      "nota": "Coppo cementizio BMI. Sistema Isotegola Evolution per bassa pendenza (min 10%). Posa dal basso verso colmo."
     },
     {
       "id": "possagno-coppo-classico",
@@ -619,6 +643,8 @@
       "passoMax": 310,
       "largCop": 160,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 40.4,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -631,11 +657,10 @@
       "daConfermare": [
         "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi",
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Coppo laterizio classico. ~20 pz/m². Richiede sottocoppo. Posa su doppia listellatura.",
-      "primaFilaConfermata": false
+      "nota": "Coppo laterizio classico. ~20 pz/m². Richiede sottocoppo. Posa su doppia listellatura."
     },
     {
       "id": "coppo-50-ticino",
@@ -646,6 +671,8 @@
       "passoMax": 320,
       "largCop": 160,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": 40.4,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -659,11 +686,10 @@
         "I pezzi al m² dell'app vecchia (18) non tornano con le sue misure (19,5–22,3): controllare passo e larghezza sulla scheda",
         "Coppo: si posa sotto e sopra. Il motore conta un solo strato: controllare i pezzi",
         "Pezzi per pacco (nell'app vecchia: 10), frontoni e doppio bordo",
-        "Prima fila a 35 cm e sporgenza 2,5 cm: confermate solo per Pada e Nelskamp. Da lì si ricava la testa della tegola",
-        "Lunghezza della tegola: manca, serve per lo stacco dal colmo"
+        "Lunghezza della tegola: manca, serve per la prima fila e per lo stacco dal colmo",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Coppo tradizionale tipico tetto ticinese. L. 50 cm. Posa sempre su doppia listellatura con intercapedine ventilazione 50 mm (min CH).",
-      "primaFilaConfermata": false
+      "nota": "Coppo tradizionale tipico tetto ticinese. L. 50 cm. Posa sempre su doppia listellatura con intercapedine ventilazione 50 mm (min CH)."
     },
     {
       "id": "nelskamp",
@@ -674,6 +700,8 @@
       "passoMax": null,
       "largCop": null,
       "lunghezza": null,
+      "primaFila": null,
+      "testaSopraListone": null,
       "pendMinPerc": null,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -686,8 +714,7 @@
       "daConfermare": [
         "Tutti i dati"
       ],
-      "nota": "Non esiste nell'app di oggi. Servono modello e scheda tecnica. Finché mancano, il motore non calcola.",
-      "primaFilaConfermata": true
+      "nota": "Non esiste nell'app di oggi. Servono modello e scheda tecnica. Finché mancano, il motore non calcola."
     }
   ]
 }

@@ -46,10 +46,10 @@ function lunghezzaA(falda, x) {
   return falda.lunghezza * Math.min(lato(x, sinistra), lato(falda.larghezza - x, destra));
 }
 
-// Metri dei lati obliqui (displuvi) visti da questa falda.
+// Lunghezza dei lati obliqui (displuvi) di questa falda.
 function latiDispluvio(falda) {
   const { sinistra, destra } = rientri(falda);
-  return [sinistra, destra].filter(x => x > EPS).reduce((tot, x) => tot + Math.hypot(x, falda.lunghezza), 0) / 1000;
+  return [sinistra, destra].filter(x => x > EPS).map(x => Math.hypot(x, falda.lunghezza));
 }
 
 const superficieMq = falda => (falda.lunghezza * (falda.larghezza + larghezzaA(falda, falda.lunghezza))) / 2 / 1e6;

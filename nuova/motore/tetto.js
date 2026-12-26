@@ -51,7 +51,7 @@ function uscitaCantiere(f, regole) {
     ['Falda', `${cm(f.lunghezza)} sul tetto × ${cm(f.larghezza)} in gronda, pendenza ${perc(f.pendenzaPerc)}`],
     ['File', numero(f.file)],
     ['Passo dei listoni, dalla gronda', passi],
-    ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica`],
+    ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica${f.primaFilaProposta ? ' (proposta)' : ''}`],
     [f.larghezzaColmo === 0 ? 'Stacco in punta' : staccoDa, cm(f.staccoColmo)],
     ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni${doppio})` : numero(f.colonne)],
     ['Taglio ultima fila', f.taglioUltimaFila ? `${cm(f.taglioUltimaFila)} in alto` : 'nessuno'],
@@ -96,9 +96,15 @@ function uscitaUfficio(falde, conto, q, riservaPerc) {
     const a = f.avvisi.find(x => x.codice === 'larghezzaNonTorna');
     if (a) righe.push([`⚠ ${f.nome}: larghezza`, '', '', a.testo]);
   }
-  if (q.latiDispluvioMetri) {
-    righe.push(['⚠ Lati lungo i displuvi', numero(q.latiDispluvioMetri, 1), 'm',
-      'NON contati: legno e tegole di colmo dei displuvi. Ogni displuvio è misurato due volte, una per falda']);
+  const d = q.displuvi;
+  if (d) {
+    const riga = (nome, x, nota) => {
+      const [, quanto, unita, metri] = barre(nome, x);
+      righe.push([nome, quanto, unita, `${metri}. DA CONFERMARE. Non sommato sopra${nota}`]);
+    };
+    if (d.controlistoni) riga('Controlistoni dei displuvi', d.controlistoni, `, neanche ${d.controlistoni.viti} viti con gommino`);
+    if (d.listone) riga('Listone 6×6 dei displuvi', d.listone, '');
+    righe.push(['⚠ Tegole di colmo dei displuvi', numero(d.metri, 1), 'm', `NON contate. Displuvi: ${d.numero}`]);
   }
   return righe;
 }

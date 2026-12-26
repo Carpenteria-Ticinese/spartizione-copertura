@@ -134,6 +134,43 @@ function soloCasa(falda) {
   return casa;
 }
 
+// Ogni displuvio è il lato di due falde vicine. Lati lunghi uguali vanno a coppie,
+// ma i lati di una stessa falda sono sempre displuvi diversi.
+function trovaDispluvi(falde) {
+  const gruppi = [];
+  falde.forEach((falda, i) => {
+    for (const lato of latiDispluvio(falda)) {
+      let gruppo = gruppi.find(g => Math.abs(g.lato - lato) < 10);
+      if (!gruppo) gruppi.push(gruppo = { lato, falde: [] });
+      gruppo.lato = Math.max(gruppo.lato, lato);
+      gruppo.falde.push(i);
+    }
+  });
+  return gruppi.flatMap(({ lato, falde: di }) => {
+    const perFalda = Math.max(...di.map(i => di.filter(x => x === i).length));
+    return Array(Math.max(inSu(di.length / 2), perFalda)).fill(lato);
+  });
+}
+
+// Legno lungo i displuvi, secondo la regola legnoDispluvi. Sta sempre a parte.
+function contaDispluvi(falde, regole, contaViti) {
+  const displuvi = trovaDispluvi(falde);
+  if (!displuvi.length) return null;
+  const serve = quale => regole.legnoDispluvi === quale || regole.legnoDispluvi === 'tutti e due';
+  const metri = pezzi => somma(pezzi) / 1000;
+  const conto = { numero: displuvi.length, metri: metri(displuvi), controlistoni: null, listone: null };
+  if (serve('controlistone')) {
+    const lati = falde.flatMap(latiDispluvio);
+    const taglio = tagliaBarre(lati, regole.barraControlistoni, regole.pezzoMinimo);
+    conto.controlistoni = { metri: metri(lati), barre: taglio.barre, lunghezzaBarra: regole.barraControlistoni, viti: contaViti(taglio.pezzi) };
+  }
+  if (serve('listone')) {
+    const taglio = tagliaBarre(displuvi, regole.barraColmo, regole.pezzoMinimo);
+    conto.listone = { metri: conto.metri, barre: taglio.barre, lunghezzaBarra: regole.barraColmo };
+  }
+  return conto;
+}
+
 function calcolaQuantita({ falde, colmo }, regole) {
   esigi(Array.isArray(falde) && falde.length > 0, 'Manca almeno una falda');
   esigi(Number.isFinite(colmo) && colmo >= 0, 'Manca o è sbagliata: lunghezza del listone di colmo (0 se non c\'è)');
@@ -163,7 +200,7 @@ function calcolaQuantita({ falde, colmo }, regole) {
     return [da, ...controlistoni[i].filter(x => x > da + EPS && x < a - EPS), a];
   }));
   const taglio = tagliaBarre(fileControlistoni, regole.barraControlistoni, regole.pezzoMinimo);
-  const contaAlPasso = passo => somma(taglio.pezzi.map(p => pezziAlPasso(p, passo, regole.vitiDallaTesta)));
+  const contaAlPasso = (passo, pezzi = taglio.pezzi) => somma(pezzi.map(p => pezziAlPasso(p, passo, regole.vitiDallaTesta)));
   const viti = contaAlPasso(regole.passoViti);
 
   const metriListoni = somma(appoggi.map(fila => fila.at(-1) - fila[0])) / 1000;
@@ -197,7 +234,7 @@ function calcolaQuantita({ falde, colmo }, regole) {
     })),
     teloSottotetto: contaRotoli(falde, regole),
     frenoVapore: contaRotoli(superfici(regole.frenoVaporeDove), regole),
-    latiDispluvioMetri: somma(falde.map(latiDispluvio)),
+    displuvi: contaDispluvi(falde, regole, pezzi => contaAlPasso(regole.passoViti, pezzi)),
     ganciParaneve: inSu(superficieMq * regole.ganciPerMq),
   };
 }

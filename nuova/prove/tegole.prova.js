@@ -11,7 +11,7 @@ const regoleFile = require('../dati/regole.json');
 const pada = tegole.find(t => t.id === 'zz-pada');
 const R = leggiRegole(regoleFile); // le regole vere: stacco alla testa della tegola, riserva 3 %
 // Le prove più vecchie misurano lo stacco al listone e non hanno riserva: la scelta esiste ancora.
-const conListone = (modifiche = {}) => leggiRegole(regoleFile, { riferimentoColmo: 'listone', riservaTegole: 0, ...modifiche });
+const conListone = (modifiche = {}) => leggiRegole(regoleFile, { riferimentoColmo: 'listone', riservaTegole: 0, primaFila: 350, ...modifiche });
 const RL = conListone();
 const falda = (lunghezza, larghezza, piu = {}, regole = RL) =>
   spartisciFalda({ lunghezza, larghezza, pendenzaPerc: 58, frontoni: false, ...piu }, pada, regole);
@@ -114,25 +114,58 @@ test('larghezze contro-calcolate a tentativi', () => {
   }
 });
 
-test('prima fila più lunga della tegola: errore, non un listone dentro il colmo', () => {
-  // 450 + 25 = 475 > 423: la tegola non arriva al suo listone.
-  for (const primaFila of [420, 450]) {
-    assert.throws(() => falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila })), /non arriva al suo listone/);
+test('prima fila troppo alta: errore, la tegola non arriva alla gronda', () => {
+  // La testa della Pada sale sempre 48: sotto il listone ne restano 375. Con 420 o 450 non arriva al filo.
+  for (const primaFila of [380, 420, 450]) {
+    assert.throws(() => falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila })), /non arriva alla gronda/);
   }
-  // Con 330 la testa sale 423 − 355 = 68. Utile 6000 − 330 − 34,7 − 68 − 30 = 5537,3 → 346, stacco 31,3.
-  const f = falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila: 330 }));
-  assert.equal(f.passo, 346);
-  vicino(f.staccoColmo, 31.3);
 });
 
-test('prima fila non confermata per la tegola: avviso', () => {
-  const ha = id => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, tegole.find(t => t.id === id), R)
-    .avvisi.some(a => a.codice === 'primaFila');
-  assert.equal(ha('zz-arteso'), true);
-  assert.equal(ha('zz-pada'), false);
+test('prima fila cambiata a mano: la testa resta quella della tegola, cambia la sporgenza', () => {
+  // Con 330: sporge 375 − 330 = 45. Utile 6000 − 330 − 34,7 − 48 − 30 = 5557,3 / 16 = 347,3 → 347 → 5552, stacco 35,3.
+  const f = falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila: 330 }));
+  assert.equal(f.passo, 347);
+  vicino(f.staccoColmo, 35.3);
+  vicino(f.sporgenza, 45);
+  assert.match(f.avvisi.find(a => a.codice === 'sporgenza').testo, /4,5 cm.*fra 2 cm e 3 cm/);
+  // Ai bordi (2 e 3 cm) nessun avviso; appena fuori sì.
+  const ha = primaFila => falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila })).avvisi.some(a => a.codice === 'sporgenza');
+  assert.deepEqual([344, 345, 355, 356].map(ha), [true, false, false, true]);
+});
+
+test('prima fila delle altre tegole: proposta, mai 35 cm in silenzio', () => {
+  // Lunghezza − 25 − 48.
+  const attese = { 'zz-arteso': 397, 'zz-campa': 367, 'zz-fama': 367, 'zz-vauban': 317, 'zz-casta': 307 };
+  for (const [id, mm] of Object.entries(attese)) {
+    const f = spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, tegole.find(t => t.id === id), R);
+    assert.equal(f.posizioniListoni[0], mm, id);
+    assert.equal(f.primaFilaProposta, true, id);
+    assert.match(f.avvisi.find(a => a.codice === 'primaFila').testo, /misura sulla tegola vera prima di tracciare/i);
+  }
+  // Arteso: utile 6000 − 397 − 34,7 − 48 − 30 = 5490,3 / 14 = 392,2 → 392 → 5488, stacco 32,3. 15 file.
+  const f = spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, tegole.find(t => t.id === 'zz-arteso'), R);
+  assert.deepEqual([f.passo, f.file], [392, 15]);
+  vicino(f.staccoColmo, 32.3);
+  // Pada: 35 cm di Umberto, nessun avviso.
+  const p = falda(6000, 5000, {}, R);
+  assert.equal(p.posizioniListoni[0], 350);
+  assert.equal(p.avvisi.length, 0);
+  assert.deepEqual(tegole.filter(t => t.primaFila != null).map(t => [t.id, t.primaFila]), [['zz-pada', 350]]);
+});
+
+test('quanto sale la testa: dato della tegola, se manca 48', () => {
+  const arteso = { ...tegole.find(t => t.id === 'zz-arteso'), testaSopraListone: 60 };
+  const f = spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, arteso, R);
+  assert.equal(f.posizioniListoni[0], 385); // 470 − 25 − 60
+  // Misura presa sulla tegola vera e scritta nei dati: niente avviso.
+  const misurata = { ...arteso, primaFila: 390 };
+  const g = spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, misurata, R);
+  assert.equal(g.posizioniListoni[0], 390);
+  assert.ok(!g.avvisi.some(a => a.codice === 'primaFila'));
 });
 
 test('falda strettissima e scarti minimi: testi giusti', () => {
+  assert.equal(falda(6000, 660.0001, { frontoni: true }, leggiRegole(regoleFile, { giocoLaterale: 0 })).larghezzaTorna, true);
   assert.throws(() => falda(6000, 446.0001, { frontoni: true }, R), /troppo stretta/);
   const testo = f => f.avvisi.find(a => a.codice === 'larghezzaNonTorna').testo;
   assert.match(testo(falda(6000, 9006.1, { frontoni: true }, leggiRegole(regoleFile, { giocoLaterale: 0 }))), /stringerlo di meno di 1 mm/);
@@ -177,19 +210,21 @@ test('ogni frontone toglie una tegola', () => {
   assert.equal(con.frontoniSinistra, con.file);
 });
 
-for (const [dove, regole] of [['listone', RL], ['tegola', R]]) test(`regole su tutte le lunghezze da 0,52 a 20 m, per ogni tegola (stacco: ${dove})`, () => {
+for (const [dove, regole] of [['listone', conListone({ primaFila: 300 })], ['tegola', R]]) test(`regole su tutte le lunghezze da 0,56 a 20 m, per ogni tegola (stacco: ${dove})`, () => {
   const buone = tegole.filter(x => x.passoMin && (dove === 'listone' || x.lunghezza));
   assert.ok(buone.length >= 8);
-  for (const t of buone) for (let L = 520; L <= 20000; L += 7) {
+  for (const t of buone) for (let L = 560; L <= 20000; L += 7) {
     const f = spartisciFalda({ lunghezza: L, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, t, regole);
-    const testa = dove === 'tegola' ? t.lunghezza - 375 : 0;
+    const testa = dove === 'tegola' ? 48 : 0;
+    // A mano 300 con «listone» (va bene anche per le tegole corte); se no quella della tegola o la proposta.
+    const prima = dove === 'listone' ? 300 : t.id === 'zz-pada' ? 350 : t.lunghezza - 73;
     const qui = `${t.id} ${L}`;
     const p = f.posizioniListoni;
-    assert.equal(p[0], 350, qui);
+    assert.equal(p[0], prima, qui);
     assert.equal(p.length, f.file, qui);
     assert.ok(f.staccoColmo >= 30 - 1e-6 && f.staccoColmo <= 50 + 1e-6, `${qui} stacco ${f.staccoColmo}`);
     // Contro-calcolo a tentativi: esiste un numero di passi che ci sta senza taglio?
-    const spazio = L - 350 - testa - 30 * Math.sqrt(1 + 0.58 ** 2);
+    const spazio = L - prima - testa - 30 * Math.sqrt(1 + 0.58 ** 2);
     let ciSta = spazio >= 30 && spazio <= 50;
     for (let n = 1; n < 140 && !ciSta; n++) ciSta = n * t.passoMin <= spazio - 30 && n * t.passoMax >= spazio - 50;
     assert.equal(f.taglioUltimaFila === 0, ciSta, `${qui}: taglio solo se necessario`);
@@ -268,7 +303,7 @@ test('regola fuori dai limiti di Umberto: rifiutata', () => {
 });
 
 test('valori sbagliati nelle regole: errore, mai un numero falso', () => {
-  const sbagliate = [{ primaFila: '350' }, { primaFila: null }, { primaFila: -100 }, { staccoColmo: '30' }, { staccoColmo: -20 },
+  const sbagliate = [{ primaFila: '350' }, { legnoDispluvi: 'niente' }, { primaFila: -100 }, { staccoColmo: '30' }, { staccoColmo: -20 },
     { staccoColmo: 60 }, { staccoColmoMax: 500 }, { staccoColmoMax: 30 }, { riservaTegole: -10 }, { riservaTegole: '5 %' },
     { ventilazione: 'sei' }, { riferimentoColmo: 'boh' }, { passoViti: 0 }, { strati: 'casa' }, { gomminiNumero: 150.5 }, { chiodiPerIncrocio: 1.5 },
     { pannelloLungo: 500 }, { barraControlistoni: 3000, pezzoMinimo: 2000 }, { toString: 1 }];
@@ -278,7 +313,7 @@ test('valori sbagliati nelle regole: errore, mai un numero falso', () => {
 });
 
 test('dati sbagliati nella tegola: errore', () => {
-  for (const s of [{ largFrontoneSinistra: 'abc' }, { largFrontoneDestra: -50 }, { largDoppioBordo: '272' }, { pendMinPerc: '32,5' }, { pzPacco: 6.5 }, { passoMin: 360 }]) {
+  for (const s of [{ largFrontoneSinistra: 'abc' }, { largFrontoneDestra: -50 }, { largDoppioBordo: '272' }, { primaFila: '350' }, { testaSopraListone: -5 }, { pendMinPerc: '32,5' }, { pzPacco: 6.5 }, { passoMin: 360 }]) {
     assert.throws(() => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: true }, { ...pada, ...s }, R), Error, JSON.stringify(s));
   }
 });

@@ -4,9 +4,9 @@
 - 25.12.2026 11:26 — ORDINE 25.12 11:10 letto. Sessione cloud partita dal pezzo 1.
 - 25.12.2026 — ORDINE 25.12 11:10 fatto. Pezzi 1–5 finiti.
 - 25.12.2026 — ORDINE 25.12 12:05 letto e scritto: stacco alla testa della tegola, frontoni e doppio bordo ZZ, larghezza che torna o no, pacchi ZZ. Riserva 3 % (Umberto, in chat). Controlli: SÌ copritetto; programmatore prima NO (prima fila più lunga della tegola), corretto, poi SÌ.
-- **ORDINE 25.12 12:05 fatto. FERMO.** 82 prove verdi. Aspetto le 3 risposte nuove in `PER_UMBERTO_SPARTIZIONE.md`.
-- Prossimo pezzo: risposte nelle regole, poi l'interfaccia con Umberto.
-- Resta aperto, non blocca: messaggio in inglese in un caso solo teorico (gioco 0 e scarto sotto il decimo di mm); nessun avviso se si cambia la prima fila della Pada; due prove in più per la punta dei controlistoni.
+- ORDINE 25.12 12:05 fatto.
+- 26.12.2026 — **ORDINE 25.12 13:00 letto e scritto**: prima fila per tegola (proposta con avviso), gioco 2 cm, legno dei displuvi. Nei 5 esempi la Pada non cambia, tranne le righe dei displuvi. Controllo separato in corso.
+- Prossimo pezzo: l'interfaccia con Umberto.
 - Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Poi SÌ copritetto e SÌ programmatore.
 
 ## Pezzi
@@ -35,6 +35,7 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 12. **Pezzi per pacco sbagliati.** L'app dice 10 per quasi tutte le ZZ: sono 6 o 5.
 
 ## Scelte del motore
+- Quanto la tegola sale sopra il listone è un dato della tegola. Se si cambia la prima fila a mano, cambia la sporgenza: fuori da 2–3 cm esce un avviso; se la tegola non arriva alla gronda, errore.
 - Se con i frontoni la larghezza non torna, il conto usa la soluzione che copre tutto (mai scarso) e l'avviso dice di quanto allargare o stringere.
 - La riserva vale solo per le tegole, non per frontoni e doppio bordo.
 - Manca un dato della tegola (lunghezza, frontoni): errore chiaro. Le tegole senza lunghezza (Wierer, Possagno, coppi…) adesso non si calcolano.
@@ -44,24 +45,23 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Le giunte dei listoni cadono sempre su un controlistone: servono più barre che metri ÷ 5.
 - Lunghezza della falda: dal filo dell'asse conica al centro del colmo, sul tetto. Anche gli sporti sul tetto.
 - Prove: `node --test nuova/prove/*.prova.js`
-- Displuvi: ogni tegola toccata dal displuvio conta intera. Legno e tegole di colmo dei displuvi NON sono contati: l'uscita ufficio lo dice e dà i metri.
+- Displuvi: ogni tegola toccata dal displuvio conta intera. Il legno dei displuvi sta su righe sue, con le sue viti nella nota. Le tegole di colmo NON sono contate: l'ufficio vede i metri.
 - Non ancora calcolato: tetto con displuvi e frontoni insieme; casa che finisce prima del colmo.
 - La regola m² × 3 + 10 % dà più metri del calcolo vero con Pada: nei 5 esempi dal 14 al 20 % in più.
 
 ## DA CONFERMARE (non inventato, segnato nei dati)
-- Testa della tegola: 4,8 cm sopra il listone per Pada (42,3 − 35 − 2,5). Per le altre ZZ il conto dà di più (Campa 6,5, Arteso 9,5): vale solo se anche per loro la prima fila è a 35 cm.
+- Prima fila e testa delle tegole diverse da Pada: proposta = lunghezza − 2,5 − 4,8 cm. Da misurare sulla tegola vera.
 - Gioco laterale: messo 2 cm in tutto per falda.
 - Monteso e Plano: larghezze dei frontoni. Fama, Jura, Swiss TL: pezzi per pacco del doppio bordo.
 - Chiodi: dove si giuntano due listoni ne basta 1 o ne servono 2? Oggi 1.
 - Riserva di legno: oggi nessuna.
 - Soglie degli avvisi: colonna sotto 6 cm, listoni sotto 10 cm, controlistoni sotto 6 cm.
-- Displuvi: che legno si mette e quanto.
+- Legno dei displuvi: messo un controlistone per falda + un listone 6×6 (regola `legnoDispluvi`).
 - Listoni e controlistoni larghi 5 cm (serve solo per i tagli obliqui).
 - Nelskamp: modello e scheda. Nell'app di oggi non c'è.
 - Misure del rotolo di telo (messo 1,5 × 50 m) e dove va il freno vapore.
 - Listone di colmo 5×6: quale lato si vede dall'alto.
 - Coppi: posa sotto e sopra, il motore conta un solo strato.
-- Prima fila a 35 cm per tegole diverse da Pada e Nelskamp.
 
 ## Fuori dal motore
 Lamiera, ondulata, shingle, piode, ardesia: non sono tegole con questa posa. Restano nell'app di oggi.

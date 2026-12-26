@@ -107,10 +107,14 @@ test('padiglione 12 × 8 m: la superficie è la pianta × 1,156', () => {
   const triangolo = { lunghezzaInPianta: 4000, larghezza: 8000, larghezzaColmo: 0, ...senzaSporti };
   const r = tetto({ colmo: 4000, falde: [trapezio, trapezio, triangolo, triangolo] });
   assert.equal(Math.round(r.quantita.superficieMq * 100) / 100, 110.98);
-  // Lato del displuvio: √(4,000² + 4,624²) = 6,114 m. Otto lati = 48,9 m. L'ufficio deve sapere che il legno lì manca.
-  const riga = r.ufficio.find(x => /displuvi/i.test(x[0]));
-  assert.equal(riga[1], '48,9');
-  assert.match(riga[3], /NON contati/);
+  // Displuvio: √(4,000² + 4,624²) = 6,114 m. Sono 4: 24,5 m. Ogni falda ha il suo controlistone: 8 × 6,114 = 48,9 m.
+  // Barre da 5 m: 5+1,114 | 3,886+2,228 | 2,772+3,342 | 1,658+4,456 → 4 pezzi con 5 barre; 8 con 10.
+  // Viti: 7+3+6+4+5+5+3+7 = 40 ogni 4 → 80.
+  const d = r.quantita.displuvi;
+  assert.equal(d.numero, 4);
+  assert.equal(d.metri.toFixed(1), '24.5');
+  assert.deepEqual([d.controlistoni.metri.toFixed(1), d.controlistoni.barre, d.controlistoni.viti], ['48.9', 10, 80]);
+  assert.deepEqual([d.listone.metri.toFixed(1), d.listone.barre], ['24.5', 5]);
   for (const f of r.falde) {
     // Le tegole devono coprire la falda, ma restare sotto il rettangolo intero.
     assert.ok(f.tegole * 0.214 * 0.355 >= f.superficieMq && f.tegole < f.file * f.colonne);
@@ -183,6 +187,38 @@ test('controlistone sotto la punta: si misura fino alla punta', () => {
   // Caso trovato dal controllore separato: 61,324 m col suo conto (al centro e agli spigoli usciva 61,304).
   const borgo = tegole.find(t => t.id === 'wierer-coppo-del-borgo');
   const falda = { lunghezza: 8570.9, larghezza: 8477.8, larghezzaColmo: 0, rientroSinistra: 6014.4, ...senzaSporti };
-  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [falda] }, borgo, regoleFile, { riferimentoColmo: 'listone' });
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [falda] }, borgo, regoleFile, { riferimentoColmo: 'listone', primaFila: 350 });
   assert.equal(r.quantita.controlistoni.metri.toFixed(3), '61.324');
+});
+
+test('legno dei displuvi: tre scelte, righe separate, mai sommato', () => {
+  const trapezio = { lunghezzaInPianta: 4000, larghezza: 12000, larghezzaColmo: 4000, ...senzaSporti };
+  const triangolo = { lunghezzaInPianta: 4000, larghezza: 8000, larghezzaColmo: 0, ...senzaSporti };
+  const r = scelta => tetto({ colmo: 4000, falde: [trapezio, trapezio, triangolo, triangolo] }, scelta ? { legnoDispluvi: scelta } : {});
+  const righe = x => x.ufficio.filter(v => /displuvi/i.test(v[0])).map(v => v[0]);
+  const C = 'Controlistoni dei displuvi', L = 'Listone 6×6 dei displuvi', T = '⚠ Tegole di colmo dei displuvi';
+  assert.deepEqual(righe(r()), [C, L, T]); // base: tutti e due
+  assert.deepEqual(righe(r('controlistone')), [C, T]);
+  assert.deepEqual(righe(r('listone')), [L, T]);
+  for (const v of r().ufficio.filter(x => [C, L].includes(x[0]))) assert.match(v[3], /DA CONFERMARE/);
+  // Le altre quantità non cambiano con la scelta.
+  const senza = x => x.ufficio.filter(v => !/displuvi/i.test(v[0]));
+  assert.deepEqual(senza(r('controlistone')), senza(r('listone')));
+  assert.equal(r().quantita.controlistoni.barre, r('listone').quantita.controlistoni.barre);
+  // Tetto senza displuvi: nessuna riga.
+  assert.deepEqual(righe(tetto({ falde: [{ lunghezza: 6000, larghezza: 8560, ...senzaSporti }] })), []);
+});
+
+test('displuvio con una falda sola: conta intero, non metà', () => {
+  // Triangolo solo: due lati √(3210² + 4000²) = 5128,8 → due displuvi, 10,26 m.
+  const d = tetto({ falde: [TRIANGOLO] }).quantita.displuvi;
+  assert.equal(d.numero, 2);
+  assert.equal(d.metri.toFixed(2), '10.26');
+});
+
+test('due displuvi uguali della stessa falda non sono lo stesso displuvio', () => {
+  // Un trapezio e un triangolo di padiglione: 4 lati, ma il triangolo confina col trapezio da una parte sola.
+  // Tetto con tre falde (padiglione da una parte): trapezi con un lato dritto + triangolo = 2 displuvi.
+  const t = s => ({ lunghezza: 4000, larghezza: 8000, larghezzaColmo: 4790, rientroSinistra: s, ...senzaSporti });
+  assert.equal(tetto({ colmo: 4790, falde: [t(0), t(3210), TRIANGOLO] }).quantita.displuvi.numero, 2);
 });
