@@ -153,6 +153,27 @@ test('prima fila delle altre tegole: proposta, mai 35 cm in silenzio', () => {
   assert.deepEqual(tegole.filter(t => t.primaFila != null).map(t => [t.id, t.primaFila]), [['zz-pada', 350]]);
 });
 
+test('sporgenza e testa cambiate nelle regole', () => {
+  const arteso = tegole.find(t => t.id === 'zz-arteso');
+  const f = m => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, arteso, leggiRegole(regoleFile, m));
+  assert.equal(f({ sporgenzaGronda: 30 }).posizioniListoni[0], 392);
+  // Testa 60: prima fila 385; utile 6000 − 385 − 34,7 − 60 − 30 = 5490,3 / 14 → 392, stacco 32,3.
+  const g = f({ testaSopraListone: 60 });
+  assert.deepEqual([g.posizioniListoni[0], g.passo], [385, 392]);
+  vicino(g.staccoColmo, 32.3);
+  const avvisa = m => f({ primaFila: 385, ...m }).avvisi.some(a => a.codice === 'sporgenza'); // sporge 37
+  assert.equal(avvisa({}), true);
+  assert.equal(avvisa({ sporgenzaMax: 40 }), false);
+  assert.equal(avvisa({ sporgenzaMin: 38, sporgenzaMax: 50 }), true);
+});
+
+test('tegola senza lunghezza: errore, o avviso se la prima fila è scritta a mano', () => {
+  const alegra = tegole.find(t => t.id === 'zz-alegra');
+  const f = m => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, alegra, leggiRegole(regoleFile, { riferimentoColmo: 'listone', ...m }));
+  assert.throws(() => f({}), /lunghezza della tegola/);
+  assert.match(f({ primaFila: 350 }).avvisi.find(a => a.codice === 'sporgenza').testo, /non è controllata/);
+});
+
 test('quanto sale la testa: dato della tegola, se manca 48', () => {
   const arteso = { ...tegole.find(t => t.id === 'zz-arteso'), testaSopraListone: 60 };
   const f = spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, arteso, R);
@@ -303,7 +324,7 @@ test('regola fuori dai limiti di Umberto: rifiutata', () => {
 });
 
 test('valori sbagliati nelle regole: errore, mai un numero falso', () => {
-  const sbagliate = [{ primaFila: '350' }, { legnoDispluvi: 'niente' }, { primaFila: -100 }, { staccoColmo: '30' }, { staccoColmo: -20 },
+  const sbagliate = [{ primaFila: '350' }, { legnoDispluvi: 'niente' }, { sporgenzaMin: 40 }, { barraColmo: 2000, pezzoMinimo: 1200 }, { primaFila: -100 }, { staccoColmo: '30' }, { staccoColmo: -20 },
     { staccoColmo: 60 }, { staccoColmoMax: 500 }, { staccoColmoMax: 30 }, { riservaTegole: -10 }, { riservaTegole: '5 %' },
     { ventilazione: 'sei' }, { riferimentoColmo: 'boh' }, { passoViti: 0 }, { strati: 'casa' }, { gomminiNumero: 150.5 }, { chiodiPerIncrocio: 1.5 },
     { pannelloLungo: 500 }, { barraControlistoni: 3000, pezzoMinimo: 2000 }, { toString: 1 }];

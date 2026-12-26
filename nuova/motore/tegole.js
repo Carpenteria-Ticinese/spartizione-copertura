@@ -51,6 +51,7 @@ function leggiRegole(file, modifiche = {}) {
   if (valori.staccoColmoMax < valori.staccoColmo + 1) {
     throw new Error('Lo stacco massimo dal colmo deve superare quello di base di almeno 1 mm');
   }
+  if (valori.sporgenzaMin > valori.sporgenzaMax) throw new Error('La sporgenza minima supera quella massima');
   for (const [lungo, minimo] of [['barraControlistoni', 'pezzoMinimo'], ['pannelloLungo', 'pannelloMinimo'], ['barraColmo', 'pezzoMinimo']]) {
     if (valori[minimo] > valori[lungo] / 2) {
       throw new Error(`«${file.regole[minimo].nome}» non può superare la metà di «${file.regole[lungo].nome}»`);
@@ -144,9 +145,11 @@ function controllaTegola(tegola) {
     if (!(Number.isInteger(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: manca ${dato} (millimetri interi)`);
   }
   if (tegola.passoMin > tegola.passoMax) throw new Error(`${chi}: passoMin più grande di passoMax`);
-  for (const dato of ['lunghezza', 'primaFila', 'testaSopraListone', 'pendMinPerc', 'largFrontoneSinistra', 'largFrontoneDestra', 'largDoppioBordo']) {
+  for (const dato of ['lunghezza', 'primaFila', 'pendMinPerc', 'largFrontoneSinistra', 'largFrontoneDestra', 'largDoppioBordo']) {
     if (tegola[dato] != null && !(numero(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: ${dato} sbagliato`);
   }
+  const testa = tegola.testaSopraListone;
+  if (testa != null && !(numero(testa) && testa >= 0)) throw new Error(`${chi}: testaSopraListone sbagliato`);
   for (const dato of ['pzPacco', 'pzPaccoFrontone', 'pzPaccoDoppioBordo']) {
     if (tegola[dato] != null && !(Number.isInteger(tegola[dato]) && tegola[dato] > 0)) {
       throw new Error(`${chi}: ${dato} deve essere un numero intero`);
@@ -168,7 +171,9 @@ function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, alto, l
     avviso('primaFila', `Prima fila proposta a ${cm(gronda.primaFila)}: misura sulla tegola vera prima di tracciare.`);
   }
   const { sporgenza } = gronda;
-  if (sporgenza !== null && (sporgenza < regole.sporgenzaMin - EPS || sporgenza > regole.sporgenzaMax + EPS)) {
+  if (sporgenza === null) {
+    avviso('sporgenza', 'Lunghezza della tegola non nota: la sporgenza in gronda non è controllata.');
+  } else if (sporgenza < regole.sporgenzaMin - EPS || sporgenza > regole.sporgenzaMax + EPS) {
     avviso('sporgenza', `La tegola sporge ${cm(sporgenza)} in gronda: deve stare fra ${cm(regole.sporgenzaMin)} e ${cm(regole.sporgenzaMax)}.`);
   }
   if (regole.ventilazione < regole.ventilazioneMin) {

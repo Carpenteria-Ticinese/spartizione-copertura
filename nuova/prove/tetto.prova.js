@@ -107,14 +107,15 @@ test('padiglione 12 × 8 m: la superficie è la pianta × 1,156', () => {
   const triangolo = { lunghezzaInPianta: 4000, larghezza: 8000, larghezzaColmo: 0, ...senzaSporti };
   const r = tetto({ colmo: 4000, falde: [trapezio, trapezio, triangolo, triangolo] });
   assert.equal(Math.round(r.quantita.superficieMq * 100) / 100, 110.98);
-  // Displuvio: √(4,000² + 4,624²) = 6,114 m. Sono 4: 24,5 m. Ogni falda ha il suo controlistone: 8 × 6,114 = 48,9 m.
-  // Barre da 5 m: 5+1,114 | 3,886+2,228 | 2,772+3,342 | 1,658+4,456 → 4 pezzi con 5 barre; 8 con 10.
-  // Viti: 7+3+6+4+5+5+3+7 = 40 ogni 4 → 80.
+  // Displuvio: √(4,000² + 4,624²) = 6,114 m. Sono 4: 24,5 m. Per i tagli obliqui 10 cm in più a pezzo: 6,214.
+  // Controlistoni, uno per falda: 8 × 6,214 = 49,7 m. Listone: 4 × 6,214 = 24,9 m.
+  // Barre da 5 m: 5+1,214 | 3,786+2,428 | 2,572+3,642 | 1,358+4,856 → 4 pezzi con 5 barre; 8 con 10.
+  // Viti: 7+3+6+4+4+6+3+7 = 40 ogni 4 → 80.
   const d = r.quantita.displuvi;
   assert.equal(d.numero, 4);
   assert.equal(d.metri.toFixed(1), '24.5');
-  assert.deepEqual([d.controlistoni.metri.toFixed(1), d.controlistoni.barre, d.controlistoni.viti], ['48.9', 10, 80]);
-  assert.deepEqual([d.listone.metri.toFixed(1), d.listone.barre], ['24.5', 5]);
+  assert.deepEqual([d.controlistoni.metri.toFixed(1), d.controlistoni.barre, d.controlistoni.viti], ['49.7', 10, 80]);
+  assert.deepEqual([d.listone.metri.toFixed(1), d.listone.barre], ['24.9', 5]);
   for (const f of r.falde) {
     // Le tegole devono coprire la falda, ma restare sotto il rettangolo intero.
     assert.ok(f.tegole * 0.214 * 0.355 >= f.superficieMq && f.tegole < f.file * f.colonne);
@@ -221,4 +222,42 @@ test('due displuvi uguali della stessa falda non sono lo stesso displuvio', () =
   // Tetto con tre falde (padiglione da una parte): trapezi con un lato dritto + triangolo = 2 displuvi.
   const t = s => ({ lunghezza: 4000, larghezza: 8000, larghezzaColmo: 4790, rientroSinistra: s, ...senzaSporti });
   assert.equal(tetto({ colmo: 4790, falde: [t(0), t(3210), TRIANGOLO] }).quantita.displuvi.numero, 2);
+});
+
+test('displuvi: padiglione storto misurato al centimetro, in qualsiasi ordine', () => {
+  // Lati (√ rientro² + lunghezza²): 4,648 e 4,641 | 4,920 e 4,914 | 4,930 e 4,928 | 5,187 e 5,186.
+  // I quattro in mezzo stanno entro 2 cm: due displuvi, contati col lato più lungo. 4,648 + 2 × 4,930 + 5,187 = 19,7 m.
+  const f = (lunghezza, larghezza, larghezzaColmo, rientroSinistra) => ({ lunghezza, larghezza, larghezzaColmo, rientroSinistra, ...senzaSporti });
+  const falde = [f(3000, 11450, 4000, 3550), f(3420, 11450, 4000, 3900), f(3910, 5500, 0, 3000), f(4230, 5500, 0, 2500)];
+  for (const ordine of [[0, 1, 2, 3], [3, 2, 1, 0], [2, 0, 3, 1]]) {
+    const d = tetto({ colmo: 4000, falde: ordine.map(i => falde[i]) }).quantita.displuvi;
+    assert.equal(d.numero, 4);
+    assert.equal(d.metri.toFixed(1), '19.7');
+  }
+});
+
+test('displuvi: due falde hanno in comune un displuvio solo', () => {
+  // Trapezio + triangolo: 4 lati, 1 in comune → 3 displuvi, 18,3 m.
+  const d = tetto({ colmo: 4000, falde: [
+    { lunghezza: 4624, larghezza: 12000, larghezzaColmo: 4000, ...senzaSporti },
+    { lunghezza: 4624, larghezza: 8000, larghezzaColmo: 0, ...senzaSporti }] }).quantita.displuvi;
+  assert.equal(d.numero, 3);
+  assert.equal(d.metri.toFixed(1), '18.3');
+});
+
+test('displuvi: tagli obliqui e barre cambiate nelle regole', () => {
+  // Un displuvio per lato, √(3000² + 4000²) = 5000. Con 10 cm in più non basta una barra da 5 m: 2 × 5,1 = 10,2 m → 3 barre.
+  const falda = { lunghezza: 4000, larghezza: 6000, larghezzaColmo: 0, ...senzaSporti };
+  const d = m => tetto({ falde: [falda] }, m).quantita.displuvi;
+  assert.equal(d().listone.barre, 3);
+  assert.equal(d({ tagliObliqui: 0 }).listone.barre, 2);
+  assert.equal(d({ barraColmo: 6000 }).listone.barre, 2);
+  assert.equal(d({ barraControlistoni: 6000 }).controlistoni.barre, 2);
+  assert.equal(d({ barraControlistoni: 6000 }).listone.barre, 3);
+});
+
+test('in cantiere si legge che la prima fila è proposta', () => {
+  const campa = tegole.find(t => t.id === 'zz-campa');
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [TRIANGOLO] }, campa, regoleFile);
+  assert.match(JSON.stringify(r.cantiere), /36,7 cm dal filo dell'asse conica \(proposta\)/);
 });

@@ -134,21 +134,25 @@ function soloCasa(falda) {
   return casa;
 }
 
-// Ogni displuvio è il lato di due falde vicine. Lati lunghi uguali vanno a coppie,
-// ma i lati di una stessa falda sono sempre displuvi diversi.
+// Ogni displuvio è il lato di due falde vicine. Si mettono insieme i lati lunghi uguali
+// (entro 2 cm: le misure sono al centimetro) e si conta il minimo possibile di displuvi:
+// un displuvio ha al massimo due lati, i lati di una falda sono displuvi diversi,
+// due falde ne hanno in comune uno solo. È giusto se ci sono tutte le falde del tetto.
+const STESSO_LATO = 20;
 function trovaDispluvi(falde) {
+  const lati = falde.flatMap((f, falda) => latiDispluvio(f).map(lato => ({ lato, falda }))).sort((a, b) => a.lato - b.lato);
   const gruppi = [];
-  falde.forEach((falda, i) => {
-    for (const lato of latiDispluvio(falda)) {
-      let gruppo = gruppi.find(g => Math.abs(g.lato - lato) < 10);
-      if (!gruppo) gruppi.push(gruppo = { lato, falde: [] });
-      gruppo.lato = Math.max(gruppo.lato, lato);
-      gruppo.falde.push(i);
-    }
-  });
-  return gruppi.flatMap(({ lato, falde: di }) => {
-    const perFalda = Math.max(...di.map(i => di.filter(x => x === i).length));
-    return Array(Math.max(inSu(di.length / 2), perFalda)).fill(lato);
+  for (const x of lati) {
+    const ultimo = gruppi.at(-1);
+    if (ultimo && x.lato - ultimo.at(-1).lato <= STESSO_LATO) ultimo.push(x);
+    else gruppi.push([x]);
+  }
+  return gruppi.flatMap(gruppo => {
+    const n = gruppo.length;
+    const diverse = [...new Set(gruppo.map(x => x.falda))];
+    const perFalda = Math.max(...diverse.map(f => gruppo.filter(x => x.falda === f).length));
+    const coppie = (diverse.length * (diverse.length - 1)) / 2;
+    return Array(Math.max(Math.ceil(n / 2), perFalda, n - coppie)).fill(gruppo.at(-1).lato);
   });
 }
 
@@ -158,15 +162,17 @@ function contaDispluvi(falde, regole, contaViti) {
   if (!displuvi.length) return null;
   const serve = quale => regole.legnoDispluvi === quale || regole.legnoDispluvi === 'tutti e due';
   const metri = pezzi => somma(pezzi) / 1000;
+  const conTagli = pezzi => pezzi.map(p => p + regole.tagliObliqui); // le teste sono tagliate storte
   const conto = { numero: displuvi.length, metri: metri(displuvi), controlistoni: null, listone: null };
   if (serve('controlistone')) {
-    const lati = falde.flatMap(latiDispluvio);
+    const lati = conTagli(falde.flatMap(latiDispluvio));
     const taglio = tagliaBarre(lati, regole.barraControlistoni, regole.pezzoMinimo);
     conto.controlistoni = { metri: metri(lati), barre: taglio.barre, lunghezzaBarra: regole.barraControlistoni, viti: contaViti(taglio.pezzi) };
   }
   if (serve('listone')) {
-    const taglio = tagliaBarre(displuvi, regole.barraColmo, regole.pezzoMinimo);
-    conto.listone = { metri: conto.metri, barre: taglio.barre, lunghezzaBarra: regole.barraColmo };
+    const pezzi = conTagli(displuvi);
+    const taglio = tagliaBarre(pezzi, regole.barraColmo, regole.pezzoMinimo);
+    conto.listone = { metri: metri(pezzi), barre: taglio.barre, lunghezzaBarra: regole.barraColmo };
   }
   return conto;
 }

@@ -104,7 +104,7 @@ function uscitaUfficio(falde, conto, q, riservaPerc) {
     };
     if (d.controlistoni) riga('Controlistoni dei displuvi', d.controlistoni, `, neanche ${d.controlistoni.viti} viti con gommino`);
     if (d.listone) riga('Listone 6×6 dei displuvi', d.listone, '');
-    righe.push(['⚠ Tegole di colmo dei displuvi', numero(d.metri, 1), 'm', `NON contate. Displuvi: ${d.numero}`]);
+    righe.push(['⚠ Tegole di colmo dei displuvi', numero(d.metri, 1), 'm', `NON contate. Displuvi: ${d.numero}, giusto se ci sono tutte le falde del tetto`]);
   }
   return righe;
 }

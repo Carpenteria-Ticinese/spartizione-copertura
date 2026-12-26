@@ -186,6 +186,14 @@
       "fonte": "DA CONFERMARE",
       "scelte": ["controlistone", "listone", "tutti e due"]
     },
+    "tagliObliqui": {
+      "nome": "In più per i tagli obliqui dei displuvi",
+      "valore": 100,
+      "unita": "mm",
+      "frase": "Ogni pezzo lungo un displuvio è contato 10 cm più lungo, per le teste tagliate storte.",
+      "fonte": "DA CONFERMARE",
+      "limiti": [0, 500]
+    },
     "pezzoMinimo": {
       "nome": "Pezzo minimo di controlistone",
       "valore": 600,
