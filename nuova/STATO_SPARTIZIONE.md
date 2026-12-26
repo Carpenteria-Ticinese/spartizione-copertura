@@ -5,7 +5,9 @@
 - 25.12.2026 — ORDINE 25.12 11:10 fatto. Pezzi 1–5 finiti.
 - 25.12.2026 — ORDINE 25.12 12:05 letto e scritto: stacco alla testa della tegola, frontoni e doppio bordo ZZ, larghezza che torna o no, pacchi ZZ. Riserva 3 % (Umberto, in chat). Controlli: SÌ copritetto; programmatore prima NO (prima fila più lunga della tegola), corretto, poi SÌ.
 - ORDINE 25.12 12:05 fatto.
-- 26.12.2026 — **ORDINE 25.12 13:00 letto e scritto**: prima fila per tegola (proposta con avviso), gioco 2 cm, legno dei displuvi. Nei 5 esempi la Pada non cambia, tranne le righe dei displuvi. Controlli: SÌ copritetto; programmatore prima NO (numero dei displuvi nei tetti storti), corretto, ricontrollo in corso.
+- 26.12.2026 — **ORDINE 25.12 13:00 letto e scritto**: prima fila per tegola (proposta con avviso), gioco 2 cm, legno dei displuvi. Nei 5 esempi la Pada non cambia, tranne le righe dei displuvi. Controlli: SÌ copritetto; programmatore prima NO (numero dei displuvi nei tetti storti), corretto, poi SÌ tutti e due.
+- **ORDINE 25.12 13:00 fatto. FERMO.** 93 prove verdi. Riparto solo con «leggi gli ordini» o «continua».
+- Resta aperto, non blocca: cinque prove in più da aggiungere (trapezio con altra tegola, testa 0, barra scritta del listone dei displuvi, tegola troppo corta, displuvi quasi uguali).
 - Prossimo pezzo: l'interfaccia con Umberto.
 - Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Poi SÌ copritetto e SÌ programmatore.
 
