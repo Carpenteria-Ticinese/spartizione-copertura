@@ -18,8 +18,9 @@ Sono i tre modelli Nelskamp già in Materiali. Tutto in mm.
 
 **Finkenberger, passo massimo:** sopra 57,7 % = 345; da 40,4 a 57,7 % = 335; sotto 40,4 % = 320.
 
+**Frontoni: bordo ESTERNO** (fuori dalla mantovana), confermato da Umberto il 30.12.
+
 ## Da confermare
-- Quale frontone porta il fornitore: bordo esterno o interno. Le larghezze cambiano molto.
 - «Doppelkremper» = doppio bordo di Umberto [Probabile].
 - Pezzi per pacco di frontoni e doppio bordo: non ci sono.
 - Prima fila e quanto la tegola sale sopra il listone: il fabbricante non le dà come le misura Umberto. Dà il primo listone dal fondo del puntone (circa 40 cm per F 14 e Finkenberger, 45 per H 10, con un tipo di canale; 32, 32 e 37 con un altro): **non è la stessa misura, non usarla**.
