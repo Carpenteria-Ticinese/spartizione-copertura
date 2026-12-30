@@ -231,7 +231,8 @@ function avvisiColmo(colmo, regole, avviso) {
     avviso('colmoAbbassato', `Ultimo listone abbassato di ${misura(colmo.abbassato)} rispetto al fabbricante: ${perche}.`);
   }
   if (colmo.fabbricante !== null && colmo.sale === null && !dentro) {
-    avviso('colmoPosto', `Colmo: misura quanto la tegola sale sopra il listone: qui c'è posto per ${cm(colmo.posto)}.`);
+    const posto = colmo.posto < 1 ? 'non c\'è posto, l\'ultimo listone va abbassato di quanto sale' : `c'è posto per ${cm(colmo.posto)}`;
+    avviso('colmoPosto', `Colmo: misura quanto la tegola sale sopra il listone: qui ${posto}.`);
   }
 }
 
@@ -247,6 +248,7 @@ function controllaTegola(tegola) {
   }
   controllaFasce(tegola, chi);
   controllaColmo(tegola, chi);
+  if (tegola.misuraColmo != null) controllaMisuraColmo(tegola.misuraColmo);
   const testa = tegola.testaSopraListone;
   if (testa != null && !(numero(testa) && testa >= 0)) throw new Error(`${chi}: testaSopraListone sbagliato`);
   for (const dato of ['pzPacco', 'pzPaccoFrontone', 'pzPaccoDoppioBordo']) {

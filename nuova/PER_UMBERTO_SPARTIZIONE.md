@@ -5,7 +5,7 @@
 **Errori dell'app vecchia:** con la misura da gronda a gronda conta il doppio del tetto. Mette il primo listone a 5,5 cm invece di 35. Salta una fila. Non conta i frontoni. Conta le tegole a m².
 **La tua regola dei listoni (m² × 3 + 10 %):** nei 5 esempi dà dal 14 al 20 % più metri del vero, senza sfrido. Contando le barre intere avanza poco. Nelle falde molto corte può mancare.
 **Le tue risposte sono dentro:** 3 cm alla testa della tegola, frontoni ZZ con la larghezza vera, riserva 3 % su una riga sua.
-**Valori di partenza da guardare** (li ha scelti il Direttore, si cambiano in `nuova/dati/`):
+**Valori di partenza da guardare** (si cambiano in `nuova/dati/`):
 1. **Prima fila:** Pada 35 cm. Le altre le propone il programma e avvisa: misura sulla tegola vera. La puoi cambiare **solo per questo tetto** o **per sempre per quella tegola**. I due tasti arrivano con l'interfaccia.
 2. **Gioco laterale con i frontoni:** 2 cm su tutta la falda.
 3. **Legno dei displuvi:** un controlistone per falda e un listone 6×6. In ufficio sta su righe sue, non sommato.

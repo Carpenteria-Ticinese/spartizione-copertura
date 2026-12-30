@@ -704,3 +704,13 @@ test('colmo misurato al listone (regola vecchia): la testa che sale di più tocc
   assert.match(testo(30), /tocca/);
   assert.equal(testo(60), undefined);
 });
+
+test('colmo senza posto: l\'avviso dice cosa fare', () => {
+  // F 14 al 58 %: colmo 35, mezzo listone 34,7: posto 0,3 mm.
+  const testo = faldaN('f14', 6000, 6000, 58).avvisi.find(a => a.codice === 'colmoPosto').testo;
+  assert.match(testo, /misura quanto la tegola sale sopra il listone: qui non c'è posto, l'ultimo listone va abbassato di quanto sale/i);
+});
+
+test('misura al colmo sbagliata nella tegola: errore anche se il tetto ha la sua', () => {
+  assert.throws(() => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false, misuraColmo: 30 }, { ...pada, misuraColmo: '40' }, R), /misura al colmo/i);
+});

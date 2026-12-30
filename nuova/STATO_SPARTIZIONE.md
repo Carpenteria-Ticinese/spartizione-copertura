@@ -9,8 +9,9 @@
 - ORDINE 25.12 13:00 fatto.
 - 30.12.2026 — **ORDINI 30.12 09:10 e 12:30 letti e scritti**: prima fila di questo tetto o della tegola (`cambiaPrimaFila`), tolta la regola generale, tre Nelskamp. Pada identica. Controlli: SÌ copritetto e SÌ programmatore.
 - Ordini 30.12 09:10 e 12:30 fatti.
-- 30.12.2026 — **ORDINI 30.12 13:10 e 13:15 letti e scritti**: colmo del fabbricante per le Nelskamp, misura del colmo modificabile (`cambiaMisuraColmo`, `misuraColmo` nel tetto). Pada e altre tegole identiche. Controllo separato in corso.
-- Per l'interfaccia: salvare anche le regole e i dati del tetto (oggi il calcolo si porta dietro solo la tegola: se cambia una regola e si ricalcola, i numeri cambiano); messaggi della prima fila in cm; dopo il cambio «per sempre» togliere la nota «da misurare».
+- 30.12.2026 — **ORDINI 30.12 13:10 e 13:15 letti e scritti**: colmo del fabbricante per le Nelskamp, misura del colmo modificabile (`cambiaMisuraColmo`, `misuraColmo` nel tetto). Pada e altre tegole identiche. Controlli: SÌ copritetto e SÌ programmatore. Dopo i SÌ, due ritocchi piccoli con le loro prove (testo «non c'è posto», misura sbagliata nella tegola = errore): non ricontrollati da un altro.
+- **ORDINI 30.12 fatti tutti. FERMO.** 118 prove verdi. Riparto solo con «leggi gli ordini» o «continua».
+- Per l'interfaccia: tasto «↩ Torna alla misura di base»; dire accanto al campo che la misura del colmo a mano è al millimetro (3 cm scritti a mano non sono uguali ai 3–5 di base); salvare anche le regole e i dati del tetto (oggi il calcolo si porta dietro solo la tegola: se cambia una regola e si ricalcola, i numeri cambiano); messaggi della prima fila in cm; dopo il cambio «per sempre» togliere la nota «da misurare».
 - Resta aperto, non blocca: un vecchio `regole.json` con `primaFila` viene ignorato senza avviso; tetto vuoto dà un messaggio in inglese; alcune prove in più.
 - Prossimo pezzo: l'interfaccia con Umberto.
 - Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Poi SÌ copritetto e SÌ programmatore.
