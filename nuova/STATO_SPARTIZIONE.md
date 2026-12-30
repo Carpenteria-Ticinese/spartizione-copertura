@@ -7,7 +7,10 @@
 - ORDINE 25.12 12:05 fatto.
 - 26.12.2026 — **ORDINE 25.12 13:00 letto e scritto**: prima fila per tegola (proposta con avviso), gioco 2 cm, legno dei displuvi. Nei 5 esempi la Pada non cambia, tranne le righe dei displuvi. Controlli: SÌ copritetto; programmatore prima NO (numero dei displuvi nei tetti storti), corretto, poi SÌ tutti e due.
 - ORDINE 25.12 13:00 fatto.
-- 30.12.2026 — **ORDINI 30.12 09:10 e 12:30 letti e scritti**: prima fila di questo tetto o della tegola (`cambiaPrimaFila`), tolta la regola generale, tre Nelskamp. Pada identica. Controllo separato in corso.
+- 30.12.2026 — **ORDINI 30.12 09:10 e 12:30 letti e scritti**: prima fila di questo tetto o della tegola (`cambiaPrimaFila`), tolta la regola generale, tre Nelskamp. Pada identica. Controlli: SÌ copritetto e SÌ programmatore.
+- **ORDINI 30.12 fatti. FERMO.** 103 prove verdi. Riparto solo con «leggi gli ordini» o «continua».
+- Per l'interfaccia: salvare anche le regole e i dati del tetto (oggi il calcolo si porta dietro solo la tegola: se cambia una regola e si ricalcola, i numeri cambiano); messaggi della prima fila in cm; dopo il cambio «per sempre» togliere la nota «da misurare».
+- Resta aperto, non blocca: un vecchio `regole.json` con `primaFila` viene ignorato senza avviso; tetto vuoto dà un messaggio in inglese; alcune prove in più.
 - Prossimo pezzo: l'interfaccia con Umberto.
 - Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Poi SÌ copritetto e SÌ programmatore.
 
@@ -64,6 +67,7 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Soglie degli avvisi: colonna sotto 6 cm, listoni sotto 10 cm, controlistoni sotto 6 cm.
 - Legno dei displuvi: messo un controlistone per falda + un listone 6×6 (regola `legnoDispluvi`), 10 cm in più a pezzo per i tagli obliqui.
 - Listoni e controlistoni larghi 5 cm (serve solo per i tagli obliqui).
+- **Nelskamp, colmo:** il fabbricante mette l'ultimo listone a 3–4 cm dal colmo (H 10: 3,5–6,5). Con la regola di Umberto viene a circa 11–13 cm dal centro del colmo. Controllare che la tegola di colmo copra.
 - Nelskamp: pezzi per pacco di frontoni e doppio bordo; «Doppelkremper» = doppio bordo.
 - Misure del rotolo di telo (messo 1,5 × 50 m) e dove va il freno vapore.
 - Listone di colmo 5×6: quale lato si vede dall'alto.
