@@ -8,6 +8,7 @@ const { eRettangolo, controllaForma, bordiA, superficieMq } = require('./forma.j
 const EPS = 1e-6;
 const FILO = 0.01; // mm: scarti così piccoli sono solo decimali del conto
 const QUASI = 10; // mm: sotto questa differenza si dice che il taglio è «per poco»
+const PRIMA_FILA = [200, 500]; // mm: fuori di qui è un errore di scrittura (per esempio 35 invece di 350)
 const cm = mm => (Math.round(mm) / 10).toString().replace('.', ',') + ' cm';
 const misura = mm => (mm < 1 ? 'meno di 1 mm' : cm(mm));
 const perc = p => (Math.round(p * 10) / 10).toString().replace('.', ',') + ' %';
@@ -138,6 +139,22 @@ function spartisciLarghezza(larghezza, tegola, frontoni, gioco) {
   return { ...allarga, torna: false, taglio: -allarga.scarto, stringi: piuStrette.length ? piuVicina(piuStrette) : null };
 }
 
+// Passo massimo che dipende dalla pendenza: fasce in ordine, dal passo più corto al più lungo.
+function controllaFasce(tegola, chi) {
+  const fasce = tegola.passoMaxPendenza;
+  if (fasce == null) return;
+  const buone = Array.isArray(fasce) && fasce.length > 0 && fasce.every((f, i) => f && numero(f.finoA) && f.finoA > 0
+    && Number.isInteger(f.passoMax) && f.passoMax >= tegola.passoMin && f.passoMax <= tegola.passoMax
+    && (i === 0 || (f.finoA > fasce[i - 1].finoA && f.passoMax >= fasce[i - 1].passoMax)));
+  if (!buone) throw new Error(`${chi}: passoMaxPendenza sbagliato`);
+}
+
+// La pendenza si confronta come si legge, al decimo di %. Sul confine fra due fasce vale il passo più corto.
+function passoMaxA(tegola, pendenzaPerc) {
+  const letta = Math.round(pendenzaPerc * 10) / 10;
+  return tegola.passoMaxPendenza?.find(f => letta <= f.finoA)?.passoMax ?? tegola.passoMax;
+}
+
 // Dati obbligatori: interi. Dati facoltativi: vuoti (null) oppure giusti.
 function controllaTegola(tegola) {
   const chi = `${tegola.marca} ${tegola.modello}`;
@@ -145,9 +162,10 @@ function controllaTegola(tegola) {
     if (!(Number.isInteger(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: manca ${dato} (millimetri interi)`);
   }
   if (tegola.passoMin > tegola.passoMax) throw new Error(`${chi}: passoMin più grande di passoMax`);
-  for (const dato of ['lunghezza', 'primaFila', 'pendMinPerc', 'largFrontoneSinistra', 'largFrontoneDestra', 'largDoppioBordo']) {
+  for (const dato of ['lunghezza', 'pendMinPerc', 'largFrontoneSinistra', 'largFrontoneDestra', 'largDoppioBordo']) {
     if (tegola[dato] != null && !(numero(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: ${dato} sbagliato`);
   }
+  controllaFasce(tegola, chi);
   const testa = tegola.testaSopraListone;
   if (testa != null && !(numero(testa) && testa >= 0)) throw new Error(`${chi}: testaSopraListone sbagliato`);
   for (const dato of ['pzPacco', 'pzPaccoFrontone', 'pzPaccoDoppioBordo']) {
@@ -216,15 +234,19 @@ function tegoleSuiDispluvi(falda, punte, largCop) {
   });
 }
 
-// Prima fila: quella scritta a mano, poi quella della tegola, poi una proposta (mai 35 cm in silenzio).
+// Prima fila: quella di questo tetto, poi quella della tegola, poi una proposta (mai 35 cm in silenzio).
 // Sotto il listone la tegola è lunga «lunghezza − testa»: quello che passa il filo dell'asse conica è la sporgenza.
-function misureGronda(tegola, regole) {
+function misureGronda(tegola, regole, diQuestoTetto) {
   const chi = `${tegola.marca} ${tegola.modello}`;
   const testa = tegola.testaSopraListone ?? regole.testaSopraListone;
-  const scritta = regole.primaFila ?? tegola.primaFila ?? null;
+  const scritta = diQuestoTetto ?? tegola.primaFila ?? null;
+  const origine = diQuestoTetto != null ? 'di questo tetto' : scritta !== null ? 'della tegola' : 'proposta, da misurare';
+  if (scritta !== null && !(numero(scritta) && scritta >= PRIMA_FILA[0] && scritta <= PRIMA_FILA[1])) {
+    throw new Error(`Prima fila sbagliata (${origine}): serve un numero in millimetri, fra ${PRIMA_FILA[0]} e ${PRIMA_FILA[1]}`);
+  }
   if (tegola.lunghezza == null) {
     if (scritta === null) throw new Error(`Manca o è sbagliata: lunghezza della tegola ${chi}`);
-    return { primaFila: scritta, testa, proposta: false, sporgenza: null, sottoIlListone: scritta + regole.sporgenzaGronda };
+    return { primaFila: scritta, testa, origine, proposta: false, sporgenza: null, sottoIlListone: scritta + regole.sporgenzaGronda };
   }
   const sottoIlListone = tegola.lunghezza - testa;
   const primaFila = scritta ?? sottoIlListone - regole.sporgenzaGronda;
@@ -233,7 +255,21 @@ function misureGronda(tegola, regole) {
   if (sporgenza < 0) {
     throw new Error(`${chi}: la tegola non arriva alla gronda. Con la prima fila a ${cm(primaFila)} mancano ${misura(-sporgenza)}`);
   }
-  return { primaFila, testa, proposta: scritta === null, sporgenza, sottoIlListone };
+  return { primaFila, testa, origine, proposta: scritta === null, sporgenza, sottoIlListone };
+}
+
+// Cambia per sempre la prima fila di una tegola sola (null = torna alla proposta).
+// Dà una copia nuova dei dati: chi la chiama decide se salvarla. I calcoli già salvati non cambiano,
+// perché ogni calcolo si porta dietro la sua tegola.
+function cambiaPrimaFila(fileTegole, id, primaFila, regole) {
+  const tegola = fileTegole.tegole.find(t => t.id === id);
+  if (!tegola) throw new Error(`Tegola sconosciuta: ${id}`);
+  const nuova = { ...tegola, primaFila };
+  if (primaFila !== null) {
+    if (primaFila === undefined) throw new Error('Manca la prima fila');
+    misureGronda(nuova, regole); // stessi controlli del calcolo
+  }
+  return { ...fileTegole, tegole: fileTegole.tegole.map(t => (t === tegola ? nuova : t)) };
 }
 
 function spartisciFalda(falda, tegola, regole) {
@@ -254,14 +290,15 @@ function spartisciFalda(falda, tegola, regole) {
   }
 
   const mezzoColmo = (regole.listoneColmoLarghezza / 2) * fattoreFalda(pendenzaPerc);
-  const gronda = misureGronda(tegola, regole);
+  const gronda = misureGronda(tegola, regole, falda.primaFila);
   let testa = 0; // con «listone» lo stacco si misura al bordo alto dell'ultimo listone
   if (regole.riferimentoColmo === 'tegola') {
     esigiNumero(tegola.lunghezza, `lunghezza della tegola ${tegola.marca} ${tegola.modello}`);
     testa = gronda.testa;
   }
 
-  const alto = spartisciAltezza(lunghezza - gronda.primaFila - mezzoColmo - testa, tegola, regole);
+  const passoMax = passoMaxA(tegola, pendenzaPerc);
+  const alto = spartisciAltezza(lunghezza - gronda.primaFila - mezzoColmo - testa, { ...tegola, passoMax }, regole);
   const largo = spartisciLarghezza(larghezza, tegola, frontoni, regole.giocoLaterale);
   const file = alto.passi.length + 1;
 
@@ -288,7 +325,8 @@ function spartisciFalda(falda, tegola, regole) {
     lunghezza, larghezza, pendenzaPerc, frontoni,
     displuvi,
     superficieMq: superficieMq(falda),
-    primaFilaProposta: gronda.proposta,
+    originePrimaFila: gronda.origine,
+    passoMax,
     sporgenza: gronda.sporgenza,
     file,
     passo: alto.passo,
@@ -334,4 +372,4 @@ function contaTegole(falde, tegola, regole) {
   };
 }
 
-module.exports = { leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, perc };
+module.exports = { cambiaPrimaFila, leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, perc };

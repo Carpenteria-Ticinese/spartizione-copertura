@@ -188,7 +188,7 @@ test('controlistone sotto la punta: si misura fino alla punta', () => {
   // Caso trovato dal controllore separato: 61,324 m col suo conto (al centro e agli spigoli usciva 61,304).
   const borgo = tegole.find(t => t.id === 'wierer-coppo-del-borgo');
   const falda = { lunghezza: 8570.9, larghezza: 8477.8, larghezzaColmo: 0, rientroSinistra: 6014.4, ...senzaSporti };
-  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [falda] }, borgo, regoleFile, { riferimentoColmo: 'listone', primaFila: 350 });
+  const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, primaFila: 350, falde: [falda] }, borgo, regoleFile, { riferimentoColmo: 'listone' });
   assert.equal(r.quantita.controlistoni.metri.toFixed(3), '61.324');
 });
 
@@ -259,5 +259,41 @@ test('displuvi: tagli obliqui e barre cambiate nelle regole', () => {
 test('in cantiere si legge che la prima fila è proposta', () => {
   const campa = tegole.find(t => t.id === 'zz-campa');
   const r = calcolaTetto({ pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [TRIANGOLO] }, campa, regoleFile);
-  assert.match(JSON.stringify(r.cantiere), /36,7 cm dal filo dell'asse conica \(proposta\)/);
+  assert.match(JSON.stringify(r.cantiere), /36,7 cm dal filo dell'asse conica \(proposta, da misurare\)/);
+});
+
+test('prima fila solo per questo tetto: vale per tutte le falde e non cambia i dati', () => {
+  const prima = JSON.stringify([tegole, regoleFile]);
+  const f = { lunghezza: 6000, larghezza: 8560, ...senzaSporti };
+  const r = tetto({ primaFila: 345, falde: [f, f] });
+  assert.deepEqual(r.falde.map(x => x.posizioniListoni[0]), [345, 345]);
+  assert.match(JSON.stringify(r.cantiere), /34,5 cm dal filo dell'asse conica \(di questo tetto\)/);
+  assert.match(JSON.stringify(tetto({ falde: [f] }).cantiere), /35 cm dal filo dell'asse conica \(della tegola\)/);
+  assert.equal(JSON.stringify([tegole, regoleFile]), prima);
+  // Una misura per falda, o un nome scritto male, non passa in silenzio.
+  assert.throws(() => tetto({ falde: [{ ...f, primaFila: 345 }] }), /primaFila/);
+  assert.throws(() => tetto({ primafila: 345, falde: [f] }), /primafila/);
+});
+
+test('un calcolo salvato resta con la sua misura quando la tegola cambia per sempre', () => {
+  const { cambiaPrimaFila, leggiRegole } = require('../motore/tegole.js');
+  const campa = file => file.tegole.find(t => t.id === 'zz-campa');
+  const dati = require('../dati/tegole.json');
+  const t = { pendenzaPerc: 58, frontoni: false, colmo: 0, falde: [{ lunghezza: 6000, larghezza: 5000, ...senzaSporti }] };
+  const salvato = JSON.parse(JSON.stringify(calcolaTetto(t, campa(dati), regoleFile)));
+  const nuovi = cambiaPrimaFila(dati, 'zz-campa', 360, leggiRegole(regoleFile));
+  const primo = r => [r.falde[0].posizioniListoni[0], r.falde[0].originePrimaFila];
+  assert.deepEqual(primo(calcolaTetto(t, campa(nuovi), regoleFile)), [360, 'della tegola']);
+  assert.deepEqual(primo(salvato), [367, 'proposta, da misurare']);
+  // Riaperto con la tegola che si porta dietro, dà gli stessi numeri.
+  assert.deepEqual(JSON.parse(JSON.stringify(calcolaTetto(t, salvato.tegola, regoleFile))), salvato);
+});
+
+test('Finkenberger su due pendenze: ogni falda ha il suo passo massimo, e si legge', () => {
+  const fink = tegole.find(t => t.id === 'nelskamp-finkenberger');
+  const f = { lunghezza: 4920, larghezza: 6000, ...senzaSporti };
+  const r = calcolaTetto({ pendenzaPerc: 50, frontoni: false, colmo: 6000, falde: [f, { ...f, pendenzaPerc: 60 }] }, fink, regoleFile);
+  assert.deepEqual(r.falde.map(x => [x.passoMax, x.file]), [[335, 15], [345, 14]]);
+  assert.match(JSON.stringify(r.cantiere[0]), /Passo massimo a questa pendenza","33,5 cm/);
+  assert.doesNotMatch(JSON.stringify(tetto({ falde: [f] }).cantiere), /Passo massimo/);
 });

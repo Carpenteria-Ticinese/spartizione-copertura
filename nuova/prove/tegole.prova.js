@@ -4,14 +4,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
-const { spartisciFalda, contaTegole, lunghezzaDaPianta, leggiRegole } = require('../motore/tegole.js');
+const { spartisciFalda, contaTegole, cambiaPrimaFila, lunghezzaDaPianta, leggiRegole } = require('../motore/tegole.js');
 const tegole = require('../dati/tegole.json').tegole;
 const regoleFile = require('../dati/regole.json');
 
 const pada = tegole.find(t => t.id === 'zz-pada');
 const R = leggiRegole(regoleFile); // le regole vere: stacco alla testa della tegola, riserva 3 %
 // Le prove più vecchie misurano lo stacco al listone e non hanno riserva: la scelta esiste ancora.
-const conListone = (modifiche = {}) => leggiRegole(regoleFile, { riferimentoColmo: 'listone', riservaTegole: 0, primaFila: 350, ...modifiche });
+const conListone = (modifiche = {}) => leggiRegole(regoleFile, { riferimentoColmo: 'listone', riservaTegole: 0, ...modifiche });
 const RL = conListone();
 const falda = (lunghezza, larghezza, piu = {}, regole = RL) =>
   spartisciFalda({ lunghezza, larghezza, pendenzaPerc: 58, frontoni: false, ...piu }, pada, regole);
@@ -117,19 +117,19 @@ test('larghezze contro-calcolate a tentativi', () => {
 test('prima fila troppo alta: errore, la tegola non arriva alla gronda', () => {
   // La testa della Pada sale sempre 48: sotto il listone ne restano 375. Con 420 o 450 non arriva al filo.
   for (const primaFila of [380, 420, 450]) {
-    assert.throws(() => falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila })), /non arriva alla gronda/);
+    assert.throws(() => falda(6000, 5000, { primaFila }, R), /non arriva alla gronda/);
   }
 });
 
 test('prima fila cambiata a mano: la testa resta quella della tegola, cambia la sporgenza', () => {
   // Con 330: sporge 375 − 330 = 45. Utile 6000 − 330 − 34,7 − 48 − 30 = 5557,3 / 16 = 347,3 → 347 → 5552, stacco 35,3.
-  const f = falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila: 330 }));
+  const f = falda(6000, 5000, { primaFila: 330 }, R);
   assert.equal(f.passo, 347);
   vicino(f.staccoColmo, 35.3);
   vicino(f.sporgenza, 45);
   assert.match(f.avvisi.find(a => a.codice === 'sporgenza').testo, /4,5 cm.*fra 2 cm e 3 cm/);
   // Ai bordi (2 e 3 cm) nessun avviso; appena fuori sì.
-  const ha = primaFila => falda(6000, 5000, {}, leggiRegole(regoleFile, { primaFila })).avvisi.some(a => a.codice === 'sporgenza');
+  const ha = primaFila => falda(6000, 5000, { primaFila }, R).avvisi.some(a => a.codice === 'sporgenza');
   assert.deepEqual([344, 345, 355, 356].map(ha), [true, false, false, true]);
 });
 
@@ -139,7 +139,7 @@ test('prima fila delle altre tegole: proposta, mai 35 cm in silenzio', () => {
   for (const [id, mm] of Object.entries(attese)) {
     const f = spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, tegole.find(t => t.id === id), R);
     assert.equal(f.posizioniListoni[0], mm, id);
-    assert.equal(f.primaFilaProposta, true, id);
+    assert.equal(f.originePrimaFila, 'proposta, da misurare', id);
     assert.match(f.avvisi.find(a => a.codice === 'primaFila').testo, /misura sulla tegola vera prima di tracciare/i);
   }
   // Arteso: utile 6000 − 397 − 34,7 − 48 − 30 = 5490,3 / 14 = 392,2 → 392 → 5488, stacco 32,3. 15 file.
@@ -151,17 +151,18 @@ test('prima fila delle altre tegole: proposta, mai 35 cm in silenzio', () => {
   assert.equal(p.posizioniListoni[0], 350);
   assert.equal(p.avvisi.length, 0);
   assert.deepEqual(tegole.filter(t => t.primaFila != null).map(t => [t.id, t.primaFila]), [['zz-pada', 350]]);
+  assert.equal('primaFila' in regoleFile.regole, false); // nessuna misura che cambia tutte le tegole insieme
 });
 
 test('sporgenza e testa cambiate nelle regole', () => {
   const arteso = tegole.find(t => t.id === 'zz-arteso');
-  const f = m => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, arteso, leggiRegole(regoleFile, m));
+  const f = (m, primaFila) => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false, primaFila }, arteso, leggiRegole(regoleFile, m));
   assert.equal(f({ sporgenzaGronda: 30 }).posizioniListoni[0], 392);
   // Testa 60: prima fila 385; utile 6000 − 385 − 34,7 − 60 − 30 = 5490,3 / 14 → 392, stacco 32,3.
   const g = f({ testaSopraListone: 60 });
   assert.deepEqual([g.posizioniListoni[0], g.passo], [385, 392]);
   vicino(g.staccoColmo, 32.3);
-  const avvisa = m => f({ primaFila: 385, ...m }).avvisi.some(a => a.codice === 'sporgenza'); // sporge 37
+  const avvisa = m => f(m, 385).avvisi.some(a => a.codice === 'sporgenza'); // sporge 37
   assert.equal(avvisa({}), true);
   assert.equal(avvisa({ sporgenzaMax: 40 }), false);
   assert.equal(avvisa({ sporgenzaMin: 38, sporgenzaMax: 50 }), true);
@@ -169,9 +170,9 @@ test('sporgenza e testa cambiate nelle regole', () => {
 
 test('tegola senza lunghezza: errore, o avviso se la prima fila è scritta a mano', () => {
   const alegra = tegole.find(t => t.id === 'zz-alegra');
-  const f = m => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, alegra, leggiRegole(regoleFile, { riferimentoColmo: 'listone', ...m }));
-  assert.throws(() => f({}), /lunghezza della tegola/);
-  assert.match(f({ primaFila: 350 }).avvisi.find(a => a.codice === 'sporgenza').testo, /non è controllata/);
+  const f = primaFila => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false, primaFila }, alegra, conListone());
+  assert.throws(() => f(), /lunghezza della tegola/);
+  assert.match(f(350).avvisi.find(a => a.codice === 'sporgenza').testo, /non è controllata/);
 });
 
 test('quanto sale la testa: dato della tegola, se manca 48', () => {
@@ -231,11 +232,11 @@ test('ogni frontone toglie una tegola', () => {
   assert.equal(con.frontoniSinistra, con.file);
 });
 
-for (const [dove, regole] of [['listone', conListone({ primaFila: 300 })], ['tegola', R]]) test(`regole su tutte le lunghezze da 0,56 a 20 m, per ogni tegola (stacco: ${dove})`, () => {
+for (const [dove, regole] of [['listone', conListone()], ['tegola', R]]) test(`regole su tutte le lunghezze da 0,56 a 20 m, per ogni tegola (stacco: ${dove})`, () => {
   const buone = tegole.filter(x => x.passoMin && (dove === 'listone' || x.lunghezza));
   assert.ok(buone.length >= 8);
   for (const t of buone) for (let L = 560; L <= 20000; L += 7) {
-    const f = spartisciFalda({ lunghezza: L, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, t, regole);
+    const f = spartisciFalda({ lunghezza: L, larghezza: 5000, pendenzaPerc: 58, frontoni: false, primaFila: dove === 'listone' ? 300 : undefined }, t, regole);
     const testa = dove === 'tegola' ? 48 : 0;
     // A mano 300 con «listone» (va bene anche per le tegole corte); se no quella della tegola o la proposta.
     const prima = dove === 'listone' ? 300 : t.id === 'zz-pada' ? 350 : t.lunghezza - 73;
@@ -314,8 +315,7 @@ test('casi impossibili: messaggio chiaro, niente numeri a caso', () => {
   assert.throws(() => falda(6000, 5000, { pendenzaPerc: 0 }), /pendenza/i);
   assert.throws(() => falda(6000, 300, { frontoni: true }), /frontoni/);
   assert.throws(() => falda(6000, 5000, { frontoni: undefined }), /frontoni/);
-  const nel = tegole.find(t => t.id === 'nelskamp');
-  assert.throws(() => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, nel, R), /Nelskamp.*passoMin/);
+  assert.throws(() => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false }, { ...pada, passoMin: null }, R), /Pada.*passoMin/);
   assert.throws(() => conListone({ primafila: 300 }), /primafila/);
 });
 
@@ -324,7 +324,7 @@ test('regola fuori dai limiti di Umberto: rifiutata', () => {
 });
 
 test('valori sbagliati nelle regole: errore, mai un numero falso', () => {
-  const sbagliate = [{ primaFila: '350' }, { legnoDispluvi: 'niente' }, { sporgenzaMin: 40 }, { barraColmo: 2000, pezzoMinimo: 1200 }, { primaFila: -100 }, { staccoColmo: '30' }, { staccoColmo: -20 },
+  const sbagliate = [{ primaFila: 350 }, { legnoDispluvi: 'niente' }, { sporgenzaMin: 40 }, { barraColmo: 2000, pezzoMinimo: 1200 }, { staccoColmo: '30' }, { staccoColmo: -20 },
     { staccoColmo: 60 }, { staccoColmoMax: 500 }, { staccoColmoMax: 30 }, { riservaTegole: -10 }, { riservaTegole: '5 %' },
     { ventilazione: 'sei' }, { riferimentoColmo: 'boh' }, { passoViti: 0 }, { strati: 'casa' }, { gomminiNumero: 150.5 }, { chiodiPerIncrocio: 1.5 },
     { pannelloLungo: 500 }, { barraControlistoni: 3000, pezzoMinimo: 2000 }, { toString: 1 }];
@@ -392,7 +392,7 @@ test('i passi mostrati sono millimetri interi', () => {
 
 test('prima fila cambiata nelle regole', () => {
   // Con 300: spazio 5665,3 → 5635,3/16 = 352,2 → 352 × 16 = 5632 → stacco 33,3.
-  const f = falda(6000, 5000, {}, conListone({ primaFila: 300 }));
+  const f = falda(6000, 5000, { primaFila: 300 });
   assert.equal(f.posizioniListoni[0], 300);
   assert.equal(f.passo, 352);
   vicino(f.staccoColmo, 33.3);
@@ -432,4 +432,108 @@ test("l'app di oggi non è cambiata", () => {
   const radice = path.join(__dirname, '..', '..');
   const diff = execFileSync('git', ['diff', '--name-only', 'origin/main', '--', '.', ':!nuova'], { cwd: radice, encoding: 'utf8' });
   assert.equal(diff, '');
+});
+
+test('prima fila: vince quella del tetto, poi quella della tegola, poi la proposta', () => {
+  const arteso = tegole.find(t => t.id === 'zz-arteso');
+  const f = (t, primaFila) => spartisciFalda({ lunghezza: 6000, larghezza: 5000, pendenzaPerc: 58, frontoni: false, primaFila }, t, R);
+  const chi = x => [x.posizioniListoni[0], x.originePrimaFila];
+  assert.deepEqual(chi(f(pada, 355)), [355, 'di questo tetto']);
+  assert.deepEqual(chi(f(pada)), [350, 'della tegola']);
+  assert.deepEqual(chi(f(arteso, 390)), [390, 'di questo tetto']);
+  assert.deepEqual(chi(f(arteso)), [397, 'proposta, da misurare']);
+  assert.deepEqual(chi(f({ ...arteso, primaFila: 395 }, null)), [395, 'della tegola']);
+  // Fuori da 20–50 cm (per esempio 35 scritto in centimetri), o non un numero: errore.
+  for (const x of [35, 199, 501, '350', -350, NaN, 0]) assert.throws(() => f(pada, x), /prima fila/i, String(x));
+  for (const x of [35, 501]) assert.throws(() => f({ ...pada, primaFila: x }), /prima fila/i, String(x));
+});
+
+test('prima fila «per sempre»: cambia una tegola sola, senza toccare i dati di partenza', () => {
+  const file = require('../dati/tegole.json');
+  const prima = JSON.stringify(file);
+  const nuovo = cambiaPrimaFila(file, 'zz-campa', 360, R);
+  assert.equal(JSON.stringify(file), prima);
+  const diverse = nuovo.tegole.filter((t, i) => JSON.stringify(t) !== JSON.stringify(file.tegole[i]));
+  assert.deepEqual(diverse, [{ ...file.tegole.find(t => t.id === 'zz-campa'), primaFila: 360 }]);
+  assert.equal(cambiaPrimaFila(nuovo, 'zz-campa', null, R).tegole.find(t => t.id === 'zz-campa').primaFila, null); // torna alla proposta
+  assert.throws(() => cambiaPrimaFila(file, 'campa', 360, R), /campa/);
+  for (const x of [36, '360', undefined]) assert.throws(() => cambiaPrimaFila(file, 'zz-campa', x, R), /prima fila/i);
+  assert.throws(() => cambiaPrimaFila(file, 'zz-campa', 400, R), /non arriva alla gronda/); // 440 − 48 = 392
+});
+
+// ---- Nelskamp (SCHEDA_NELSKAMP.md) ----
+const nelskamp = id => tegole.find(t => t.id === `nelskamp-${id}`);
+const faldaN = (id, lunghezza, larghezza, pendenzaPerc, frontoni = false) => spartisciFalda({ lunghezza, larghezza, pendenzaPerc, frontoni }, nelskamp(id), R);
+
+test('Nelskamp: dati della scheda', () => {
+  const campi = ['lunghezza', 'passoMin', 'passoMax', 'largCop', 'pzPacco', 'pendMinPerc', 'largFrontoneSinistra', 'largFrontoneDestra', 'largDoppioBordo'];
+  assert.deepEqual(campi.map(c => nelskamp('f14')[c]), [423, 332, 345, 200, 36, 40.4, 217, 148, 275]);
+  assert.deepEqual(campi.map(c => nelskamp('h10')[c]), [488, 369, 399, 249, 30, 40.4, 278, 201, 321]);
+  assert.deepEqual(campi.map(c => nelskamp('finkenberger')[c]), [420, 314, 345, 300, 34, 40.4, 310, 270, 340]);
+  for (const id of ['f14', 'h10', 'finkenberger']) {
+    const t = nelskamp(id);
+    assert.deepEqual([t.primaFila, t.testaSopraListone, t.pzPaccoFrontone, t.pzPaccoDoppioBordo], [null, null, null, null], id);
+    assert.match(t.daConfermare.join(' '), /Pezzi per pacco di frontoni e doppio bordo/);
+    assert.doesNotMatch(t.daConfermare.join(' '), /bordo esterno|bordo fuori|interno/i); // confermato da Umberto
+  }
+  assert.equal(tegole.filter(t => t.marca === 'Nelskamp').length, 3);
+});
+
+test('Nelskamp F 14: 6,00 × 8,37 m, 60 %, con frontoni', () => {
+  // Prima fila 423 − 25 − 48 = 350. Mezzo colmo 30 × 1,1662 = 35,0. Utile 6000 − 350 − 35 − 48 − 30 = 5537.
+  // 16 × 345 = 5520 → stacco 47. File 17. Larghezza 8370 − 365 = 8005 = 40 × 200 + 5: torna.
+  // 17 × 40 = 680; riserva 20,4 → 21; 701/36 → 20 pacchi.
+  const f = faldaN('f14', 6000, 8370, 60, true);
+  assert.deepEqual([f.posizioniListoni[0], f.passo, f.file, f.tegolePerFila, f.doppioBordo, f.larghezzaTorna], [350, 345, 17, 40, false, true]);
+  vicino(f.staccoColmo, 47);
+  const c = contaTegole([f], nelskamp('f14'), R);
+  assert.deepEqual(c.tegole, { pezzi: 680, riserva: 21, totale: 701, pacchi: 20 });
+  assert.equal(c.frontoneSinistra.pezzi, 17);
+  assert.match(c.frontoneSinistra.manca, /pezzi per pacco \(frontone\)/);
+  // Anche se 350 è come la Pada, qui è una proposta: si dice.
+  assert.ok(f.avvisi.some(a => a.codice === 'primaFila'));
+});
+
+test('Nelskamp H 10: 7,00 × 8,27 m, 50 %, serve il doppio bordo', () => {
+  // Prima fila 488 − 73 = 415. Mezzo colmo 33,5. Utile 7000 − 415 − 33,5 − 48 − 30 = 6473,5 / 17 = 380,8 → 380 → 6460, stacco 43,5. File 18.
+  // 8270 − 479 = 7791: 31 × 249 avanzano 72. Col doppio bordo 7470 = 30 × 249 giusti.
+  // 18 × 30 = 540; riserva 16,2 → 17; 557/30 → 19.
+  const f = faldaN('h10', 7000, 8270, 50, true);
+  assert.deepEqual([f.posizioniListoni[0], f.passo, f.file, f.tegolePerFila, f.doppioBordo], [415, 380, 18, 30, true]);
+  vicino(f.staccoColmo, 43.5);
+  const c = contaTegole([f], nelskamp('h10'), R);
+  assert.equal(c.tegole.pacchi, 19);
+  assert.equal(c.doppioBordo.pezzi, 18);
+  assert.equal(c.doppioBordo.pacchi, null);
+});
+
+test('Nelskamp Finkenberger: il passo massimo dipende dalla pendenza', () => {
+  // Sul confine fra due fasce vale il passo più corto.
+  const massimo = p => faldaN('finkenberger', 5060, 6000, p).passoMax;
+  assert.deepEqual([30, 40.3, 40.4, 40.44, 40.5, 50, 57.7, 57.74, 57.8, 80].map(massimo), [320, 320, 320, 320, 335, 335, 335, 335, 345, 345]);
+  // Prima fila 420 − 73 = 347.
+  // 4,92 m al 50 %: utile 4920 − 347 − 33,5 − 78 = 4461,5. Con 335 ci vogliono 14 passi: 318 → 4452, stacco 39,5. 15 file.
+  let f = faldaN('finkenberger', 4920, 6000, 50);
+  assert.deepEqual([f.passo, f.file, f.tegole], [318, 15, 300]);
+  vicino(f.staccoColmo, 39.5);
+  // Al 60 %: utile 4460; con 345 bastano 13 passi: 343 → 4459, stacco 31. 14 file.
+  f = faldaN('finkenberger', 4920, 6000, 60);
+  assert.deepEqual([f.passo, f.file], [343, 14]);
+  vicino(f.staccoColmo, 31);
+  // 5,06 m al 40 %: utile 4602,7; 14 × 320 = 4480 non arriva, 15 × 314 = 4710 non ci sta: taglio 107,3. 16 file, e avviso pendenza.
+  f = faldaN('finkenberger', 5060, 6000, 40);
+  assert.deepEqual([f.passo, f.file], [314, 16]);
+  vicino(f.taglioUltimaFila, 107.3);
+  assert.match(f.avvisi.find(a => a.codice === 'pendenza').testo, /40 %.*40,4 %/);
+  // Al 50 % la stessa falda torna senza taglio: 4601,5/14 = 328,7 → 328, stacco 39,5.
+  f = faldaN('finkenberger', 5060, 6000, 50);
+  assert.deepEqual([f.passo, f.file, f.taglioUltimaFila], [328, 15, 0]);
+});
+
+test('fasce di passo scritte male: errore', () => {
+  const con = fasce => () => spartisciFalda({ lunghezza: 5000, larghezza: 6000, pendenzaPerc: 50, frontoni: false }, { ...nelskamp('finkenberger'), passoMaxPendenza: fasce }, R);
+  for (const x of ['no', [], [{ finoA: 40, passoMax: 300 }], [{ finoA: 40, passoMax: 350 }], [{ finoA: '40', passoMax: 320 }],
+    [{ finoA: 57, passoMax: 335 }, { finoA: 40, passoMax: 320 }], [{ finoA: 40, passoMax: 335 }, { finoA: 57, passoMax: 320 }], [null]]) {
+    assert.throws(con(x), /passoMaxPendenza/, JSON.stringify(x));
+  }
 });

@@ -33,10 +33,11 @@ const tabella = (testata, righe) => `<div class="scorri"><table>${testata ? `<tr
 
 function pagina() {
   const tetti = TETTI.map(t => {
-    const r = calcolaTetto(t, pada, regole);
+    const { titolo, ...tetto } = t;
+    const r = calcolaTetto(tetto, pada, regole);
     const falde = r.cantiere.map(f => `<h4>${pulito(f.nome)}</h4>${tabella(null, f.righe)}${
       f.avvisi.map(a => `<p class="avviso"><b>⚠ Avviso:</b> ${pulito(a)}</p>`).join('')}`).join('\n');
-    return `<section><h2>${pulito(t.titolo)}</h2>
+    return `<section><h2>${pulito(titolo)}</h2>
 <h3>Cantiere</h3>${falde}
 <h3>Ufficio</h3>${tabella(['Materiale', 'Quantità', 'Unità', 'Nota'], r.ufficio)}</section>`;
   }).join('\n');

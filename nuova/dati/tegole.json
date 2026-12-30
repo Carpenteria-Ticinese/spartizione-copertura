@@ -13,9 +13,10 @@
     "largFrontoneDestra": "larghezza utile del frontone destro",
     "largDoppioBordo": "larghezza utile del doppio bordo («Tegola di bordo» ZZ); vuoto = non c'è o non si sa",
     "primaFila": "dal filo dell'asse conica al bordo alto del primo listone; vuoto = il programma la propone e avvisa",
-    "testaSopraListone": "quanto la tegola sale sopra il bordo alto del suo listone; vuoto = si usa la regola generale (4,8 cm)"
+    "testaSopraListone": "quanto la tegola sale sopra il bordo alto del suo listone; vuoto = si usa la regola generale (4,8 cm)",
+    "passoMaxPendenza": "solo se il passo massimo dipende dalla pendenza: fino a quella pendenza (in %, compresa) vale quel passo; sopra l'ultima vale passoMax"
   },
-  "fonte": "Passi e larghezze delle tegole: copiati dall'app di oggi (index.html). Frontoni, doppio bordo e pezzi per pacco ZZ: ordine del Direttore 25.12 12:05, dalle schede ZZ.",
+  "fonte": "Passi e larghezze delle tegole: copiati dall'app di oggi (index.html). Frontoni, doppio bordo e pezzi per pacco ZZ: ordine del Direttore 25.12 12:05, dalle schede ZZ. Nelskamp: SCHEDA_NELSKAMP.md, 30.12.",
   "tegole": [
     {
       "id": "zz-pada",
@@ -692,29 +693,89 @@
       "nota": "Coppo tradizionale tipico tetto ticinese. L. 50 cm. Posa sempre su doppia listellatura con intercapedine ventilazione 50 mm (min CH)."
     },
     {
-      "id": "nelskamp",
+      "id": "nelskamp-f14",
       "tipo": "tegola",
       "marca": "Nelskamp",
-      "modello": "DA CONFERMARE",
-      "passoMin": null,
-      "passoMax": null,
-      "largCop": null,
-      "lunghezza": null,
+      "modello": "F 14",
+      "passoMin": 332,
+      "passoMax": 345,
+      "largCop": 200,
+      "lunghezza": 423,
       "primaFila": null,
       "testaSopraListone": null,
-      "pendMinPerc": null,
-      "pzPacco": null,
+      "pendMinPerc": 40.4,
+      "pzPacco": 36,
       "pzPaccoFrontone": null,
       "pzPaccoDoppioBordo": null,
-      "largFrontoneSinistra": null,
-      "largFrontoneDestra": null,
-      "largDoppioBordo": null,
+      "largFrontoneSinistra": 217,
+      "largFrontoneDestra": 148,
+      "largDoppioBordo": 275,
       "pzMqAppVecchia": null,
-      "pzMqDaMisure": null,
+      "pzMqDaMisure": "14,5–15,1",
       "daConfermare": [
-        "Tutti i dati"
+        "Pezzi per pacco di frontoni e doppio bordo: mancano",
+        "Doppio bordo: nella scheda si chiama «Doppelkremper»",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
       ],
-      "nota": "Non esiste nell'app di oggi. Servono modello e scheda tecnica. Finché mancano, il motore non calcola."
+      "nota": "Scheda del fabbricante (SCHEDA_NELSKAMP.md), misure «circa». Pezzi al m² del fabbricante: 14,5. Frontoni con il bordo fuori dalla mantovana (Umberto, 30.12)."
+    },
+    {
+      "id": "nelskamp-h10",
+      "tipo": "tegola",
+      "marca": "Nelskamp",
+      "modello": "H 10",
+      "passoMin": 369,
+      "passoMax": 399,
+      "largCop": 249,
+      "lunghezza": 488,
+      "primaFila": null,
+      "testaSopraListone": null,
+      "pendMinPerc": 40.4,
+      "pzPacco": 30,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "largFrontoneSinistra": 278,
+      "largFrontoneDestra": 201,
+      "largDoppioBordo": 321,
+      "pzMqAppVecchia": null,
+      "pzMqDaMisure": "10,1–10,9",
+      "daConfermare": [
+        "Pezzi per pacco di frontoni e doppio bordo: mancano",
+        "Doppio bordo: nella scheda si chiama «Doppelkremper»",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
+      ],
+      "nota": "Scheda del fabbricante (SCHEDA_NELSKAMP.md), misure «circa». Pezzi al m² del fabbricante: 10,1–10,9. Frontoni con il bordo fuori dalla mantovana (Umberto, 30.12)."
+    },
+    {
+      "id": "nelskamp-finkenberger",
+      "tipo": "tegola",
+      "marca": "Nelskamp",
+      "modello": "Finkenberger (cemento)",
+      "passoMin": 314,
+      "passoMax": 345,
+      "passoMaxPendenza": [
+        { "finoA": 40.4, "passoMax": 320 },
+        { "finoA": 57.7, "passoMax": 335 }
+      ],
+      "largCop": 300,
+      "lunghezza": 420,
+      "primaFila": null,
+      "testaSopraListone": null,
+      "pendMinPerc": 40.4,
+      "pzPacco": 34,
+      "pzPaccoFrontone": null,
+      "pzPaccoDoppioBordo": null,
+      "largFrontoneSinistra": 310,
+      "largFrontoneDestra": 270,
+      "largDoppioBordo": 340,
+      "pzMqAppVecchia": null,
+      "pzMqDaMisure": "9,7–10,6",
+      "daConfermare": [
+        "Pezzi per pacco di frontoni e doppio bordo: mancano",
+        "Doppio bordo: nella scheda si chiama «Doppelkremper»",
+        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
+      ],
+      "nota": "Scheda del fabbricante (SCHEDA_NELSKAMP.md), misure «circa». Pezzi al m² del fabbricante: 10. Frontoni con il bordo fuori dalla mantovana (Umberto, 30.12). Il passo massimo dipende dalla pendenza."
     }
   ]
 }

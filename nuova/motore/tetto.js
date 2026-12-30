@@ -6,13 +6,16 @@ const { calcolaQuantita } = require('./quantita.js');
 
 const numero = (x, decimali = 0) => x.toFixed(decimali).replace('.', ',');
 
-// tetto = { pendenzaPerc, frontoni, colmo, falde: [{ nome, lunghezza | lunghezzaInPianta, larghezza,
+// tetto = { pendenzaPerc, frontoni, colmo, primaFila (facoltativa, vale solo per questo tetto), falde: [{ nome, lunghezza | lunghezzaInPianta, larghezza,
 //           larghezzaColmo, rientroSinistra, sportoGronda, sportoSinistra, sportoDestra, pendenzaPerc }] }
+const CAMPI_TETTO = ['pendenzaPerc', 'frontoni', 'colmo', 'primaFila', 'falde'];
 const CAMPI_FALDA = ['nome', 'lunghezza', 'lunghezzaInPianta', 'larghezza', 'larghezzaColmo', 'rientroSinistra',
   'sportoGronda', 'sportoSinistra', 'sportoDestra', 'pendenzaPerc'];
 
 function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   if (!Array.isArray(tetto.falde) || !tetto.falde.length) throw new Error('Manca almeno una falda');
+  const estraneo = Object.keys(tetto).find(k => !CAMPI_TETTO.includes(k));
+  if (estraneo) throw new Error(`Tetto: dato sconosciuto «${estraneo}»`);
   const regole = leggiRegole(regoleFile, modifiche);
   const falde = tetto.falde.map((f, i) => {
     const nome = f?.nome ?? `Falda ${i + 1}`;
@@ -25,7 +28,7 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
     const pendenzaPerc = f.pendenzaPerc ?? tetto.pendenzaPerc;
     try {
       const lunghezza = f.lunghezzaInPianta === undefined ? f.lunghezza : lunghezzaDaPianta(f.lunghezzaInPianta, pendenzaPerc);
-      const misure = { ...f, nome, lunghezza, pendenzaPerc, frontoni: tetto.frontoni };
+      const misure = { ...f, nome, lunghezza, pendenzaPerc, frontoni: tetto.frontoni, primaFila: tetto.primaFila };
       return { ...misure, ...spartisciFalda(misure, tegola, regole) };
     } catch (errore) {
       throw new Error(`${nome}: ${errore.message}`);
@@ -33,11 +36,13 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   });
   const conto = contaTegole(falde, tegola, regole);
   const quantita = calcolaQuantita({ falde, colmo: tetto.colmo }, regole);
-  return { falde, conto, quantita, cantiere: falde.map(f => uscitaCantiere(f, regole)), ufficio: uscitaUfficio(falde, conto, quantita, regole.riservaTegole) };
+  const dipende = tegola.passoMaxPendenza != null;
+  // «tegola»: copia dei dati usati, così un calcolo salvato resta com'era anche se poi la tegola cambia.
+  return { tegola: structuredClone(tegola), falde, conto, quantita, cantiere: falde.map(f => uscitaCantiere(f, regole, dipende)), ufficio: uscitaUfficio(falde, conto, quantita, regole.riservaTegole) };
 }
 
 // Uscita per il cantiere: una falda, righe [voce, valore].
-function uscitaCantiere(f, regole) {
+function uscitaCantiere(f, regole, passoDipende) {
   const staccoDa = `Stacco fra listone di colmo e ${regole.riferimentoColmo === 'tegola' ? 'testa della tegola' : 'ultimo listone'}`;
   const doppio = f.doppioBordo ? ' + 1 doppio bordo accanto al frontone sinistro' : '';
   const scarto = f.scartoLarghezza;
@@ -51,14 +56,15 @@ function uscitaCantiere(f, regole) {
     ['Falda', `${cm(f.lunghezza)} sul tetto × ${cm(f.larghezza)} in gronda, pendenza ${perc(f.pendenzaPerc)}`],
     ['File', numero(f.file)],
     ['Passo dei listoni, dalla gronda', passi],
-    ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica${f.primaFilaProposta ? ' (proposta)' : ''}`],
+    ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica (${f.originePrimaFila})`],
     [f.larghezzaColmo === 0 ? 'Stacco in punta' : staccoDa, cm(f.staccoColmo)],
     ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni${doppio})` : numero(f.colonne)],
     ['Taglio ultima fila', f.taglioUltimaFila ? `${cm(f.taglioUltimaFila)} in alto` : 'nessuno'],
     larghezza,
     ['Segni dei listoni dal filo dell\'asse conica', f.posizioniListoni.map(p => cm(p).replace(' cm', '')).join(' · ') + ' cm'],
   ];
-  if (f.displuvi) righe.splice(6, 0, ['Tegole per fila, dalla gronda', f.tegoleFile.join(' · ')]);
+  if (passoDipende) righe.splice(3, 0, ['Passo massimo a questa pendenza', cm(f.passoMax)]);
+  if (f.displuvi) righe.splice(righe.findIndex(r => r[0] === 'Colonne in gronda') + 1, 0, ['Tegole per fila, dalla gronda', f.tegoleFile.join(' · ')]);
   return { nome: f.nome, righe, avvisi: f.avvisi.map(a => a.testo) };
 }
 

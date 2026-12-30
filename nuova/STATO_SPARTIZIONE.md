@@ -6,8 +6,8 @@
 - 25.12.2026 — ORDINE 25.12 12:05 letto e scritto: stacco alla testa della tegola, frontoni e doppio bordo ZZ, larghezza che torna o no, pacchi ZZ. Riserva 3 % (Umberto, in chat). Controlli: SÌ copritetto; programmatore prima NO (prima fila più lunga della tegola), corretto, poi SÌ.
 - ORDINE 25.12 12:05 fatto.
 - 26.12.2026 — **ORDINE 25.12 13:00 letto e scritto**: prima fila per tegola (proposta con avviso), gioco 2 cm, legno dei displuvi. Nei 5 esempi la Pada non cambia, tranne le righe dei displuvi. Controlli: SÌ copritetto; programmatore prima NO (numero dei displuvi nei tetti storti), corretto, poi SÌ tutti e due.
-- **ORDINE 25.12 13:00 fatto. FERMO.** 93 prove verdi. Riparto solo con «leggi gli ordini» o «continua».
-- Resta aperto, non blocca: cinque prove in più da aggiungere (trapezio con altra tegola, testa 0, barra scritta del listone dei displuvi, tegola troppo corta, displuvi quasi uguali).
+- ORDINE 25.12 13:00 fatto.
+- 30.12.2026 — **ORDINI 30.12 09:10 e 12:30 letti e scritti**: prima fila di questo tetto o della tegola (`cambiaPrimaFila`), tolta la regola generale, tre Nelskamp. Pada identica. Controllo separato in corso.
 - Prossimo pezzo: l'interfaccia con Umberto.
 - Ultimo ritocco dopo i SÌ: controlistone sotto la punta (pochi cm), con la sua prova. Poi SÌ copritetto e SÌ programmatore.
 
@@ -37,6 +37,9 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 12. **Pezzi per pacco sbagliati.** L'app dice 10 per quasi tutte le ZZ: sono 6 o 5.
 
 ## Scelte del motore
+- Prima fila: vince quella del tetto, poi quella della tegola, poi la proposta. Il risultato dice da dove viene. Fuori da 20–50 cm: errore.
+- Ogni calcolo si porta dietro una copia della sua tegola: salvato, resta con la sua misura.
+- Finkenberger, pendenza proprio sul confine: vale il passo più corto (40,4 % → 32 cm; la scheda darebbe 33,5).
 - I displuvi si contano giusti solo se ci sono tutte le falde del tetto.
 - Quanto la tegola sale sopra il listone è un dato della tegola. Se si cambia la prima fila a mano, cambia la sporgenza: fuori da 2–3 cm esce un avviso; se la tegola non arriva alla gronda, errore.
 - Se con i frontoni la larghezza non torna, il conto usa la soluzione che copre tutto (mai scarso) e l'avviso dice di quanto allargare o stringere.
@@ -61,7 +64,7 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Soglie degli avvisi: colonna sotto 6 cm, listoni sotto 10 cm, controlistoni sotto 6 cm.
 - Legno dei displuvi: messo un controlistone per falda + un listone 6×6 (regola `legnoDispluvi`), 10 cm in più a pezzo per i tagli obliqui.
 - Listoni e controlistoni larghi 5 cm (serve solo per i tagli obliqui).
-- Nelskamp: modello e scheda. Nell'app di oggi non c'è.
+- Nelskamp: pezzi per pacco di frontoni e doppio bordo; «Doppelkremper» = doppio bordo.
 - Misure del rotolo di telo (messo 1,5 × 50 m) e dove va il freno vapore.
 - Listone di colmo 5×6: quale lato si vede dall'alto.
 - Coppi: posa sotto e sopra, il motore conta un solo strato.
