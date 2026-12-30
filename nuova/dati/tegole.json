@@ -14,7 +14,10 @@
     "largDoppioBordo": "larghezza utile del doppio bordo («Tegola di bordo» ZZ); vuoto = non c'è o non si sa",
     "primaFila": "dal filo dell'asse conica al bordo alto del primo listone; vuoto = il programma la propone e avvisa",
     "testaSopraListone": "quanto la tegola sale sopra il bordo alto del suo listone; vuoto = si usa la regola generale (4,8 cm)",
-    "passoMaxPendenza": "solo se il passo massimo dipende dalla pendenza: fino a quella pendenza (in %, compresa) vale quel passo; sopra l'ultima vale passoMax"
+    "passoMaxPendenza": "solo se il passo massimo dipende dalla pendenza: fino a quella pendenza (in %, compresa) vale quel passo; sopra l'ultima vale passoMax",
+    "colmoFabbricante": "solo se il fabbricante lo dice: mm dal centro del colmo al bordo alto dell'ultimo listone, secondo la pendenza in %. «fasce» = fino a quella pendenza compresa, poi «oltre»; «retta» = valori in mezzo in proporzione, fuori il più vicino. Se c'è, per quella tegola prende il posto dei 3 cm dal listone di colmo",
+    "chiVince": "1) misura data da Umberto per quella tegola; 2) regola del fabbricante; 3) proposta del programma con avviso giallo",
+    "misuraColmo": "misura al colmo scritta da Umberto per questa tegola, vince sulla base; vuoto = base. Con la regola del fabbricante si misura dal centro del colmo, se no dal listone di colmo alla testa della tegola"
   },
   "fonte": "Passi e larghezze delle tegole: copiati dall'app di oggi (index.html). Frontoni, doppio bordo e pezzi per pacco ZZ: ordine del Direttore 25.12 12:05, dalle schede ZZ. Nelskamp: SCHEDA_NELSKAMP.md, 30.12.",
   "tegole": [
@@ -29,6 +32,7 @@
       "lunghezza": 423,
       "primaFila": 350,
       "testaSopraListone": 48,
+      "misuraColmo": null,
       "pendMinPerc": 32.5,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -52,6 +56,7 @@
       "lunghezza": 440,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -78,6 +83,7 @@
       "lunghezza": 470,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 5,
       "pzPaccoFrontone": 2,
@@ -104,6 +110,7 @@
       "lunghezza": 470,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 5,
       "pzPaccoFrontone": null,
@@ -130,6 +137,7 @@
       "lunghezza": 440,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -156,6 +164,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 26.8,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -184,6 +193,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 30,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -211,6 +221,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -238,6 +249,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -265,6 +277,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": null,
@@ -293,6 +306,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 26.8,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -320,6 +334,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -348,6 +363,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 30.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -375,6 +391,7 @@
       "lunghezza": 440,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -401,6 +418,7 @@
       "lunghezza": 440,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 6,
       "pzPaccoFrontone": 2,
@@ -427,6 +445,7 @@
       "lunghezza": 470,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 36.4,
       "pzPacco": 5,
       "pzPaccoFrontone": 2,
@@ -453,6 +472,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 40.4,
       "pzPacco": 5,
       "pzPaccoFrontone": null,
@@ -481,6 +501,7 @@
       "lunghezza": 390,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 57.7,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -507,6 +528,7 @@
       "lunghezza": 380,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 57.7,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -534,6 +556,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 46.6,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -562,6 +585,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 26.8,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -589,6 +613,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 40.4,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -618,6 +643,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 26.8,
       "pzPacco": 6,
       "pzPaccoFrontone": null,
@@ -646,6 +672,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 40.4,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -674,6 +701,7 @@
       "lunghezza": null,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
       "pendMinPerc": 40.4,
       "pzPacco": null,
       "pzPaccoFrontone": null,
@@ -703,6 +731,15 @@
       "lunghezza": 423,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
+      "colmoFabbricante": {
+        "modo": "fasce",
+        "punti": [
+          { "pendenza": 57.7, "mm": 40 },
+          { "pendenza": 100, "mm": 35 }
+        ],
+        "oltre": 30
+      },
       "pendMinPerc": 40.4,
       "pzPacco": 36,
       "pzPaccoFrontone": null,
@@ -715,7 +752,9 @@
       "daConfermare": [
         "Pezzi per pacco di frontoni e doppio bordo: mancano",
         "Doppio bordo: nella scheda si chiama «Doppelkremper»",
-        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
+        "Prima fila: da misurare sulla tegola vera",
+        "Quanto la tegola sale sopra il listone: da misurare. Serve per sapere se batte contro il listone di colmo",
+        "Colmo: misura al bordo alto dell'ultimo listone [Probabile: il fabbricante non scrive da quale bordo]"
       ],
       "nota": "Scheda del fabbricante (SCHEDA_NELSKAMP.md), misure «circa». Pezzi al m² del fabbricante: 14,5. Frontoni con il bordo fuori dalla mantovana (Umberto, 30.12)."
     },
@@ -730,6 +769,19 @@
       "lunghezza": 488,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
+      "colmoFabbricante": {
+        "modo": "retta",
+        "punti": [
+          { "pendenza": 46.6, "mm": 65 },
+          { "pendenza": 57.7, "mm": 60 },
+          { "pendenza": 70, "mm": 55 },
+          { "pendenza": 83.9, "mm": 50 },
+          { "pendenza": 100, "mm": 45 },
+          { "pendenza": 119.2, "mm": 40 },
+          { "pendenza": 142.8, "mm": 35 }
+        ]
+      },
       "pendMinPerc": 40.4,
       "pzPacco": 30,
       "pzPaccoFrontone": null,
@@ -742,7 +794,9 @@
       "daConfermare": [
         "Pezzi per pacco di frontoni e doppio bordo: mancano",
         "Doppio bordo: nella scheda si chiama «Doppelkremper»",
-        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
+        "Prima fila: da misurare sulla tegola vera",
+        "Quanto la tegola sale sopra il listone: da misurare. Serve per sapere se batte contro il listone di colmo",
+        "Colmo: misura al bordo alto dell'ultimo listone (il fabbricante scrive «Oberkante»)"
       ],
       "nota": "Scheda del fabbricante (SCHEDA_NELSKAMP.md), misure «circa». Pezzi al m² del fabbricante: 10,1–10,9. Frontoni con il bordo fuori dalla mantovana (Umberto, 30.12)."
     },
@@ -761,6 +815,15 @@
       "lunghezza": 420,
       "primaFila": null,
       "testaSopraListone": null,
+      "misuraColmo": null,
+      "colmoFabbricante": {
+        "modo": "fasce",
+        "punti": [
+          { "pendenza": 57.7, "mm": 40 },
+          { "pendenza": 100, "mm": 35 }
+        ],
+        "oltre": 30
+      },
       "pendMinPerc": 40.4,
       "pzPacco": 34,
       "pzPaccoFrontone": null,
@@ -773,7 +836,9 @@
       "daConfermare": [
         "Pezzi per pacco di frontoni e doppio bordo: mancano",
         "Doppio bordo: nella scheda si chiama «Doppelkremper»",
-        "Prima fila e quanto la tegola sale sopra il listone: da misurare sulla tegola vera"
+        "Prima fila: da misurare sulla tegola vera",
+        "Quanto la tegola sale sopra il listone: da misurare. Serve per sapere se batte contro il listone di colmo",
+        "Colmo: misura al bordo alto dell'ultimo listone [Probabile: il fabbricante non scrive da quale bordo]"
       ],
       "nota": "Scheda del fabbricante (SCHEDA_NELSKAMP.md), misure «circa». Pezzi al m² del fabbricante: 10. Frontoni con il bordo fuori dalla mantovana (Umberto, 30.12). Il passo massimo dipende dalla pendenza."
     }

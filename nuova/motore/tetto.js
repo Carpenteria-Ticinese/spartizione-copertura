@@ -1,14 +1,14 @@
 // Il tetto intero: spartisce ogni falda, somma tutto e prepara le due uscite.
 'use strict';
 
-const { leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, perc } = require('./tegole.js');
+const { leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, misura, perc } = require('./tegole.js');
 const { calcolaQuantita } = require('./quantita.js');
 
 const numero = (x, decimali = 0) => x.toFixed(decimali).replace('.', ',');
 
-// tetto = { pendenzaPerc, frontoni, colmo, primaFila (facoltativa, vale solo per questo tetto), falde: [{ nome, lunghezza | lunghezzaInPianta, larghezza,
+// tetto = { pendenzaPerc, frontoni, colmo, primaFila e misuraColmo (facoltative, valgono solo per questo tetto), falde: [{ nome, lunghezza | lunghezzaInPianta, larghezza,
 //           larghezzaColmo, rientroSinistra, sportoGronda, sportoSinistra, sportoDestra, pendenzaPerc }] }
-const CAMPI_TETTO = ['pendenzaPerc', 'frontoni', 'colmo', 'primaFila', 'falde'];
+const CAMPI_TETTO = ['pendenzaPerc', 'frontoni', 'colmo', 'primaFila', 'misuraColmo', 'falde'];
 const CAMPI_FALDA = ['nome', 'lunghezza', 'lunghezzaInPianta', 'larghezza', 'larghezzaColmo', 'rientroSinistra',
   'sportoGronda', 'sportoSinistra', 'sportoDestra', 'pendenzaPerc'];
 
@@ -28,7 +28,7 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
     const pendenzaPerc = f.pendenzaPerc ?? tetto.pendenzaPerc;
     try {
       const lunghezza = f.lunghezzaInPianta === undefined ? f.lunghezza : lunghezzaDaPianta(f.lunghezzaInPianta, pendenzaPerc);
-      const misure = { ...f, nome, lunghezza, pendenzaPerc, frontoni: tetto.frontoni, primaFila: tetto.primaFila };
+      const misure = { ...f, nome, lunghezza, pendenzaPerc, frontoni: tetto.frontoni, primaFila: tetto.primaFila, misuraColmo: tetto.misuraColmo };
       return { ...misure, ...spartisciFalda(misure, tegola, regole) };
     } catch (errore) {
       throw new Error(`${nome}: ${errore.message}`);
@@ -39,6 +39,15 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   const dipende = tegola.passoMaxPendenza != null;
   // «tegola»: copia dei dati usati, così un calcolo salvato resta com'era anche se poi la tegola cambia.
   return { tegola: structuredClone(tegola), falde, conto, quantita, cantiere: falde.map(f => uscitaCantiere(f, regole, dipende)), ufficio: uscitaUfficio(falde, conto, quantita, regole.riservaTegole) };
+}
+
+// Da dove si misura l'ultimo listone: dal centro del colmo (fabbricante) o dal listone di colmo (Umberto).
+function rigaColmo(f, staccoDa) {
+  const punta = f.larghezzaColmo === 0;
+  const { origine, fabbricante, distanza, abbassato } = f.colmo;
+  if (fabbricante === null) return [punta ? 'Stacco in punta' : staccoDa, `${cm(f.staccoColmo)} (${origine})`];
+  const chi = abbassato > 0 ? `${origine} ${cm(fabbricante)}, abbassato di ${misura(abbassato)}` : origine;
+  return [`${punta ? 'Punta' : 'Centro del colmo'} – bordo alto dell'ultimo listone`, `${cm(distanza)} (${chi})`];
 }
 
 // Uscita per il cantiere: una falda, righe [voce, valore].
@@ -57,7 +66,7 @@ function uscitaCantiere(f, regole, passoDipende) {
     ['File', numero(f.file)],
     ['Passo dei listoni, dalla gronda', passi],
     ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica (${f.originePrimaFila})`],
-    [f.larghezzaColmo === 0 ? 'Stacco in punta' : staccoDa, cm(f.staccoColmo)],
+    rigaColmo(f, staccoDa),
     ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni${doppio})` : numero(f.colonne)],
     ['Taglio ultima fila', f.taglioUltimaFila ? `${cm(f.taglioUltimaFila)} in alto` : 'nessuno'],
     larghezza,

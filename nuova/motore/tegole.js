@@ -9,6 +9,7 @@ const EPS = 1e-6;
 const FILO = 0.01; // mm: scarti così piccoli sono solo decimali del conto
 const QUASI = 10; // mm: sotto questa differenza si dice che il taglio è «per poco»
 const PRIMA_FILA = [200, 500]; // mm: fuori di qui è un errore di scrittura (per esempio 35 invece di 350)
+const MISURA_COLMO = [10, 300]; // mm: sotto 10 sono quasi sempre centimetri scritti per sbaglio (3 invece di 30)
 const cm = mm => (Math.round(mm) / 10).toString().replace('.', ',') + ' cm';
 const misura = mm => (mm < 1 ? 'meno di 1 mm' : cm(mm));
 const perc = p => (Math.round(p * 10) / 10).toString().replace('.', ',') + ' %';
@@ -70,10 +71,9 @@ function lunghezzaDaPianta(inPianta, pendenzaPerc) {
 }
 
 // Divide lo spazio fra il primo listone e il listone di colmo.
-// 1) passo dentro min–max con lo stacco dentro 3–5 cm; 2) solo se non esiste, si taglia l'ultima fila.
-function spartisciAltezza(spazio, tegola, regole) {
+// 1) passo dentro min–max con lo stacco fra base e massimo; 2) solo se non esiste, si taglia l'ultima fila.
+function spartisciAltezza(spazio, tegola, stacco, staccoMax) {
   const { passoMin, passoMax } = tegola;
-  const { staccoColmo: stacco, staccoColmoMax: staccoMax } = regole;
   const utile = spazio - stacco; // dal primo listone all'ultimo, con lo stacco di base
   if (utile < -EPS) throw new Error('Falda troppo corta: non ci sta neanche la prima fila');
 
@@ -149,10 +149,90 @@ function controllaFasce(tegola, chi) {
   if (!buone) throw new Error(`${chi}: passoMaxPendenza sbagliato`);
 }
 
-// La pendenza si confronta come si legge, al decimo di %. Sul confine fra due fasce vale il passo più corto.
+// La pendenza si confronta con le fasce come si legge, al decimo di %.
+// Sul confine fra due fasce vale il passo più corto.
+const alDecimo = p => Math.round(p * 10) / 10;
+
 function passoMaxA(tegola, pendenzaPerc) {
-  const letta = Math.round(pendenzaPerc * 10) / 10;
+  const letta = alDecimo(pendenzaPerc);
   return tegola.passoMaxPendenza?.find(f => letta <= f.finoA)?.passoMax ?? tegola.passoMax;
+}
+
+// Misura del fabbricante per l'ultimo listone: pendenze in ordine, millimetri sopra zero.
+function controllaColmo(tegola, chi) {
+  const c = tegola.colmoFabbricante;
+  if (c == null) return;
+  const buona = (c.modo === 'retta' || (c.modo === 'fasce' && numero(c.oltre) && c.oltre > 0))
+    && Array.isArray(c.punti) && c.punti.length > 0
+    && c.punti.every((p, i) => p && numero(p.pendenza) && numero(p.mm) && p.mm > 0 && (i === 0 || p.pendenza > c.punti[i - 1].pendenza));
+  if (!buona) throw new Error(`${chi}: colmoFabbricante sbagliato`);
+}
+
+function misuraFabbricante({ modo, punti, oltre }, pendenzaPerc) {
+  if (modo === 'fasce') return punti.find(p => alDecimo(pendenzaPerc) <= p.pendenza)?.mm ?? oltre;
+  const dopo = punti.findIndex(p => pendenzaPerc <= p.pendenza);
+  if (dopo === 0) return punti[0].mm;
+  if (dopo < 0) return punti.at(-1).mm;
+  const [a, b] = [punti[dopo - 1], punti[dopo]];
+  return a.mm + ((b.mm - a.mm) * (pendenzaPerc - a.pendenza)) / (b.pendenza - a.pendenza);
+}
+
+// Misura al colmo scritta a mano: millimetri, oppure 0.
+function controllaMisuraColmo(mm) {
+  if (!(numero(mm) && (mm === 0 || (mm >= MISURA_COLMO[0] && mm <= MISURA_COLMO[1])))) {
+    throw new Error(`Misura al colmo sbagliata: serve un numero in millimetri, 0 oppure fra ${MISURA_COLMO[0]} e ${MISURA_COLMO[1]}`);
+  }
+}
+
+// Dove va l'ultimo listone. Vince la misura di questo tetto, poi quella scritta per la tegola, poi la base:
+// - tegola con la regola del fabbricante: dal centro del colmo al bordo alto dell'ultimo listone, al millimetro.
+//   Il listone di colmo di Umberto è più largo di quello del fabbricante: se la testa della tegola
+//   (o il listone stesso) ci batte contro, l'ultimo listone scende del minimo che serve;
+// - le altre: lo stacco di Umberto dal listone di colmo, fra base e massimo.
+// La misura scritta a mano non si sposta mai: se qualcosa tocca esce solo un avviso.
+// «zero» = distanza fra il centro del colmo e il punto da cui parte la misura, lungo la falda.
+function pianoColmo(tegola, regole, testa, pendenzaPerc, mezzoColmo, diQuestoTetto) {
+  const scritta = diQuestoTetto ?? tegola.misuraColmo ?? null;
+  if (scritta !== null) controllaMisuraColmo(scritta);
+  const aMano = scritta === null ? null : diQuestoTetto != null ? 'di questo tetto' : 'tua';
+
+  if (tegola.colmoFabbricante) {
+    const fabbricante = misuraFabbricante(tegola.colmoFabbricante, pendenzaPerc);
+    const sale = tegola.testaSopraListone ?? null; // mai i 4,8 cm della Pada
+    const minimo = mezzoColmo + (sale ?? 0);
+    const base = scritta ?? Math.max(fabbricante, minimo);
+    return {
+      origine: aMano ?? 'del fabbricante', aMano, zero: 0, base, massimo: base + 1, minimo, fabbricante, sale,
+      abbassato: aMano ? 0 : base - fabbricante, posto: base - mezzoColmo, stacco: base - minimo,
+    };
+  }
+  const allaTegola = regole.riferimentoColmo === 'tegola';
+  const base = scritta ?? regole.staccoColmo;
+  return {
+    origine: aMano ?? 'tua, di base', aMano, zero: mezzoColmo + (allaTegola ? testa : 0),
+    base, massimo: aMano ? base + 1 : regole.staccoColmoMax, minimo: 0, fabbricante: null, sale: testa,
+    abbassato: 0, posto: null, stacco: allaTegola ? base : base - testa,
+  };
+}
+
+// Avvisi del colmo: prima quelli della misura scritta a mano, poi quelli del fabbricante.
+function avvisiColmo(colmo, regole, avviso) {
+  const dentro = colmo.fabbricante !== null && colmo.sale === null && colmo.posto < -EPS;
+  if (colmo.aMano) {
+    if (dentro) avviso('colmoMisura', 'Con questa misura l\'ultimo listone finisce dentro il listone di colmo.');
+    else if (colmo.sale !== null && colmo.stacco < EPS) avviso('colmoMisura', 'Con questa misura la testa della tegola tocca il listone di colmo.');
+    else if (colmo.sale !== null && colmo.stacco > regole.staccoColmoMax + EPS) {
+      const [stacco, massimo] = [cm(colmo.stacco), cm(regole.staccoColmoMax)];
+      avviso('colmoMisura', stacco === massimo ? `Stacco dal listone di colmo: appena più di ${massimo}.` : `Stacco dal listone di colmo ${stacco}: più di ${massimo}.`);
+    }
+  }
+  if (colmo.abbassato > EPS) {
+    const perche = colmo.sale === null ? 'finirebbe dentro il listone di colmo' : 'la testa della tegola batterebbe contro il listone di colmo';
+    avviso('colmoAbbassato', `Ultimo listone abbassato di ${misura(colmo.abbassato)} rispetto al fabbricante: ${perche}.`);
+  }
+  if (colmo.fabbricante !== null && colmo.sale === null && !dentro) {
+    avviso('colmoPosto', `Colmo: misura quanto la tegola sale sopra il listone: qui c'è posto per ${cm(colmo.posto)}.`);
+  }
 }
 
 // Dati obbligatori: interi. Dati facoltativi: vuoti (null) oppure giusti.
@@ -166,6 +246,7 @@ function controllaTegola(tegola) {
     if (tegola[dato] != null && !(numero(tegola[dato]) && tegola[dato] > 0)) throw new Error(`${chi}: ${dato} sbagliato`);
   }
   controllaFasce(tegola, chi);
+  controllaColmo(tegola, chi);
   const testa = tegola.testaSopraListone;
   if (testa != null && !(numero(testa) && testa >= 0)) throw new Error(`${chi}: testaSopraListone sbagliato`);
   for (const dato of ['pzPacco', 'pzPaccoFrontone', 'pzPaccoDoppioBordo']) {
@@ -176,7 +257,7 @@ function controllaTegola(tegola) {
 }
 
 // Avvisi gialli: il calcolo si fa lo stesso, decide chi posa.
-function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, alto, largo) {
+function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, colmo, alto, largo) {
   const avvisi = [];
   const avviso = (codice, testo) => avvisi.push({ livello: 'giallo', codice, testo });
 
@@ -197,14 +278,19 @@ function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, alto, l
   if (regole.ventilazione < regole.ventilazioneMin) {
     avviso('ventilazione', `Ventilazione ${cm(regole.ventilazione)}: sotto il minimo di ${cm(regole.ventilazioneMin)}.`);
   }
+  avvisiColmo(colmo, regole, avviso);
   if (alto.taglio) {
     let testo = `Ultima fila da tagliare in alto di ${misura(alto.taglio)} e da fissare.`;
-    if (alto.staccoStretto >= Math.max(0, regole.staccoColmo - QUASI)) {
-      testo += ` Per poco: con lo stacco a ${cm(alto.staccoStretto)} non si taglia.`;
-    } else if (alto.staccoLargo <= regole.staccoColmoMax + QUASI) {
-      const massimo = cm(regole.staccoColmoMax);
+    const { minimo, base } = colmo;
+    const dalCentro = colmo.fabbricante !== null;
+    const tetto = dalCentro || colmo.aMano ? base : colmo.massimo;
+    const dove = dalCentro ? 'l\'ultimo listone dal centro del colmo' : 'lo stacco';
+    if (alto.staccoStretto >= Math.max(minimo, base - QUASI)) {
+      testo += ` Per poco: con ${dove} a ${cm(alto.staccoStretto)} non si taglia.`;
+    } else if (alto.staccoLargo <= tetto + QUASI) {
+      const massimo = cm(tetto);
       const largo = cm(alto.staccoLargo) === massimo ? `appena più di ${massimo}` : cm(alto.staccoLargo);
-      testo += ` Per poco: con una fila in meno lo stacco è ${largo}.`;
+      testo += ` Per poco: con una fila in meno ${dove} è ${dalCentro ? 'a ' : ''}${largo}.`;
     }
     avviso('ultimaFilaTagliata', testo);
     if (alto.passi.at(-1) < regole.distanzaMinimaListoni) {
@@ -258,18 +344,28 @@ function misureGronda(tegola, regole, diQuestoTetto) {
   return { primaFila, testa, origine, proposta: scritta === null, sporgenza, sottoIlListone };
 }
 
-// Cambia per sempre la prima fila di una tegola sola (null = torna alla proposta).
-// Dà una copia nuova dei dati: chi la chiama decide se salvarla. I calcoli già salvati non cambiano,
+// Cambi «per sempre» su una tegola sola (null = torna alla misura di base).
+// Danno una copia nuova dei dati: chi li chiama decide se salvarla. I calcoli già salvati non cambiano,
 // perché ogni calcolo si porta dietro la sua tegola.
-function cambiaPrimaFila(fileTegole, id, primaFila, regole) {
+function cambiaTegola(fileTegole, id, cambio, controlla) {
   const tegola = fileTegole.tegole.find(t => t.id === id);
   if (!tegola) throw new Error(`Tegola sconosciuta: ${id}`);
-  const nuova = { ...tegola, primaFila };
-  if (primaFila !== null) {
-    if (primaFila === undefined) throw new Error('Manca la prima fila');
-    misureGronda(nuova, regole); // stessi controlli del calcolo
-  }
+  const nuova = { ...tegola, ...cambio };
+  controlla(nuova);
   return { ...fileTegole, tegole: fileTegole.tegole.map(t => (t === tegola ? nuova : t)) };
+}
+
+function cambiaPrimaFila(fileTegole, id, primaFila, regole) {
+  return cambiaTegola(fileTegole, id, { primaFila }, nuova => {
+    if (primaFila === undefined) throw new Error('Manca la prima fila');
+    if (primaFila !== null) misureGronda(nuova, regole); // stessi controlli del calcolo
+  });
+}
+
+function cambiaMisuraColmo(fileTegole, id, misuraColmo) {
+  return cambiaTegola(fileTegole, id, { misuraColmo }, () => {
+    if (misuraColmo !== null) controllaMisuraColmo(misuraColmo);
+  });
 }
 
 function spartisciFalda(falda, tegola, regole) {
@@ -291,14 +387,11 @@ function spartisciFalda(falda, tegola, regole) {
 
   const mezzoColmo = (regole.listoneColmoLarghezza / 2) * fattoreFalda(pendenzaPerc);
   const gronda = misureGronda(tegola, regole, falda.primaFila);
-  let testa = 0; // con «listone» lo stacco si misura al bordo alto dell'ultimo listone
-  if (regole.riferimentoColmo === 'tegola') {
-    esigiNumero(tegola.lunghezza, `lunghezza della tegola ${tegola.marca} ${tegola.modello}`);
-    testa = gronda.testa;
-  }
+  if (regole.riferimentoColmo === 'tegola') esigiNumero(tegola.lunghezza, `lunghezza della tegola ${tegola.marca} ${tegola.modello}`);
+  const colmo = pianoColmo(tegola, regole, gronda.testa, pendenzaPerc, mezzoColmo, falda.misuraColmo);
 
   const passoMax = passoMaxA(tegola, pendenzaPerc);
-  const alto = spartisciAltezza(lunghezza - gronda.primaFila - mezzoColmo - testa, { ...tegola, passoMax }, regole);
+  const alto = spartisciAltezza(lunghezza - gronda.primaFila - colmo.zero, { ...tegola, passoMax }, colmo.base, colmo.massimo);
   const largo = spartisciLarghezza(larghezza, tegola, frontoni, regole.giocoLaterale);
   const file = alto.passi.length + 1;
 
@@ -332,7 +425,11 @@ function spartisciFalda(falda, tegola, regole) {
     passo: alto.passo,
     gruppiPassi, // da usare per i segni: nelle falde lunghe i passi possono essere due
     posizioniListoni: posizioniListoni.map(arrotonda),
-    staccoColmo: alto.stacco,
+    staccoColmo: colmo.fabbricante === null ? alto.stacco : null,
+    colmo: {
+      origine: colmo.origine, fabbricante: colmo.fabbricante, distanza: alto.stacco + colmo.zero, // dal centro del colmo
+      abbassato: colmo.abbassato, posto: colmo.posto,
+    },
     taglioUltimaFila: alto.taglio,
     colonne: largo.colonne,
     tegolePerFila: largo.tegole,
@@ -345,7 +442,7 @@ function spartisciFalda(falda, tegola, regole) {
     frontoniSinistra: frontoni ? file : 0,
     frontoniDestra: frontoni ? file : 0,
     doppiBordi: largo.doppioBordo ? file : 0,
-    avvisi: trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, alto, largo),
+    avvisi: trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, colmo, alto, largo),
   };
 }
 
@@ -372,4 +469,4 @@ function contaTegole(falde, tegola, regole) {
   };
 }
 
-module.exports = { cambiaPrimaFila, leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, perc };
+module.exports = { cambiaPrimaFila, cambiaMisuraColmo, leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, misura, perc };

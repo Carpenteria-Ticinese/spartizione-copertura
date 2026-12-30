@@ -291,9 +291,33 @@ test('un calcolo salvato resta con la sua misura quando la tegola cambia per sem
 
 test('Finkenberger su due pendenze: ogni falda ha il suo passo massimo, e si legge', () => {
   const fink = tegole.find(t => t.id === 'nelskamp-finkenberger');
-  const f = { lunghezza: 4920, larghezza: 6000, ...senzaSporti };
+  const f = { lunghezza: 4820, larghezza: 6000, ...senzaSporti };
   const r = calcolaTetto({ pendenzaPerc: 50, frontoni: false, colmo: 6000, falde: [f, { ...f, pendenzaPerc: 60 }] }, fink, regoleFile);
   assert.deepEqual(r.falde.map(x => [x.passoMax, x.file]), [[335, 15], [345, 14]]);
   assert.match(JSON.stringify(r.cantiere[0]), /Passo massimo a questa pendenza","33,5 cm/);
   assert.doesNotMatch(JSON.stringify(tetto({ falde: [f] }).cantiere), /Passo massimo/);
+});
+
+test('colmo del fabbricante: in cantiere si legge da dove si misura', () => {
+  const f14 = tegole.find(t => t.id === 'nelskamp-f14');
+  const f = { lunghezza: 5850, larghezza: 6000, ...senzaSporti };
+  const riga = r => r.cantiere[0].righe.find(x => /ultimo listone/i.test(x[0]));
+  const conto = (t, falda = f) => calcolaTetto({ pendenzaPerc: 50, frontoni: false, colmo: 6000, falde: [falda] }, t, regoleFile);
+  assert.deepEqual(riga(conto(f14)), ['Centro del colmo – bordo alto dell\'ultimo listone', '4 cm (del fabbricante)']);
+  assert.equal(riga(conto({ ...f14, testaSopraListone: 30, primaFila: 360 }))[1].replace(/6,[45]/, 'X'), 'X cm (del fabbricante 4 cm, abbassato di 2,4 cm)');
+  assert.match(JSON.stringify(tetto({ falde: [f] }).cantiere), /Stacco fra listone di colmo/);
+});
+
+test('colmo: solo per questo tetto, e il calcolo salvato non cambia', () => {
+  const { cambiaMisuraColmo, leggiRegole } = require('../motore/tegole.js');
+  const f = { lunghezza: 6000, larghezza: 8560, ...senzaSporti };
+  const t = { pendenzaPerc: 58, frontoni: false, colmo: 8560, falde: [f, f] };
+  const riga = r => r.cantiere[1].righe.find(x => /Stacco/.test(x[0]))[1];
+  assert.equal(riga(calcolaTetto(t, pada, regoleFile)), '3,1 cm (tua, di base)');
+  assert.equal(riga(calcolaTetto({ ...t, misuraColmo: 40 }, pada, regoleFile)), '4 cm (di questo tetto)');
+  const salvato = JSON.parse(JSON.stringify(calcolaTetto(t, pada, regoleFile)));
+  const nuova = cambiaMisuraColmo(require('../dati/tegole.json'), 'zz-pada', 40, leggiRegole(regoleFile)).tegole.find(x => x.id === 'zz-pada');
+  assert.equal(riga(calcolaTetto(t, nuova, regoleFile)), '4 cm (tua)');
+  assert.deepEqual(JSON.parse(JSON.stringify(calcolaTetto(t, salvato.tegola, regoleFile))), salvato);
+  assert.throws(() => calcolaTetto({ ...t, falde: [{ ...f, misuraColmo: 40 }] }, pada, regoleFile), /misuraColmo/);
 });

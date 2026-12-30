@@ -20,8 +20,28 @@ Sono i tre modelli Nelskamp già in Materiali. Tutto in mm.
 
 **Frontoni: bordo ESTERNO** (fuori dalla mantovana), confermato da Umberto il 30.12.
 
+## Regole del fabbricante usate dal programma
+**Colmo: dal centro del colmo al bordo alto dell'ultimo listone, in mm.** Prende il posto dei 3 cm di Umberto, che la può cambiare a mano.
+
+| Pendenza | F 14 e Finkenberger |
+|---|---|
+| fino a 57,7 % | 40 |
+| fino a 100 % | 35 |
+| oltre 100 % | 30 |
+
+| Pendenza | 46,6 % | 57,7 % | 70 % | 83,9 % | 100 % | 119,2 % | 142,8 % |
+|---|---|---|---|---|---|---|---|
+| H 10 | 65 | 60 | 55 | 50 | 45 | 40 | 35 |
+
+H 10: in mezzo si va in proporzione, fuori vale il valore più vicino.
+
+**Listone di colmo di Umberto (5 o 6 cm):** è più largo di quello del fabbricante. Se la tegola o l'ultimo listone ci batte contro, l'ultimo listone scende del minimo che serve e il programma lo scrive.
+
+**Gronda:** la tegola sporge nel canale al massimo un terzo della larghezza del canale. I 2,5 cm di Umberto ci stanno.
+
 ## Da confermare
 - «Doppelkremper» = doppio bordo di Umberto [Probabile].
 - Pezzi per pacco di frontoni e doppio bordo: non ci sono.
-- Prima fila e quanto la tegola sale sopra il listone: il fabbricante non le dà come le misura Umberto. Dà il primo listone dal fondo del puntone (circa 40 cm per F 14 e Finkenberger, 45 per H 10, con un tipo di canale; 32, 32 e 37 con un altro): **non è la stessa misura, non usarla**.
-- Colmo: il fabbricante mette l'ultimo listone a 3–4 cm dal colmo (H 10: 3,5–6,5). Con il listone di colmo 6×6 di Umberto la regola dei 3 cm lo mette più in basso. Vale la regola di Umberto finché non dice altro.
+- Prima fila: il fabbricante dà due misure del primo listone secondo il canale, e non è chiaro quale va con quale: **non si usano**. Resta la proposta del programma con l'avviso.
+- Quanto la tegola sale sopra il listone: non c'è, si misura sulla tegola vera.
+- Colmo: per F 14 e Finkenberger il fabbricante non scrive da quale bordo del listone si misura. Usato il bordo alto [Probabile]. Per H 10 scrive «Oberkante» (bordo alto).

@@ -10,3 +10,4 @@
 2. **Gioco laterale con i frontoni:** 2 cm su tutta la falda.
 3. **Legno dei displuvi:** un controlistone per falda e un listone 6×6. In ufficio sta su righe sue, non sommato.
 4. **Nelskamp F 14, H 10 e Finkenberger:** ci sono, frontoni con il bordo fuori. Prima fila proposta: 35, 41,5 e 34,7 cm. Mancano i pezzi per pacco di frontoni e doppio bordo.
+5. **Colmo:** per le Nelskamp vale la misura del fabbricante, dal centro del colmo. Per le altre i tuoi 3 cm. La puoi cambiare per questo tetto o per sempre, come la prima fila. Accanto si legge da dove viene.
