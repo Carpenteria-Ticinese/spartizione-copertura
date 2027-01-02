@@ -114,24 +114,31 @@ function contaRotoli(superfici, regole) {
   return { strisce, rotoli: rotoli.length };
 }
 
-// La parte di falda sopra la casa, senza sporti.
+// La parte di falda sopra la casa, senza sporti. Può finire prima del colmo: per lo sporto in alto (sportoColmo),
+// o perché verso la punta la falda diventa più stretta dello sporto laterale.
 function soloCasa(falda) {
   const chi = falda.nome ? `${falda.nome}: ` : '';
-  for (const sporto of ['sportoGronda', 'sportoSinistra', 'sportoDestra']) {
-    esigi(Number.isFinite(falda[sporto]) && falda[sporto] >= 0, `${chi}manca o è sbagliato lo sporto: ${sporto} (0 se non c'è)`);
+  const { sportoColmo = 0 } = falda;
+  for (const [sporto, valore] of Object.entries({
+    sportoGronda: falda.sportoGronda, sportoSinistra: falda.sportoSinistra, sportoDestra: falda.sportoDestra, sportoColmo,
+  })) {
+    esigi(Number.isFinite(valore) && valore >= 0, `${chi}manca o è sbagliato lo sporto: ${sporto} (0 se non c'è)`);
   }
   const { sinistra, destra } = rientri(falda);
   esigi(!(sinistra && falda.sportoSinistra) && !(destra && falda.sportoDestra),
     `${chi}dal lato di un displuvio lo sporto laterale è 0: basta lo sporto di gronda`);
   const laterali = falda.sportoSinistra + falda.sportoDestra;
-  const casa = {
-    lunghezza: falda.lunghezza - falda.sportoGronda,
-    larghezza: larghezzaA(falda, falda.sportoGronda) - laterali,
-    larghezzaColmo: larghezzaA(falda, falda.lunghezza) - laterali,
-    rientroSinistra: sinistra * (1 - falda.sportoGronda / falda.lunghezza),
+  const larga = y => larghezzaA(falda, y) - laterali;
+  const basso = falda.sportoGronda;
+  let alto = falda.lunghezza - sportoColmo;
+  esigi(alto > basso && larga(basso) > 0, `${chi}gli sporti sono più grandi della falda`);
+  if (larga(alto) < 0) alto = (falda.lunghezza * (falda.larghezza - laterali)) / (sinistra + destra); // qui la casa è larga zero
+  return {
+    lunghezza: alto - basso,
+    larghezza: larga(basso),
+    larghezzaColmo: Math.max(0, larga(alto)),
+    rientroSinistra: bordiA(falda, alto).da - bordiA(falda, basso).da,
   };
-  esigi(casa.lunghezza > 0 && casa.larghezza > 0 && casa.larghezzaColmo >= 0, `${chi}gli sporti sono più grandi della falda, o la casa finisce prima del colmo (non ancora calcolato)`);
-  return casa;
 }
 
 // Ogni displuvio è il lato di due falde vicine. Si mettono insieme i lati lunghi uguali

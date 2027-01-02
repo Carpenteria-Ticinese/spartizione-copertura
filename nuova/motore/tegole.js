@@ -3,7 +3,7 @@
 // La lunghezza della falda va dal filo dell'asse conica al centro del colmo, misurata sul tetto.
 'use strict';
 
-const { eRettangolo, controllaForma, bordiA, superficieMq } = require('./forma.js');
+const { rientri, eRettangolo, controllaForma, bordiA, superficieMq } = require('./forma.js');
 
 const EPS = 1e-6;
 const FILO = 0.01; // mm: scarti così piccoli sono solo decimali del conto
@@ -180,7 +180,7 @@ function misuraFabbricante({ modo, punti, oltre }, pendenzaPerc) {
 // Misura al colmo scritta a mano: millimetri, oppure 0.
 function controllaMisuraColmo(mm) {
   if (!(numero(mm) && (mm === 0 || (mm >= MISURA_COLMO[0] && mm <= MISURA_COLMO[1])))) {
-    throw new Error(`Misura al colmo sbagliata: serve un numero in millimetri, 0 oppure fra ${MISURA_COLMO[0]} e ${MISURA_COLMO[1]}`);
+    throw new Error(`Misura al colmo sbagliata: deve essere 0 oppure fra ${cm(MISURA_COLMO[0])} e ${cm(MISURA_COLMO[1])}`);
   }
 }
 
@@ -315,11 +315,22 @@ function trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, colmo, 
 }
 
 // Tegole di ogni fila in una falda con displuvi: tutte le colonne toccate alla punta della tegola, dove la fila è più larga.
-function tegoleSuiDispluvi(falda, punte, largCop) {
+// Col frontone su un lato dritto le tegole partono dal frontone e si tagliano sul displuvio:
+// la larghezza torna sempre, il doppio bordo non serve. In punta può restare solo il frontone.
+function tegoleSuiDispluvi(falda, punte, tegola, bordi) {
+  const { largCop } = tegola;
   return punte.map(y => {
     const { da, a } = bordiA(falda, y);
+    if (bordi.sinistra) return Math.max(0, Math.ceil((a - tegola.largFrontoneSinistra) / largCop - EPS));
+    if (bordi.destra) return Math.max(0, Math.ceil((falda.larghezza - tegola.largFrontoneDestra - da) / largCop - EPS));
     return Math.max(1, Math.ceil(a / largCop - EPS) - Math.floor(da / largCop + EPS));
   });
+}
+
+// I lati dove va il frontone: quelli dritti, se il tetto ha i frontoni.
+function latiConFrontone(falda) {
+  const { sinistra, destra } = rientri(falda);
+  return { sinistra: falda.frontoni && Math.abs(sinistra) < EPS, destra: falda.frontoni && Math.abs(destra) < EPS };
 }
 
 // Prima fila: quella di questo tetto, poi quella della tegola, poi una proposta (mai 35 cm in silenzio).
@@ -330,7 +341,7 @@ function misureGronda(tegola, regole, diQuestoTetto) {
   const scritta = diQuestoTetto ?? tegola.primaFila ?? null;
   const origine = diQuestoTetto != null ? 'di questo tetto' : scritta !== null ? 'della tegola' : 'proposta, da misurare';
   if (scritta !== null && !(numero(scritta) && scritta >= PRIMA_FILA[0] && scritta <= PRIMA_FILA[1])) {
-    throw new Error(`Prima fila sbagliata (${origine}): serve un numero in millimetri, fra ${PRIMA_FILA[0]} e ${PRIMA_FILA[1]}`);
+    throw new Error(`Prima fila sbagliata (${origine}): deve stare fra ${cm(PRIMA_FILA[0])} e ${cm(PRIMA_FILA[1])}`);
   }
   if (tegola.lunghezza == null) {
     if (scritta === null) throw new Error(`Manca o è sbagliata: lunghezza della tegola ${chi}`);
@@ -378,11 +389,11 @@ function spartisciFalda(falda, tegola, regole) {
   if (typeof frontoni !== 'boolean') throw new Error('Manca la scelta: frontoni Sì o No');
   controllaForma(falda);
   const displuvi = !eRettangolo(falda);
-  if (displuvi && frontoni) throw new Error('Tetto con displuvi e frontoni insieme: non ancora calcolato');
+  const bordi = latiConFrontone(falda);
   controllaTegola(tegola);
 
-  if (frontoni) {
-    for (const [lato, nome] of [['Sinistra', 'sinistro'], ['Destra', 'destro']]) {
+  for (const [lato, nome, serve] of [['Sinistra', 'sinistro', bordi.sinistra], ['Destra', 'destro', bordi.destra]]) {
+    if (serve) {
       esigiNumero(tegola[`largFrontone${lato}`], `larghezza del frontone ${nome} di ${tegola.marca} ${tegola.modello}`);
     }
   }
@@ -394,7 +405,7 @@ function spartisciFalda(falda, tegola, regole) {
 
   const passoMax = passoMaxA(tegola, pendenzaPerc);
   const alto = spartisciAltezza(lunghezza - gronda.primaFila - colmo.zero, { ...tegola, passoMax }, colmo.base, colmo.massimo);
-  const largo = spartisciLarghezza(larghezza, tegola, frontoni, regole.giocoLaterale);
+  const largo = spartisciLarghezza(larghezza, tegola, frontoni && !displuvi, regole.giocoLaterale);
   const file = alto.passi.length + 1;
 
   // Segni sul tetto, dal filo dell'asse conica al bordo alto di ogni listone.
@@ -405,7 +416,7 @@ function spartisciFalda(falda, tegola, regole) {
   // Punta di ogni fila. La fila tagliata in alto ha la punta al passo normale.
   const punte = posizioniListoni.map((p, i) => p + (i === file - 1 ? alto.taglio : 0) - gronda.sottoIlListone);
   const tegoleFile = displuvi
-    ? tegoleSuiDispluvi(falda, punte, tegola.largCop)
+    ? tegoleSuiDispluvi(falda, punte, tegola, bordi)
     : Array(file).fill(largo.tegole);
 
   // Quanti passi di ogni misura, in ordine dalla gronda.
@@ -433,16 +444,16 @@ function spartisciFalda(falda, tegola, regole) {
       abbassato: colmo.abbassato, posto: colmo.posto,
     },
     taglioUltimaFila: alto.taglio,
-    colonne: largo.colonne,
-    tegolePerFila: largo.tegole,
+    colonne: displuvi && frontoni ? tegoleFile[0] + bordi.sinistra + bordi.destra : largo.colonne,
+    tegolePerFila: displuvi ? tegoleFile[0] : largo.tegole, // nella prima fila
     doppioBordo: largo.doppioBordo,
     larghezzaTorna: largo.torna,
     scartoLarghezza: largo.scarto,
     taglioColonna: largo.taglio,
     tegoleFile,
     tegole: tegoleFile.reduce((a, b) => a + b, 0),
-    frontoniSinistra: frontoni ? file : 0,
-    frontoniDestra: frontoni ? file : 0,
+    frontoniSinistra: bordi.sinistra ? file : 0,
+    frontoniDestra: bordi.destra ? file : 0,
     doppiBordi: largo.doppioBordo ? file : 0,
     avvisi: trovaAvvisi({ pendenzaPerc, displuvi }, tegola, regole, gronda, colmo, alto, largo),
   };

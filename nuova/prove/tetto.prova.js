@@ -158,7 +158,7 @@ test('forme impossibili: errore', () => {
   assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, frontoni: true }] }), /frontoni/);
   assert.throws(() => tetto({ falde: [null] }), /Falda 1/);
   assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezza: -1 }] }), /Triangolo/);
-  assert.throws(() => tetto({ frontoni: true, falde: [TRIANGOLO] }), /frontoni/i);
+  assert.throws(() => tetto({ frontoni: true, falde: [TRIANGOLO] }), /nessun lato dritto/i);
   assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezzaColmo: 7000 }] }), /colmo/);
   assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, larghezzaColmo: '0' }] }), /colmo/);
   assert.throws(() => tetto({ falde: [{ ...TRIANGOLO, rientroSinistra: 7000 }] }), /rientro/);
@@ -320,4 +320,77 @@ test('colmo: solo per questo tetto, e il calcolo salvato non cambia', () => {
   assert.equal(riga(calcolaTetto(t, nuova, regoleFile)), '4 cm (tua)');
   assert.deepEqual(JSON.parse(JSON.stringify(calcolaTetto(t, salvato.tegola, regoleFile))), salvato);
   assert.throws(() => calcolaTetto({ ...t, falde: [{ ...f, misuraColmo: 40 }] }, pada, regoleFile), /misuraColmo/);
+});
+
+// ---- Displuvi e frontoni insieme ----
+// Trapezio lungo 4,00, gronda 6,42, colmo 3,21, un lato dritto: il displuvio rientra 0,8025 mm per mm. 12 file.
+// Punte delle file: 0, 320, 665, 1010, 1355, 1700, 2045, 2390, 2735, 3080, 3425, 3770.
+const trapezio = rientroSinistra => ({ lunghezza: 4000, larghezza: 6420, larghezzaColmo: 3210, rientroSinistra, ...senzaSporti });
+
+test('displuvio a destra, frontone a sinistra', () => {
+  // Le tegole partono dal frontone (252): (6420 − 252 − 0,8025 × punta) / 214, in su.
+  const f = tetto({ frontoni: true, falde: [trapezio(0)] }).falde[0];
+  assert.deepEqual(f.tegoleFile, [29, 28, 27, 26, 24, 23, 22, 20, 19, 18, 16, 15]); // 267
+  assert.deepEqual([f.tegole, f.frontoniSinistra, f.frontoniDestra, f.doppiBordi], [267, 12, 0, 0]);
+  assert.ok(f.avvisi.some(a => a.codice === 'displuvio'));
+  assert.ok(!f.avvisi.some(a => a.codice === 'larghezzaNonTorna')); // dal lato del displuvio si taglia comunque
+});
+
+test('displuvio a sinistra, frontone a destra', () => {
+  // (6420 − 194 − 0,8025 × punta) / 214, in su.
+  const f = tetto({ frontoni: true, falde: [trapezio(3210)] }).falde[0];
+  assert.deepEqual(f.tegoleFile, [30, 28, 27, 26, 25, 23, 22, 21, 19, 18, 17, 15]); // 271
+  assert.deepEqual([f.tegole, f.frontoniSinistra, f.frontoniDestra], [271, 0, 12]);
+});
+
+test('padiglione da una parte sola: frontoni solo sui lati dritti', () => {
+  const r = tetto({ frontoni: true, colmo: 3210, falde: [trapezio(0), trapezio(3210), TRIANGOLO] });
+  // 267 + 271 + 202 = 740 → 123,3 → 124 pacchi. Frontoni 12 e 12 → 6 + 6 pacchi. Displuvi 2.
+  assert.deepEqual([r.conto.tegole.pezzi, r.conto.tegole.pacchi], [740, 124]);
+  assert.deepEqual(r.conto.frontoneSinistra, { pezzi: 12, pacchi: 6 });
+  assert.deepEqual(r.conto.frontoneDestra, { pezzi: 12, pacchi: 6 });
+  assert.equal(r.quantita.displuvi.numero, 2);
+  assert.match(JSON.stringify(r.cantiere[0]), /30 \(29 tegole \+ 1 frontone sinistro\)/);
+  assert.match(JSON.stringify(r.cantiere[1]), /31 \(30 tegole \+ 1 frontone destro\)/);
+  assert.doesNotMatch(JSON.stringify(r.cantiere[2]), /frontone/);
+});
+
+test('falda a punta con un lato dritto: in alto resta solo il frontone', () => {
+  // Triangolo 4,00 × 2,14 dritto a sinistra: larghezza in alto 2140 × (1 − punta/4000).
+  // Ultima punta 3770: larga 123, meno del frontone (252): zero tegole, un frontone. Alla 3425: 308 − 252 = 56 → 1.
+  const f = tetto({ frontoni: true, falde: [{ lunghezza: 4000, larghezza: 2140, larghezzaColmo: 0, rientroSinistra: 0, ...senzaSporti }] }).falde[0];
+  assert.deepEqual(f.tegoleFile.slice(-2), [1, 0]);
+  assert.equal(f.frontoniSinistra, 12);
+});
+
+test('displuvi e frontoni: manca solo il dato che serve davvero', () => {
+  const senzaDestro = { ...pada, largFrontoneDestra: null };
+  const conto = falda => calcolaTetto({ pendenzaPerc: 58, frontoni: true, colmo: 0, falde: [falda] }, senzaDestro, regoleFile);
+  assert.ok(conto(trapezio(0)).conto.tegole.pezzi > 0); // il lato destro è un displuvio
+  assert.throws(() => conto(trapezio(3210)), /frontone destro/);
+});
+
+// ---- Casa che finisce prima del colmo ----
+test('casa che finisce prima del colmo: sotto un lato dritto con lo sporto', () => {
+  // Falda 4,00 × 3,00, colmo 0,40, dritta a sinistra con 50 cm di sporto, 40 cm di gronda. Rientro 0,65 mm per mm.
+  // La casa finisce dove la falda è larga 50 cm: (3000 − 500)/0,65 = 3846 mm. In basso è larga 3000 − 260 − 500 = 2240.
+  // Triangolo 2,24 × 3,446 / 2 = 3,86 m².
+  const q = tetto({ falde: [{ lunghezza: 4000, larghezza: 3000, larghezzaColmo: 400, rientroSinistra: 0, sportoGronda: 400, sportoSinistra: 500, sportoDestra: 0 }] }).quantita;
+  assert.equal(q.isolante[0].superficieMq.toFixed(3), '3.860');
+  // Specchiata: uguale.
+  const m = tetto({ falde: [{ lunghezza: 4000, larghezza: 3000, larghezzaColmo: 400, rientroSinistra: 2600, sportoGronda: 400, sportoSinistra: 0, sportoDestra: 500 }] }).quantita;
+  assert.equal(m.isolante[0].superficieMq.toFixed(3), '3.860');
+});
+
+test('casa che finisce prima del colmo: sporto anche in alto', () => {
+  // Falda 6,00 × 8,56: meno 1,00 in gronda e 0,80 al colmo = 4,20 × 8,56 = 35,952 m². Il secondo strato resta intero: 51,36.
+  const f = { lunghezza: 6000, larghezza: 8560, sportoGronda: 1000, sportoSinistra: 0, sportoDestra: 0 };
+  const q = sportoColmo => tetto({ falde: [{ ...f, sportoColmo }] }).quantita.isolante.map(s => +s.superficieMq.toFixed(3));
+  assert.deepEqual(q(800), [35.952, 51.36]);
+  assert.deepEqual(q(0), q(undefined));
+  assert.throws(() => q(5000), /sporti/);
+  assert.throws(() => q(-1), /sporto/);
+  // Trapezio: in alto si toglie la parte stretta. 4,00 × 6,42 → 3,21; via 1,00 in alto: larga 4012,5 a quota 3000.
+  const t = tetto({ falde: [{ ...trapezio(0), sportoColmo: 1000 }] }).quantita.isolante[0].superficieMq;
+  assert.equal(t.toFixed(4), '15.6488'); // (6,42 + 4,0125) / 2 × 3
 });

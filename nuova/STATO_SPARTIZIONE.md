@@ -10,7 +10,8 @@
 - 30.12.2026 — **ORDINI 30.12 09:10 e 12:30 letti e scritti**: prima fila di questo tetto o della tegola (`cambiaPrimaFila`), tolta la regola generale, tre Nelskamp. Pada identica. Controlli: SÌ copritetto e SÌ programmatore.
 - Ordini 30.12 09:10 e 12:30 fatti.
 - 30.12.2026 — **ORDINI 30.12 13:10 e 13:15 letti e scritti**: colmo del fabbricante per le Nelskamp, misura del colmo modificabile (`cambiaMisuraColmo`, `misuraColmo` nel tetto). Pada e altre tegole identiche. Controlli: SÌ copritetto e SÌ programmatore. Dopo i SÌ, due ritocchi piccoli con le loro prove (testo «non c'è posto», misura sbagliata nella tegola = errore): non ricontrollati da un altro.
-- **ORDINI 30.12 fatti tutti. FERMO.** 118 prove verdi. Riparto solo con «leggi gli ordini» o «continua».
+- Ordini 30.12 fatti tutti.
+- 02.01.2027 — **ORDINE 31.12 09:25 letto.** A (motore) scritto: displuvi e frontoni insieme, casa che finisce prima del colmo. Controllo separato in corso. B (bozza delle schermate) dopo.
 - Per l'interfaccia: tasto «↩ Torna alla misura di base»; dire accanto al campo che la misura del colmo a mano è al millimetro (3 cm scritti a mano non sono uguali ai 3–5 di base); salvare anche le regole e i dati del tetto (oggi il calcolo si porta dietro solo la tegola: se cambia una regola e si ricalcola, i numeri cambiano); messaggi della prima fila in cm; dopo il cambio «per sempre» togliere la nota «da misurare».
 - Resta aperto, non blocca: un vecchio `regole.json` con `primaFila` viene ignorato senza avviso; tetto vuoto dà un messaggio in inglese; alcune prove in più.
 - Prossimo pezzo: l'interfaccia con Umberto.
@@ -60,7 +61,8 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Lunghezza della falda: dal filo dell'asse conica al centro del colmo, sul tetto. Anche gli sporti sul tetto.
 - Prove: `node --test nuova/prove/*.prova.js`
 - Displuvi: ogni tegola toccata dal displuvio conta intera. Il legno dei displuvi sta su righe sue, con le sue viti nella nota. Le tegole di colmo NON sono contate: l'ufficio vede i metri.
-- Non ancora calcolato: tetto con displuvi e frontoni insieme; casa che finisce prima del colmo.
+- Displuvi e frontoni insieme: il frontone va solo sui lati dritti. Le tegole partono dal frontone e si tagliano sul displuvio, quindi la larghezza torna sempre e il doppio bordo non si usa.
+- Casa che finisce prima del colmo: per lo sporto in alto (`sportoColmo`) o perché la falda in punta è più stretta dello sporto laterale.
 - La regola m² × 3 + 10 % dà più metri del calcolo vero con Pada: nei 5 esempi dal 14 al 20 % in più.
 
 ## DA CONFERMARE (non inventato, segnato nei dati)
@@ -73,6 +75,7 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Legno dei displuvi: messo un controlistone per falda + un listone 6×6 (regola `legnoDispluvi`), 10 cm in più a pezzo per i tagli obliqui.
 - Listoni e controlistoni larghi 5 cm (serve solo per i tagli obliqui).
 - Nelskamp: quanto la tegola sale sopra il listone (serve per il colmo); bordo del listone nella misura di F 14 e Finkenberger.
+- Displuvi e frontoni insieme: doppio bordo mai usato su queste falde; in punta, se la fila è più stretta del frontone, si conta lo stesso un frontone intero.
 - Nelskamp: pezzi per pacco di frontoni e doppio bordo; «Doppelkremper» = doppio bordo.
 - Misure del rotolo di telo (messo 1,5 × 50 m) e dove va il freno vapore.
 - Listone di colmo 5×6: quale lato si vede dall'alto.

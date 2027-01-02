@@ -1,5 +1,5 @@
 # Spartizione nuova — per Umberto
-**Cosa calcola:** file, passo, colonne, tagli, frontoni, doppio bordo, pacchi. Poi listoni, controlistoni, viti, gommini, isolante, teli, ganci. Anche più falde e padiglione. Non calcola: tegole di colmo, riserva di legno, tetti con displuvi e frontoni insieme.
+**Cosa calcola:** file, passo, colonne, tagli, frontoni, doppio bordo, pacchi. Poi listoni, controlistoni, viti, gommini, isolante, teli, ganci. Anche più falde e padiglione. Non calcola: tegole di colmo, riserva di legno.
 **Dove guardare:** apri `nuova/prova.html`. Ci sono 5 tetti d'esempio. Non è la nuova app.
 **Esempio:** Pada, falda 6,00 × 10,70 m, 58 %, con frontoni. 17 file, passo 34,6 cm, stacco 3,1 cm alla testa della tegola. 48 tegole + 2 frontoni per fila.
 **Errori dell'app vecchia:** con la misura da gronda a gronda conta il doppio del tetto. Mette il primo listone a 5,5 cm invece di 35. Salta una fila. Non conta i frontoni. Conta le tegole a m².

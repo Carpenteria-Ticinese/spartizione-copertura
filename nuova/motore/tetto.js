@@ -7,10 +7,11 @@ const { calcolaQuantita } = require('./quantita.js');
 const numero = (x, decimali = 0) => x.toFixed(decimali).replace('.', ',');
 
 // tetto = { pendenzaPerc, frontoni, colmo, primaFila e misuraColmo (facoltative, valgono solo per questo tetto), falde: [{ nome, lunghezza | lunghezzaInPianta, larghezza,
-//           larghezzaColmo, rientroSinistra, sportoGronda, sportoSinistra, sportoDestra, pendenzaPerc }] }
+//           larghezzaColmo, rientroSinistra, sportoGronda, sportoSinistra, sportoDestra, sportoColmo, pendenzaPerc }] }
+// sportoColmo (facoltativo): quanto la falda sporge oltre la casa dalla parte del colmo.
 const CAMPI_TETTO = ['pendenzaPerc', 'frontoni', 'colmo', 'primaFila', 'misuraColmo', 'falde'];
 const CAMPI_FALDA = ['nome', 'lunghezza', 'lunghezzaInPianta', 'larghezza', 'larghezzaColmo', 'rientroSinistra',
-  'sportoGronda', 'sportoSinistra', 'sportoDestra', 'pendenzaPerc'];
+  'sportoGronda', 'sportoSinistra', 'sportoDestra', 'sportoColmo', 'pendenzaPerc'];
 
 function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   if (!Array.isArray(tetto.falde) || !tetto.falde.length) throw new Error('Manca almeno una falda');
@@ -34,6 +35,9 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
       throw new Error(`${nome}: ${errore.message}`);
     }
   });
+  if (tetto.frontoni && falde.every(f => !f.frontoniSinistra && !f.frontoniDestra)) {
+    throw new Error('Frontoni Sì, ma nessun lato dritto: questo tetto ha solo displuvi');
+  }
   const conto = contaTegole(falde, tegola, regole);
   const quantita = calcolaQuantita({ falde, colmo: tetto.colmo }, regole);
   const dipende = tegola.passoMaxPendenza != null;
@@ -56,10 +60,13 @@ function uscitaCantiere(f, regole, passoDipende) {
   const doppio = f.doppioBordo ? ' + 1 doppio bordo accanto al frontone sinistro' : '';
   const scarto = f.scartoLarghezza;
   let larghezza = ['Taglio ultima colonna', f.displuvi ? 'lungo i displuvi' : f.taglioColonna ? cm(f.taglioColonna) : 'nessuno'];
-  if (f.frontoni) {
+  if (f.frontoni && !f.displuvi) {
     const gioco = Math.abs(scarto) < 0.5 ? 'giusta' : `${scarto > 0 ? 'aprire' : 'stringere'} le tegole di ${cm(Math.abs(scarto))} in tutto`;
     larghezza = ['Larghezza', f.larghezzaTorna ? `torna: ${gioco}` : 'non torna: vedi avviso'];
   }
+  const pezzi = f.displuvi
+    ? [f.frontoniSinistra && ' + 1 frontone sinistro', f.frontoniDestra && ' + 1 frontone destro'].filter(Boolean).join('')
+    : f.frontoni ? ` + 2 frontoni${doppio}` : '';
   const passi = f.gruppiPassi.map(g => `${g.quanti} × ${cm(g.passo)}`).join(' + ') || 'una fila sola';
   const righe = [
     ['Falda', `${cm(f.lunghezza)} sul tetto × ${cm(f.larghezza)} in gronda, pendenza ${perc(f.pendenzaPerc)}`],
@@ -67,7 +74,7 @@ function uscitaCantiere(f, regole, passoDipende) {
     ['Passo dei listoni, dalla gronda', passi],
     ['Primo listone', `${cm(f.posizioniListoni[0])} dal filo dell'asse conica (${f.originePrimaFila})`],
     rigaColmo(f, staccoDa),
-    ['Colonne in gronda', f.frontoni ? `${f.colonne} (${f.tegolePerFila} tegole + 2 frontoni${doppio})` : numero(f.colonne)],
+    ['Colonne in gronda', pezzi ? `${f.colonne} (${f.tegolePerFila} tegole${pezzi})` : numero(f.colonne)],
     ['Taglio ultima fila', f.taglioUltimaFila ? `${cm(f.taglioUltimaFila)} in alto` : 'nessuno'],
     larghezza,
     ['Segni dei listoni dal filo dell\'asse conica', f.posizioniListoni.map(p => cm(p).replace(' cm', '')).join(' · ') + ' cm'],
