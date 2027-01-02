@@ -392,5 +392,5 @@ test('casa che finisce prima del colmo: sporto anche in alto', () => {
   assert.throws(() => q(-1), /sporto/);
   // Trapezio: in alto si toglie la parte stretta. 4,00 × 6,42 → 3,21; via 1,00 in alto: larga 4012,5 a quota 3000.
   const t = tetto({ falde: [{ ...trapezio(0), sportoColmo: 1000 }] }).quantita.isolante[0].superficieMq;
-  assert.equal(t.toFixed(4), '15.6488'); // (6,42 + 4,0125) / 2 × 3
+  assert.ok(Math.abs(t - 15.64875) < 1e-9); // (6,42 + 4,0125) / 2 × 3
 });
