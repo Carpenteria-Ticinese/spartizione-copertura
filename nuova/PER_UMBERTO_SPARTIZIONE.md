@@ -8,3 +8,4 @@
 **Domande:**
 1. Anche i controlistoni arrivano in pacchi da 8? Adesso è così.
 2. Prova la bozza con un tetto che hai già fatto: i numeri sono quelli che avevi usato tu?
+3. La riserva 3 % non c'è sul listone di colmo e sul legno dei displuvi. Va bene così?
