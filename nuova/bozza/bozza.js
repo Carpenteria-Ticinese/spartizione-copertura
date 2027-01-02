@@ -19,19 +19,22 @@ const inMm = scritto => {
 const inCm = mm => (mm == null || Number.isNaN(mm) ? '' : String(Math.round(mm * 100) / 1000).replace('.', ','));
 const inNumero = scritto => (String(scritto).trim() === '' ? undefined : Number(String(scritto).trim().replace(',', '.')));
 
+// Misure che servono solo all'ufficio: finché non si scrivono sono quelle di partenza.
+const DA_SCRIVERE = ['colmo', 'sportoGronda', 'sportoSinistra', 'sportoDestra'];
+
 const stato = { vista: 'cantiere', file: DATI.tegole, tegola: 'zz-pada', tetto: null, falda: 0, esempio: 0, aperti: {}, cambiato: false, nonSuoi: [] };
 const tegolaDi = file => file.tegole.find(t => t.id === stato.tegola);
 const tegola = () => tegolaDi(stato.file);
 
 function apriEsempio(i) {
   const { titolo, ...tetto } = structuredClone(DATI.esempi[i]);
-  Object.assign(stato, { esempio: i, tetto, falda: 0, cambiato: false, nonSuoi: ['colmo', 'sporti'] });
+  Object.assign(stato, { esempio: i, tetto, falda: 0, cambiato: false, nonSuoi: [...DA_SCRIVERE] });
 }
 
 // Tetto vuoto. Colmo e sporti partono da 0: l'ufficio avvisa finché non si scrivono.
 function apriNuovo() {
   const falda = { nome: 'Falda 1', lunghezza: undefined, larghezza: undefined, sportoGronda: 0, sportoSinistra: 0, sportoDestra: 0 };
-  Object.assign(stato, { esempio: -1, falda: 0, cambiato: true, nonSuoi: ['colmo', 'sporti'],
+  Object.assign(stato, { esempio: -1, falda: 0, cambiato: true, nonSuoi: [...DA_SCRIVERE],
     tetto: { pendenzaPerc: undefined, frontoni: true, colmo: 0, falde: [falda] } });
 }
 
@@ -97,9 +100,8 @@ function scrivi(chiave, valore) {
       if (dritto !== 'destra') f.sportoDestra = 0;
     }
   };
-  if (chiave === 'colmo') stato.nonSuoi = stato.nonSuoi.filter(x => x !== 'colmo');
-  else if (/^sporto/.test(chiave)) stato.nonSuoi = stato.nonSuoi.filter(x => x !== 'sporti');
-  else if (/^(lunghezza|larghezza|forma|dritto|dove)/.test(chiave)) stato.cambiato = true;
+  stato.nonSuoi = stato.nonSuoi.filter(x => x !== chiave);
+  if (/^(lunghezza|larghezza|forma|dritto|dove)/.test(chiave)) stato.cambiato = true;
   switch (chiave) {
     case 'esempio': if (Number(valore) < 0) apriNuovo(); else apriEsempio(Number(valore)); return true;
     case 'tegola': stato.tegola = valore; delete t.primaFila; delete t.misuraColmo; return true;
@@ -223,9 +225,9 @@ function ufficio(r) {
   for (const c of r.cantiere) for (const a of c.avvisi) uguali.set(a, [...(uguali.get(a) ?? []), c.nome]);
   const avvisi = [...uguali].map(([a, nomi]) => `<p class="avviso"><b>⚠ ${testo(nomi.join(', '))}:</b> ${testo(a)}</p>`).join('');
   const valore = v => (v.valore === null ? 'vuoto' : Array.isArray(v.valore) ? v.valore.join(' + ') : v.unita === 'mm' ? cm(v.valore) : `${inNumeroScritto(v.valore)}${v.scelte || !v.unita ? '' : ` ${v.unita}`}`);
-  const cose = [stato.nonSuoi.includes('colmo') && `il listone di colmo (${cm(stato.tetto.colmo)})`, stato.nonSuoi.includes('sporti') && 'gli sporti'].filter(Boolean);
+  const cose = [stato.nonSuoi.includes('colmo') && `il listone di colmo (${cm(stato.tetto.colmo)})`, stato.nonSuoi.some(x => x !== 'colmo') && 'gli sporti'].filter(Boolean);
   const daScrivere = stato.cambiato && cose.length
-    ? `<p class="avviso" id="nonSuoi"><b>⚠ Prima di guardare le quantità:</b> ${cose.join(' e ')} non ${cose.length > 1 || stato.nonSuoi.includes('sporti') ? 'li hai ancora scritti tu' : 'l\'hai ancora scritto tu'}. Apri «Sporti e colmo» e controlla: cambiano listone di colmo e isolante.</p>` : '';
+    ? `<p class="avviso" id="nonSuoi"><b>⚠ Prima di guardare le quantità:</b> ${cose.join(' e ')} non ${stato.nonSuoi.some(x => x !== 'colmo') ? 'li hai ancora scritti tu' : 'l\'hai ancora scritto tu'}. Apri «Sporti e colmo» e controlla: cambiano listone di colmo e isolante.<br><button type="button" data-azione="controllato" style="margin-top:8px">✓ Ho controllato, vanno bene</button></p>` : '';
   return `${daScrivere}<div class="riquadro"><h2>Quantità di tutto il tetto</h2>
 <table class="ufficio"><thead><tr><th>Materiale</th><th>Quantità</th><th>Unità</th><th>Nota</th><th>Come è calcolato</th></tr></thead><tbody>${
   r.ufficio.map(([voce, quanto, unita, nota]) => `<tr><th scope="row">${testo(voce)}</th><td class="qta">${testo(quanto)}</td><td class="unita">${testo(unita)}</td><td class="nota">${testo(nota)}</td>
@@ -315,6 +317,7 @@ function mettiTegola(nuova) {
 
 const AZIONI = {
   tegola: apriTegola,
+  controllato: () => { stato.nonSuoi = []; mostraRisultato(); },
   nuovo: () => { apriNuovo(); mostraMisure(); mostraRisultato(); },
   chiudi: () => trova('finestra').close(),
   baseTegola: () => mettiTegola(tegolaDi(DATI.tegole)),

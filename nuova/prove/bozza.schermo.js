@@ -55,7 +55,10 @@ const difetti = () => {
     p.on('request', r => { if (!r.url().startsWith('file:')) errori.push(`va in rete: ${r.url()}`); });
     await p.goto(PAGINA);
     const controlla = async dove => assert.deepEqual(await p.evaluate(difetti), [], `${nome}, ${dove}`);
-    const foto = file => p.screenshot({ path: path.join(FOTO, `${nome}_${file}.jpg`), fullPage: true, type: 'jpeg', quality: 50 });
+    const foto = async file => {
+      await p.evaluate(() => scrollTo(0, 0)); // se no la barra in alto viene a metà foto
+      return p.screenshot({ path: path.join(FOTO, `${nome}_${file}.jpg`), fullPage: true, type: 'jpeg', quality: 50 });
+    };
     const fotoFinestra = async file => p.screenshot({ path: path.join(FOTO, `${nome}_${file}.jpg`), type: 'jpeg', quality: 50 });
     const vista = v => p.click(`[data-vista="${v}"]`);
     const numero = n => p.locator(`[data-numero="${n}"] .valore`).innerText();
@@ -145,6 +148,9 @@ const difetti = () => {
     await p.fill('[data-campo="colmo"]', '920');
     assert.match(await p.locator('#nonSuoi').innerText(), /gli sporti/);
     await p.fill('[data-campo="sportoGronda"]', '60');
+    assert.equal(await avvisa(), 1); // mancano ancora i laterali
+    await p.fill('[data-campo="sportoSinistra"]', '50');
+    await p.fill('[data-campo="sportoDestra"]', '50');
     assert.equal(await avvisa(), 0);
     await p.selectOption('[data-campo="esempio"]', '0');
 
@@ -162,6 +168,8 @@ const difetti = () => {
     assert.deepEqual([await numero('File'), await numero('Passo'), await numero('Stacco dal colmo')], ['15', '35,2 cm', '4 cm']);
     await vista('ufficio');
     assert.equal(await avvisa(), 1);
+    await p.click('[data-azione="controllato"]');
+    assert.equal(await avvisa(), 0);
     await vista('cantiere');
     await p.fill('[data-campo="lunghezza"]', '54000');
     assert.match(await p.locator('#risultato').innerText(), /più di 30 metri/);
