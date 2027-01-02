@@ -66,9 +66,9 @@ function barreListoni(file, barra) {
 }
 
 // Riserva in barre, arrotondata in su. I pacchi si contano sul totale da ordinare.
-function daOrdinare(barre, regole) {
+function daOrdinare(barre, perPacco, regole) {
   const riserva = inSu((barre * regole.riservaLegno) / 100);
-  return { riserva, daOrdinare: barre + riserva, pacchi: inSu((barre + riserva) / regole.barrePerPacco) };
+  return { riserva, daOrdinare: barre + riserva, pacchi: inSu((barre + riserva) / perPacco) };
 }
 
 // Il punto più lungo della falda fra due x: agli spigoli, oppure dove finisce un displuvio.
@@ -237,14 +237,14 @@ function calcolaQuantita({ falde, colmo }, regole) {
       metri: somma(fileControlistoni) / 1000,
       barre: taglio.barre,
       lunghezzaBarra: regole.barraControlistoni,
-      ...daOrdinare(taglio.barre, regole),
+      ...daOrdinare(taglio.barre, regole.controlistoniPerPacco, regole),
     },
     viti,
     gommini: regole.gomminiNumero ?? (regole.gomminiPasso ? contaAlPasso(regole.gomminiPasso) : viti),
     listoni: {
       metri: metriListoni,
       ...listoni,
-      ...daOrdinare(listoni.barre, regole),
+      ...daOrdinare(listoni.barre, regole.listoniPerPacco, regole),
       lunghezzaBarra: regole.barraListoni,
       metriRegola: decimo(metriRegola),
       differenzaRegola: decimo(metriRegola - metriListoni),

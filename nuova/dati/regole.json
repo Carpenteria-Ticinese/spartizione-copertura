@@ -177,11 +177,20 @@
       "fonte": "Umberto",
       "limiti": [0, 30]
     },
-    "barrePerPacco": {
-      "nome": "Barre per pacco",
+    "listoniPerPacco": {
+      "nome": "Listoni per pacco",
       "valore": 8,
       "unita": "pezzi",
-      "frase": "Pacchi da 8 listoni da 5 m. Usato anche per i controlistoni: da confermare.",
+      "frase": "I listoni per le tegole arrivano in pacchi da 8.",
+      "fonte": "Umberto",
+      "limiti": [1, 200],
+      "intero": true
+    },
+    "controlistoniPerPacco": {
+      "nome": "Controlistoni per pacco",
+      "valore": 6,
+      "unita": "pezzi",
+      "frase": "I controlistoni arrivano in pacchi da 6.",
       "fonte": "Umberto",
       "limiti": [1, 200],
       "intero": true

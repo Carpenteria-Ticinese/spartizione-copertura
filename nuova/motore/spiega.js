@@ -28,7 +28,7 @@ const SPIEGAZIONI = [
   }],
   [/^(Listoni|Controlistoni) da ordinare/, (r, g, voce) => {
     const x = r.quantita[/^Controlistoni/.test(voce) ? 'controlistoni' : 'listoni'];
-    return `Barre + riserva: ${x.barre} + ${x.riserva} = ${x.daOrdinare}. Pacchi da ${g.barrePerPacco}, arrotondati in su: ${x.pacchi}.`;
+    return `Barre + riserva: ${x.barre} + ${x.riserva} = ${x.daOrdinare}. Pacchi da ${/^Controlistoni/.test(voce) ? g.controlistoniPerPacco : g.listoniPerPacco}, arrotondati in su: ${x.pacchi}.`;
   }],
   [/^Listone di colmo/, (r, g) => `Lunghezza del colmo in barre da ${metri(g.barraColmo)}, arrotondata in su.`],
   [/^Viti dei controlistoni/, (r, g) => `Su ogni pezzo: una ogni ${cm(g.passoViti)} al massimo, la prima e l'ultima a ${cm(g.vitiDallaTesta)} dalla testa.`],

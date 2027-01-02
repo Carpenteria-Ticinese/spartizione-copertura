@@ -35,11 +35,11 @@ test('regole vere: esempio 1 della pagina, riserva su una riga sua', () => {
   assert.deepEqual(riga('Riserva di tegole 3 %'), ['Riserva di tegole 3 %', '49', 'pezzi', '']);
   assert.deepEqual(riga('Tegole da ordinare'), ['Tegole da ordinare', '1681', 'pezzi', '281 pacchi']);
   assert.equal(riga('Frontone sinistra')[3], '17 pacchi');
-  // Listoni 77 barre; 3 % = 2,31 → 3; 80 → 10 pacchi da 8. Controlistoni 46; 1,38 → 2; 48 → 6 pacchi.
+  // Listoni 77 barre; 3 % = 2,31 → 3; 80 → 10 pacchi da 8. Controlistoni 46; 1,38 → 2; 48 → 8 pacchi da 6.
   assert.deepEqual(['Listoni', 'Riserva di listoni 3 %', 'Listoni da ordinare'].map(x => riga(x).slice(1)), [
     ['77', 'barre da 5 m', '363,8 m'], ['3', 'barre da 5 m', ''], ['80', 'barre da 5 m', '10 pacchi da 8']]);
   assert.deepEqual(['Controlistoni', 'Riserva di controlistoni 3 %', 'Controlistoni da ordinare'].map(x => riga(x)[1]), ['46', '2', '48']);
-  assert.match(riga('Controlistoni da ordinare')[3], /^6 pacchi da 8/);
+  assert.equal(riga('Controlistoni da ordinare')[3], '8 pacchi da 6');
   assert.equal(riga('Doppio bordo'), undefined);
 });
 

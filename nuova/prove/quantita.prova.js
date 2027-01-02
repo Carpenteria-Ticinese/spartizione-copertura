@@ -27,7 +27,7 @@ test('controlistoni, viti e gommini della falda A', () => {
   // Viti: (pezzo − 250)/800 in su + 1 → 5 m: 7, 4 m: 6, 3 m: 5, 2 m: 4, 1 m: 2.
   // 5 file: 9+10+10+10+9 = 48. In tutto 3×48 + 9+10+10 = 173. Un gommino per vite.
   const q = quantita([A]);
-  assert.deepEqual(q.controlistoni, { file: 18, metri: 108, barre: 22, lunghezzaBarra: 5000, riserva: 1, daOrdinare: 23, pacchi: 3 });
+  assert.deepEqual(q.controlistoni, { file: 18, metri: 108, barre: 22, lunghezzaBarra: 5000, riserva: 1, daOrdinare: 23, pacchi: 4 });
   assert.equal(q.viti, 173);
   assert.equal(q.gommini, 173);
 });
@@ -198,13 +198,13 @@ test('pezzo minimo di pannello a 0: si riusa ogni avanzo, senza bloccarsi', () =
   assert.equal(quantita([A], { pannelloMinimo: 0 }).isolante[1].pannelli, 84);
 });
 
-test('riserva di legno 3 % e pacchi da 8 barre', () => {
-  // Listoni: 37 barre; 3 % = 1,11 → 2; 39 → 5 pacchi da 8. Controlistoni: 22; 0,66 → 1; 23 → 3 pacchi.
+test('riserva di legno 3 %, pacchi da 8 listoni e da 6 controlistoni', () => {
+  // Listoni: 37 barre; 3 % = 1,11 → 2; 39 → 5 pacchi da 8. Controlistoni: 22; 0,66 → 1; 23 → 4 pacchi da 6.
   const q = quantita([A]);
   assert.deepEqual([q.listoni.barre, q.listoni.riserva, q.listoni.daOrdinare, q.listoni.pacchi], [37, 2, 39, 5]);
-  assert.deepEqual([q.controlistoni.barre, q.controlistoni.riserva, q.controlistoni.daOrdinare, q.controlistoni.pacchi], [22, 1, 23, 3]);
-  const z = quantita([A], { riservaLegno: 0, barrePerPacco: 10 });
-  assert.deepEqual([z.listoni.riserva, z.listoni.daOrdinare, z.listoni.pacchi], [0, 37, 4]);
+  assert.deepEqual([q.controlistoni.barre, q.controlistoni.riserva, q.controlistoni.daOrdinare, q.controlistoni.pacchi], [22, 1, 23, 4]);
+  const z = quantita([A], { riservaLegno: 0, listoniPerPacco: 10, controlistoniPerPacco: 5 });
+  assert.deepEqual([z.listoni.riserva, z.listoni.daOrdinare, z.listoni.pacchi, z.controlistoni.pacchi], [0, 37, 4, 5]);
   // Il listone di colmo non ha riserva né pacchi.
   assert.equal(q.listoneColmo.riserva, undefined);
 });

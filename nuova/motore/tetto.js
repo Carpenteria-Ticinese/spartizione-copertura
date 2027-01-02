@@ -98,14 +98,14 @@ function uscitaUfficio(falde, conto, q, regole) {
   if (conto.doppioBordo.pezzi) righe.push(['Doppio bordo', numero(conto.doppioBordo.pezzi), 'pezzi', pacchi(conto.doppioBordo)]);
   const barre = (nome, x) => [nome, numero(x.barre), `barre da ${String(x.lunghezzaBarra / 1000).replace('.', ',')} m`, `${numero(x.metri, 1)} m`];
   // Riserva su una riga sua, poi il totale con i pacchi.
-  const legno = (nome, x, nota = '') => [
+  const legno = (nome, x, perPacco) => [
     barre(nome, x),
     [`Riserva di ${nome.toLowerCase()} ${perc(regole.riservaLegno)}`, numero(x.riserva), barre(nome, x)[2], ''],
-    [`${nome} da ordinare`, numero(x.daOrdinare), barre(nome, x)[2], `${x.pacchi} pacchi da ${regole.barrePerPacco}${nota}`],
+    [`${nome} da ordinare`, numero(x.daOrdinare), barre(nome, x)[2], `${x.pacchi} pacchi da ${perPacco}`],
   ];
   righe.push(
-    ...legno('Listoni', q.listoni),
-    ...legno('Controlistoni', q.controlistoni, '. DA CONFERMARE. Pacchi come i listoni'),
+    ...legno('Listoni', q.listoni, regole.listoniPerPacco),
+    ...legno('Controlistoni', q.controlistoni, regole.controlistoniPerPacco),
     barre('Listone di colmo', q.listoneColmo),
     ['Viti dei controlistoni', numero(q.viti), 'pezzi', ''],
     ['Gommini', numero(q.gommini), 'pezzi', ''],
