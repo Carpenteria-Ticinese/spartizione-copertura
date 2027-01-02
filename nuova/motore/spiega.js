@@ -22,11 +22,19 @@ const SPIEGAZIONI = [
   [/^Doppio bordo/, r => `Uno per fila, accanto al frontone sinistro, dove la larghezza non torna senza. ${perFalda(r.falde, f => f.doppiBordi)}. ${pacchi(r.conto.doppioBordo, r.tegola.pzPaccoDoppioBordo)}`],
   [/^Listoni$/, (r, g) => `Un listone per ogni fila di tegole. Le giunte cadono sempre su un controlistone: per questo servono più barre che metri diviso ${n(g.barraListoni / 1000, Number.isInteger(g.barraListoni / 1000) ? 0 : 1)}.`],
   [/^Controlistoni$/, (r, g) => `Uno ogni ${cm(g.interasseControlistoni)} e uno sul bordo: ${r.quantita.controlistoni.file} in tutto. Un avanzo più corto di ${cm(g.pezzoMinimo)} non si riusa.`],
+  [/^Riserva di (listoni|controlistoni)/, (r, g, voce) => {
+    const x = r.quantita[/controlistoni/.test(voce) ? 'controlistoni' : 'listoni'];
+    return `${perc(g.riservaLegno)} di ${x.barre} barre, arrotondato in su: ${x.riserva}.`;
+  }],
+  [/^(Listoni|Controlistoni) da ordinare/, (r, g, voce) => {
+    const x = r.quantita[/^Controlistoni/.test(voce) ? 'controlistoni' : 'listoni'];
+    return `Barre + riserva: ${x.barre} + ${x.riserva} = ${x.daOrdinare}. Pacchi da ${g.barrePerPacco}, arrotondati in su: ${x.pacchi}.`;
+  }],
   [/^Listone di colmo/, (r, g) => `Lunghezza del colmo in barre da ${metri(g.barraColmo)}, arrotondata in su.`],
   [/^Viti dei controlistoni/, (r, g) => `Su ogni pezzo: una ogni ${cm(g.passoViti)} al massimo, la prima e l'ultima a ${cm(g.vitiDallaTesta)} dalla testa.`],
   [/^Gommini/, (r, g) => (g.gomminiNumero !== null ? 'Numero deciso a mano.'
     : g.gomminiPasso ? `Su ogni pezzo: uno ogni ${cm(g.gomminiPasso)} al massimo.` : 'Un gommino per ogni vite dei controlistoni.')],
-  [/^Chiodi dei listoni/, (r, g) => `${g.chiodiPerIncrocio} per ogni incrocio fra un listone e un controlistone.`],
+  [/^Chiodi dei listoni/, (r, g) => `${g.chiodiPerIncrocio} per ogni incrocio fra listone e controlistone, ${g.chiodiPerGiunta} dove si giuntano due listoni (${r.quantita.listoni.giunte} giunte).`],
   [/^Isolante strato/, (r, g, voce) => {
     const s = r.quantita.isolante.find(x => voce.endsWith(` ${x.strato}`));
     return `Pannelli da ${cm(g.pannelloLungo)} × ${cm(g.pannelloCorto)} ${s.dove === 'casa' ? 'solo sopra la casa, senza sporti' : 'su tutta la falda'}. Gli avanzi si riusano se sono almeno ${cm(g.pannelloMinimo)}.`;

@@ -49,6 +49,7 @@ function posizioniControlistoni(larghezza, interasse, distanzaMinima) {
 function barreListoni(file, barra) {
   let barre = 0;
   let avanzo = 0;
+  let giunte = 0;
   for (const appoggi of file) {
     let i = 0;
     while (i < appoggi.length - 1) {
@@ -56,11 +57,18 @@ function barreListoni(file, barra) {
       while (arrivo + 1 < appoggi.length && appoggi[arrivo + 1] - appoggi[i] <= avanzo + EPS) arrivo++;
       if (arrivo === i) { barre++; avanzo = barra; continue; }
       const allaFine = arrivo === appoggi.length - 1;
+      if (!allaFine) giunte++;
       avanzo = allaFine ? avanzo - (appoggi[arrivo] - appoggi[i]) : 0;
       i = arrivo;
     }
   }
-  return barre;
+  return { barre, giunte };
+}
+
+// Riserva in barre, arrotondata in su. I pacchi si contano sul totale da ordinare.
+function daOrdinare(barre, regole) {
+  const riserva = inSu((barre * regole.riservaLegno) / 100);
+  return { riserva, daOrdinare: barre + riserva, pacchi: inSu((barre + riserva) / regole.barrePerPacco) };
 }
 
 // Il punto più lungo della falda fra due x: agli spigoli, oppure dove finisce un displuvio.
@@ -216,6 +224,8 @@ function calcolaQuantita({ falde, colmo }, regole) {
   const contaAlPasso = (passo, pezzi = taglio.pezzi) => somma(pezzi.map(p => pezziAlPasso(p, passo, regole.vitiDallaTesta)));
   const viti = contaAlPasso(regole.passoViti);
 
+  const listoni = barreListoni(appoggi, regole.barraListoni);
+  const incroci = somma(appoggi.map(fila => fila.length));
   const metriListoni = somma(appoggi.map(fila => fila.at(-1) - fila[0])) / 1000;
   const metriRegola = superficieMq * regole.listoniMetriPerMq * (1 + regole.listoniPiu / 100);
   const decimo = x => Math.round(x * 10) / 10;
@@ -227,17 +237,19 @@ function calcolaQuantita({ falde, colmo }, regole) {
       metri: somma(fileControlistoni) / 1000,
       barre: taglio.barre,
       lunghezzaBarra: regole.barraControlistoni,
+      ...daOrdinare(taglio.barre, regole),
     },
     viti,
     gommini: regole.gomminiNumero ?? (regole.gomminiPasso ? contaAlPasso(regole.gomminiPasso) : viti),
     listoni: {
       metri: metriListoni,
-      barre: barreListoni(appoggi, regole.barraListoni),
+      ...listoni,
+      ...daOrdinare(listoni.barre, regole),
       lunghezzaBarra: regole.barraListoni,
       metriRegola: decimo(metriRegola),
       differenzaRegola: decimo(metriRegola - metriListoni),
     },
-    chiodi: somma(appoggi.map(fila => fila.length)) * regole.chiodiPerIncrocio,
+    chiodi: (incroci - listoni.giunte) * regole.chiodiPerIncrocio + listoni.giunte * regole.chiodiPerGiunta,
     listoneColmo: { metri: colmo / 1000, barre: inSu(colmo / regole.barraColmo), lunghezzaBarra: regole.barraColmo },
     isolante: regole.strati.map((dove, i) => ({
       strato: i + 1,

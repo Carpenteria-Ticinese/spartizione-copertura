@@ -169,6 +169,23 @@
       "fonte": "DA CONFERMARE",
       "limiti": [2000, 13000]
     },
+    "riservaLegno": {
+      "nome": "Riserva di legno",
+      "valore": 3,
+      "unita": "%",
+      "frase": "Listoni e controlistoni: 3 % di barre in più, arrotondato in su. In ufficio sta su righe sue.",
+      "fonte": "Umberto",
+      "limiti": [0, 30]
+    },
+    "barrePerPacco": {
+      "nome": "Barre per pacco",
+      "valore": 8,
+      "unita": "pezzi",
+      "frase": "Pacchi da 8 listoni da 5 m. Usato anche per i controlistoni: da confermare.",
+      "fonte": "Umberto",
+      "limiti": [1, 200],
+      "intero": true
+    },
     "legnoDispluvi": {
       "nome": "Legno dei displuvi",
       "valore": "tutti e due",
@@ -232,9 +249,18 @@
       "nome": "Chiodi dei listoni",
       "valore": 1,
       "unita": "pezzi",
-      "frase": "Un chiodo per ogni incrocio fra listone e controlistone.",
+      "frase": "Un chiodo per ogni incrocio fra listone e controlistone, fuori dalle giunte.",
       "fonte": "Umberto",
       "limiti": [1, 4],
+      "intero": true
+    },
+    "chiodiPerGiunta": {
+      "nome": "Chiodi alla giunta dei listoni",
+      "valore": 2,
+      "unita": "pezzi",
+      "frase": "Dove si giuntano due listoni i chiodi sono 2: ci sono due teste da fissare.",
+      "fonte": "Umberto",
+      "limiti": [1, 8],
       "intero": true
     },
     "listoniMetriPerMq": {

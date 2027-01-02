@@ -13,7 +13,7 @@
 - Ordini 30.12 fatti tutti.
 - 02.01.2027 — **ORDINE 31.12 09:25 letto.** A (motore) FATTA: displuvi e frontoni insieme, casa che finisce prima del colmo. SÌ copritetto e SÌ programmatore.
 - B (bozza delle schermate) scritta: `bozza.html`, si rifà con `node nuova/crea_bozza.js`; sorgenti in `bozza/`, spiegazioni in `motore/spiega.js`. Prova nel browser: `node nuova/prove/bozza.schermo.js`, foto in `foto_bozza/`. Controllo separato: prima NO (colmo e sporti dell'esempio passavano in silenzio), corretto, poi SÌ. Dopo il SÌ un ritocco piccolo, provato nel browser ma non ricontrollato da un altro (avviso sporti finché non sono scritti tutti, tasto «Ho controllato»).
-- **ORDINE 31.12 fatto. FERMO.** 128 prove verdi, 552 numeri a schermo uguali al motore. Umberto in chat: **misure in cm** (la bozza è già così). Aspetto le altre 4 risposte in `PER_UMBERTO_SPARTIZIONE.md`. Riparto solo con «leggi gli ordini» o «continua».
+- **ORDINE 31.12 fatto. FERMO.** 128 prove verdi, 552 numeri a schermo uguali al motore. Umberto in chat: **misure in cm, 2 chiodi alla giunta, riserva di legno 3 %, pacchi da 8 barre da 5 m**: messi nel motore con le prove. Aspetto le altre risposte in `PER_UMBERTO_SPARTIZIONE.md`. Riparto solo con «leggi gli ordini» o «continua».
 - Per l'interfaccia: tasto «↩ Torna alla misura di base»; dire accanto al campo che la misura del colmo a mano è al millimetro (3 cm scritti a mano non sono uguali ai 3–5 di base); salvare anche le regole e i dati del tetto (oggi il calcolo si porta dietro solo la tegola: se cambia una regola e si ricalcola, i numeri cambiano); messaggi della prima fila in cm; dopo il cambio «per sempre» togliere la nota «da misurare».
 - Resta aperto, non blocca: un vecchio `regole.json` con `primaFila` viene ignorato senza avviso; tetto vuoto dà un messaggio in inglese; alcune prove in più.
 - Prossimo pezzo: l'interfaccia con Umberto.
@@ -71,8 +71,7 @@ App vera fatta girare con Pada, senza modificarla. Numeri visti sullo schermo.
 - Prima fila e testa delle tegole diverse da Pada: proposta = lunghezza − 2,5 − 4,8 cm. Da misurare sulla tegola vera.
 - Gioco laterale: messo 2 cm in tutto per falda.
 - Monteso e Plano: larghezze dei frontoni. Fama, Jura, Swiss TL: pezzi per pacco del doppio bordo.
-- Chiodi: dove si giuntano due listoni ne basta 1 o ne servono 2? Oggi 1.
-- Riserva di legno: oggi nessuna.
+- Controlistoni: pacchi da 8 come i listoni? Riserva 3 % messa su listoni e controlistoni, non sul listone di colmo né sul legno dei displuvi.
 - Soglie degli avvisi: colonna sotto 6 cm, listoni sotto 10 cm, controlistoni sotto 6 cm.
 - Legno dei displuvi: messo un controlistone per falda + un listone 6×6 (regola `legnoDispluvi`), 10 cm in più a pezzo per i tagli obliqui.
 - Listoni e controlistoni larghi 5 cm (serve solo per i tagli obliqui).

@@ -35,6 +35,11 @@ test('regole vere: esempio 1 della pagina, riserva su una riga sua', () => {
   assert.deepEqual(riga('Riserva di tegole 3 %'), ['Riserva di tegole 3 %', '49', 'pezzi', '']);
   assert.deepEqual(riga('Tegole da ordinare'), ['Tegole da ordinare', '1681', 'pezzi', '281 pacchi']);
   assert.equal(riga('Frontone sinistra')[3], '17 pacchi');
+  // Listoni 77 barre; 3 % = 2,31 → 3; 80 → 10 pacchi da 8. Controlistoni 46; 1,38 → 2; 48 → 6 pacchi.
+  assert.deepEqual(['Listoni', 'Riserva di listoni 3 %', 'Listoni da ordinare'].map(x => riga(x).slice(1)), [
+    ['77', 'barre da 5 m', '363,8 m'], ['3', 'barre da 5 m', ''], ['80', 'barre da 5 m', '10 pacchi da 8']]);
+  assert.deepEqual(['Controlistoni', 'Riserva di controlistoni 3 %', 'Controlistoni da ordinare'].map(x => riga(x)[1]), ['46', '2', '48']);
+  assert.match(riga('Controlistoni da ordinare')[3], /^6 pacchi da 8/);
   assert.equal(riga('Doppio bordo'), undefined);
 });
 
@@ -84,7 +89,8 @@ test('triangolo: legno, isolante, teli', () => {
   // Il bordo basso, 50 mm più giù, è più lungo: 12 × 50 × 1,605 = 963 → 35053 mm.
   assert.equal(Math.round(q.listoni.metri * 100) / 100, 35.05);
   // Incroci per fila, bordi compresi: 12 11 10 9 8 7 6 6 4 4 2 2.
-  assert.equal(q.chiodi, 81);
+  // Giunte: le prime 5 file sono più larghe di una barra → 1 giunta per fila: 81 + 5.
+  assert.equal(q.chiodi, 86);
   // Pannelli, file lunghe 642, 546, 449, 353, 257, 161 cm: 6+4+4+3+2+2 = 21; punta 64 × 40 cm: 1. In tutto 22.
   assert.equal(q.isolante[1].pannelli, 22);
   // Strisce 6,92 + 5,07 + 2,83 + 0,58 = 15,4 m → 1 rotolo.

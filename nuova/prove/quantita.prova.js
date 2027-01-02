@@ -27,7 +27,7 @@ test('controlistoni, viti e gommini della falda A', () => {
   // Viti: (pezzo − 250)/800 in su + 1 → 5 m: 7, 4 m: 6, 3 m: 5, 2 m: 4, 1 m: 2.
   // 5 file: 9+10+10+10+9 = 48. In tutto 3×48 + 9+10+10 = 173. Un gommino per vite.
   const q = quantita([A]);
-  assert.deepEqual(q.controlistoni, { file: 18, metri: 108, barre: 22, lunghezzaBarra: 5000 });
+  assert.deepEqual(q.controlistoni, { file: 18, metri: 108, barre: 22, lunghezzaBarra: 5000, riserva: 1, daOrdinare: 23, pacchi: 3 });
   assert.equal(q.viti, 173);
   assert.equal(q.gommini, 173);
 });
@@ -47,13 +47,14 @@ test('listoni della falda A: le giunte cadono sui controlistoni', () => {
   // 17 file × 10 m = 170 m. Una barra da 5 m arriva all'8° controlistone (4,80 m).
   // Fila 1: 4,8 + 4,8 + 0,4 → 3 barre, avanzo 4,6. File 2–8: avanzo + 2 barre. 8 file = 17 barre.
   // 17 file = 17 + 17 + 3 = 37 barre (dividere i metri per 5 darebbe 34: scarso).
-  // Chiodi: 17 × 18 = 306. Regola: 60 × 3 + 10 % = 198 m, cioè 28 più del vero.
+  // Chiodi: 17 × 18 = 306 incroci. Ogni fila è fatta di 3 pezzi, cioè 2 giunte, e alla giunta i chiodi sono 2: 306 + 17 × 2 = 340. Regola: 60 × 3 + 10 % = 198 m, cioè 28 più del vero.
   const q = quantita([A]);
   assert.equal(q.listoni.metri, 170);
   assert.equal(q.listoni.barre, 37);
   assert.equal(q.listoni.metriRegola, 198);
   assert.equal(q.listoni.differenzaRegola, 28);
-  assert.equal(q.chiodi, 306);
+  assert.equal(q.chiodi, 340);
+  assert.equal(q.listoni.giunte, 34);
 });
 
 test('listoni con barre da 4 m', () => {
@@ -156,10 +157,10 @@ test('ogni regola cambiata cambia il conto (falda A)', () => {
   assert.equal(q.viti, 180);
   // Pezzo minimo 1,20: 4,8+1,2 | 3,8+2,2 | 2,8+3,2 | 1,8+4,2 → 4 file con 5 barre. 18 file: 20 + 2 + 1 = 23.
   assert.equal(quantita([A], { pezzoMinimo: 1200 }).controlistoni.barre, 23);
-  // Interasse 50: 10/0,5 = 20 → 21 file; chiodi 17 × 21 = 357.
+  // Interasse 50: 10/0,5 = 20 → 21 file; incroci 17 × 21 = 357. La barra da 5 m arriva giusta a metà: 1 giunta per fila → 357 + 17 = 374.
   q = quantita([A], { interasseControlistoni: 500 });
   assert.equal(q.controlistoni.file, 21);
-  assert.equal(q.chiodi, 357);
+  assert.equal(q.chiodi, 374);
   // Viti ogni 40: 5 m 13, 4 m 11, 3 m 8, 2 m 6, 1 m 3 → file 16, 17, 16, 17, 16 = 82; 3 × 82 + 16 + 17 + 16 = 295.
   assert.equal(quantita([A], { passoViti: 400 }).viti, 295);
   // Barra 5 m, passo 95: con 12,5 dalla testa 4,75/0,95 = 5 → 6 viti; con 10 dalla testa 5,05 → 7. Due file.
@@ -167,6 +168,9 @@ test('ogni regola cambiata cambia il conto (falda A)', () => {
   assert.equal(quantita([B], { passoViti: 950 }).viti, 12);
   assert.equal(quantita([B], { passoViti: 950, vitiDallaTesta: 100 }).viti, 14);
   assert.equal(quantita([A], { chiodiPerIncrocio: 2 }).chiodi, 612);
+  // 1 anche alla giunta: 306. 3 alla giunta: 272 + 34 × 3 = 374.
+  assert.equal(quantita([A], { chiodiPerGiunta: 1 }).chiodi, 306);
+  assert.equal(quantita([A], { chiodiPerGiunta: 3 }).chiodi, 374);
   assert.equal(quantita([A], { ganciPerMq: 3 }).ganciParaneve, 180);
   assert.equal(quantita([A], { gomminiNumero: 0 }).gommini, 0);
   // Un solo strato, pannelli 50×100: 12 file × 10 = 120.
@@ -192,4 +196,15 @@ test('teli: casi al limite', () => {
 test('pezzo minimo di pannello a 0: si riusa ogni avanzo, senza bloccarsi', () => {
   // Strato 2 della falda A: 10 file × 10 m = 100 m / 1,20 = 83,3 → 84.
   assert.equal(quantita([A], { pannelloMinimo: 0 }).isolante[1].pannelli, 84);
+});
+
+test('riserva di legno 3 % e pacchi da 8 barre', () => {
+  // Listoni: 37 barre; 3 % = 1,11 → 2; 39 → 5 pacchi da 8. Controlistoni: 22; 0,66 → 1; 23 → 3 pacchi.
+  const q = quantita([A]);
+  assert.deepEqual([q.listoni.barre, q.listoni.riserva, q.listoni.daOrdinare, q.listoni.pacchi], [37, 2, 39, 5]);
+  assert.deepEqual([q.controlistoni.barre, q.controlistoni.riserva, q.controlistoni.daOrdinare, q.controlistoni.pacchi], [22, 1, 23, 3]);
+  const z = quantita([A], { riservaLegno: 0, barrePerPacco: 10 });
+  assert.deepEqual([z.listoni.riserva, z.listoni.daOrdinare, z.listoni.pacchi], [0, 37, 4]);
+  // Il listone di colmo non ha riserva né pacchi.
+  assert.equal(q.listoneColmo.riserva, undefined);
 });

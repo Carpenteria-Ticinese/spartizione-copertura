@@ -42,7 +42,7 @@ function calcolaTetto(tetto, tegola, regoleFile, modifiche = {}) {
   const quantita = calcolaQuantita({ falde, colmo: tetto.colmo }, regole);
   const dipende = tegola.passoMaxPendenza != null;
   // «tegola»: copia dei dati usati, così un calcolo salvato resta com'era anche se poi la tegola cambia.
-  return { tegola: structuredClone(tegola), falde, conto, quantita, cantiere: falde.map(f => uscitaCantiere(f, regole, dipende)), ufficio: uscitaUfficio(falde, conto, quantita, regole.riservaTegole) };
+  return { tegola: structuredClone(tegola), falde, conto, quantita, cantiere: falde.map(f => uscitaCantiere(f, regole, dipende)), ufficio: uscitaUfficio(falde, conto, quantita, regole) };
 }
 
 // Da dove si misura l'ultimo listone: dal centro del colmo (fabbricante) o dal listone di colmo (Umberto).
@@ -85,21 +85,27 @@ function uscitaCantiere(f, regole, passoDipende) {
 }
 
 // Uscita per l'ufficio: righe [voce, quantità, unità, nota].
-function uscitaUfficio(falde, conto, q, riservaPerc) {
+function uscitaUfficio(falde, conto, q, regole) {
   const pacchi = c => (c.manca ? `manca: ${c.manca}` : `${c.pacchi} pacchi`);
   const righe = [
     ['Superficie del tetto', numero(q.superficieMq, 2), 'm²', ''],
     ['Tegole da posare', numero(conto.tegole.pezzi), 'pezzi', ''],
-    [`Riserva di tegole ${perc(riservaPerc)}`, numero(conto.tegole.riserva), 'pezzi', ''],
+    [`Riserva di tegole ${perc(regole.riservaTegole)}`, numero(conto.tegole.riserva), 'pezzi', ''],
     ['Tegole da ordinare', numero(conto.tegole.totale), 'pezzi', pacchi(conto.tegole)],
   ];
   if (conto.frontoneSinistra.pezzi) righe.push(['Frontone sinistra', numero(conto.frontoneSinistra.pezzi), 'pezzi', pacchi(conto.frontoneSinistra)]);
   if (conto.frontoneDestra.pezzi) righe.push(['Frontone destra', numero(conto.frontoneDestra.pezzi), 'pezzi', pacchi(conto.frontoneDestra)]);
   if (conto.doppioBordo.pezzi) righe.push(['Doppio bordo', numero(conto.doppioBordo.pezzi), 'pezzi', pacchi(conto.doppioBordo)]);
   const barre = (nome, x) => [nome, numero(x.barre), `barre da ${String(x.lunghezzaBarra / 1000).replace('.', ',')} m`, `${numero(x.metri, 1)} m`];
+  // Riserva su una riga sua, poi il totale con i pacchi.
+  const legno = (nome, x, nota = '') => [
+    barre(nome, x),
+    [`Riserva di ${nome.toLowerCase()} ${perc(regole.riservaLegno)}`, numero(x.riserva), barre(nome, x)[2], ''],
+    [`${nome} da ordinare`, numero(x.daOrdinare), barre(nome, x)[2], `${x.pacchi} pacchi da ${regole.barrePerPacco}${nota}`],
+  ];
   righe.push(
-    barre('Listoni', q.listoni),
-    barre('Controlistoni', q.controlistoni),
+    ...legno('Listoni', q.listoni),
+    ...legno('Controlistoni', q.controlistoni, '. DA CONFERMARE. Pacchi come i listoni'),
     barre('Listone di colmo', q.listoneColmo),
     ['Viti dei controlistoni', numero(q.viti), 'pezzi', ''],
     ['Gommini', numero(q.gommini), 'pezzi', ''],
