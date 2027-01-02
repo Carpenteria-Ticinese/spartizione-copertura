@@ -135,11 +135,54 @@ const difetti = () => {
     await controlla('regole');
     await foto('regole');
 
+    // Misure mie: colmo e sporti dell'esempio non devono passare in silenzio.
+    const avvisa = () => p.locator('#nonSuoi').count();
+    assert.equal(await avvisa(), 0);
+    await p.fill('[data-campo="larghezza"]', '920');
+    assert.match(await p.locator('#nonSuoi').innerText(), /listone di colmo \(1070 cm\) e gli sporti/);
+    await controlla('avviso colmo e sporti');
+    await foto('avviso_colmo_e_sporti');
+    await p.fill('[data-campo="colmo"]', '920');
+    assert.match(await p.locator('#nonSuoi').innerText(), /gli sporti/);
+    await p.fill('[data-campo="sportoGronda"]', '60');
+    assert.equal(await avvisa(), 0);
+    await p.selectOption('[data-campo="esempio"]', '0');
+
+    // Tetto nuovo: vuoto, poi le misure del controllore (5,40 × 9,20 m, 52 %).
+    await vista('cantiere');
+    await p.click('[data-azione="nuovo"]');
+    assert.match(await p.locator('.errore').innerText(), /lunghezza/);
+    await controlla('tetto nuovo');
+    await foto('tetto_nuovo');
+    await p.fill('[data-campo="pendenzaPerc"]', '52');
+    await p.fill('[data-campo="lunghezza"]', '5,40');
+    await p.fill('[data-campo="larghezza"]', '920');
+    assert.match(await p.locator('#risultato').innerText(), /hai scritto 5,4 cm. Forse volevi 540 cm/);
+    await p.fill('[data-campo="lunghezza"]', '540');
+    assert.deepEqual([await numero('File'), await numero('Passo'), await numero('Stacco dal colmo')], ['15', '35,2 cm', '4 cm']);
+    await vista('ufficio');
+    assert.equal(await avvisa(), 1);
+    await vista('cantiere');
+    await p.fill('[data-campo="lunghezza"]', '54000');
+    assert.match(await p.locator('#risultato').innerText(), /più di 30 metri/);
+
+    // I messaggi usano i nomi della pagina, non quelli del programma.
+    await p.selectOption('[data-campo="esempio"]', '0');
+    await p.click('[data-azione="tegola"]');
+    await p.fill('[data-dato="passoMax"]', '');
+    await p.click('[data-azione="usaTegola"]');
+    assert.match(await p.locator('#sbaglio').innerText(), /manca «Passo massimo \(cm\)»/);
+    assert.doesNotMatch(await p.locator('#sbaglio').innerText(), /passoMax|millimetri/);
+    await p.click('[data-azione="chiudi"]');
+
     // Altra tegola: proposta e colmo del fabbricante. Poi forma con displuvio e frontone, e un errore.
     await vista('cantiere');
     await p.selectOption('[data-campo="tegola"]', 'nelskamp-h10');
     assert.equal(await origine('Prima fila'), 'proposta, da misurare');
     assert.equal(await origine('Dal centro del colmo'), 'del fabbricante');
+    await cambia('misuraColmo', '7', 'questo');
+    assert.match(await origine('Dal centro del colmo'), /^di questo tetto/);
+    await cambia('misuraColmo', null, 'base');
     await controlla('Nelskamp');
     await foto('nelskamp');
     await p.click('[data-azione="tegola"]'); await controlla('finestra Nelskamp'); await fotoFinestra('dati_nelskamp');

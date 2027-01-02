@@ -1110,13 +1110,20 @@ const inMm = scritto => {
 const inCm = mm => (mm == null || Number.isNaN(mm) ? '' : String(Math.round(mm * 100) / 1000).replace('.', ','));
 const inNumero = scritto => (String(scritto).trim() === '' ? undefined : Number(String(scritto).trim().replace(',', '.')));
 
-const stato = { vista: 'cantiere', file: DATI.tegole, tegola: 'zz-pada', tetto: null, falda: 0, esempio: 0, aperti: {} };
+const stato = { vista: 'cantiere', file: DATI.tegole, tegola: 'zz-pada', tetto: null, falda: 0, esempio: 0, aperti: {}, cambiato: false, nonSuoi: [] };
 const tegolaDi = file => file.tegole.find(t => t.id === stato.tegola);
 const tegola = () => tegolaDi(stato.file);
 
 function apriEsempio(i) {
   const { titolo, ...tetto } = structuredClone(DATI.esempi[i]);
-  Object.assign(stato, { esempio: i, tetto, falda: 0 });
+  Object.assign(stato, { esempio: i, tetto, falda: 0, cambiato: false, nonSuoi: ['colmo', 'sporti'] });
+}
+
+// Tetto vuoto. Colmo e sporti partono da 0: l'ufficio avvisa finché non si scrivono.
+function apriNuovo() {
+  const falda = { nome: 'Falda 1', lunghezza: undefined, larghezza: undefined, sportoGronda: 0, sportoSinistra: 0, sportoDestra: 0 };
+  Object.assign(stato, { esempio: -1, falda: 0, cambiato: true, nonSuoi: ['colmo', 'sporti'],
+    tetto: { pendenzaPerc: undefined, frontoni: true, colmo: 0, falde: [falda] } });
 }
 
 // ---- Misure da scrivere ----
@@ -1140,7 +1147,8 @@ function mostraMisure() {
   <div class="pieno"><button type="button" data-azione="tegola">🧱 Dati di ${testo(tegola().modello)}</button></div>
 </div>
 <div class="riquadro"><h2>2. Tetto</h2>
-  ${scelta('Tetto d\'esempio', 'esempio', DATI.esempi.map((e, i) => [String(i), e.titolo.split(/,| e /)[0]]), String(stato.esempio))}
+  <div class="pieno"><button type="button" data-azione="nuovo">📄 Tetto nuovo, vuoto</button></div>
+  ${scelta('Tetto d\'esempio', 'esempio', [...(stato.esempio < 0 ? [['-1', 'Nessuno: tetto nuovo']] : []), ...DATI.esempi.map((e, i) => [String(i), e.titolo.split(/,| e /)[0]])], String(stato.esempio))}
   <div class="coppia">${campo('Pendenza (%)', 'pendenzaPerc', inNumeroScritto(t.pendenzaPerc))}
   ${scelta('Frontoni', 'frontoni', [['si', 'Sì'], ['no', 'No']], t.frontoni ? 'si' : 'no')}</div>
 </div>
@@ -1180,8 +1188,11 @@ function scrivi(chiave, valore) {
       if (dritto !== 'destra') f.sportoDestra = 0;
     }
   };
+  if (chiave === 'colmo') stato.nonSuoi = stato.nonSuoi.filter(x => x !== 'colmo');
+  else if (/^sporto/.test(chiave)) stato.nonSuoi = stato.nonSuoi.filter(x => x !== 'sporti');
+  else if (/^(lunghezza|larghezza|forma|dritto|dove)/.test(chiave)) stato.cambiato = true;
   switch (chiave) {
-    case 'esempio': apriEsempio(Number(valore)); return true;
+    case 'esempio': if (Number(valore) < 0) apriNuovo(); else apriEsempio(Number(valore)); return true;
     case 'tegola': stato.tegola = valore; delete t.primaFila; delete t.misuraColmo; return true;
     case 'pendenzaPerc': t.pendenzaPerc = inNumero(valore); return false;
     case 'frontoni': t.frontoni = valore === 'si'; return false;
@@ -1215,10 +1226,26 @@ function mostraRisultato() {
   for (const b of document.querySelectorAll('[data-vista]')) {
     if (b.dataset.vista === stato.vista) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
-  trova('risultato').innerHTML = errore
-    ? `<div class="errore" role="alert"><b>✕ Non si può calcolare.</b><br>${testo(errore)}</div>${tastiMisure()}`
-    : stato.vista === 'cantiere' ? cantiere(r) : ufficio(r);
+  trova('risultato').innerHTML = dubbi() + (errore
+    ? `<div class="errore" role="alert"><b>✕ Non si può calcolare.</b><br>${testo(parole(errore))}</div>${tastiMisure()}`
+    : stato.vista === 'cantiere' ? cantiere(r) : ufficio(r));
 }
+
+// Misure scritte probabilmente in metri, o con uno zero di troppo.
+function dubbi() {
+  const f = stato.tetto.falde[stato.falda];
+  return [['Lunghezza', f.lunghezza ?? f.lunghezzaInPianta], ['Larghezza', f.larghezza]].map(([nome, mm]) => {
+    if (mm > 0 && mm < 300) return `<p class="avviso"><b>⚠ ${nome}:</b> hai scritto ${cm(mm)}. Forse volevi ${cm(mm * 100)}?</p>`;
+    if (mm > 30000) return `<p class="avviso"><b>⚠ ${nome}:</b> hai scritto ${cm(mm)}, sono più di 30 metri. Controlla.</p>`;
+    return '';
+  }).join('');
+}
+
+// I nomi dei dati come sono scritti nella pagina.
+const parole = messaggio => [...CAMPI_TEGOLA.filter(([k]) => k !== 'lunghezza').map(([k, nome]) => [k, `«${nome}»`]),
+  ['sportoGronda', 'gronda'], ['sportoSinistra', 'sinistra'], ['sportoDestra', 'destra'], ['sportoColmo', 'colmo'],
+  ['millimetri interi', 'al massimo una cifra dopo la virgola']]
+  .reduce((m, [da, a]) => m.replace(new RegExp(`(?<!\\w)${da}(?!\\w)`, 'g'), a), messaggio);
 // Se il calcolo si ferma per una misura a mano, si deve poterla cambiare lo stesso.
 const tastiMisure = () => `<div class="tasti" style="margin-top:12px"><button type="button" data-cambia="primaFila">✏️ Cambia prima fila</button><button type="button" data-cambia="misuraColmo">✏️ Cambia misura al colmo</button></div>`;
 
@@ -1227,6 +1254,12 @@ const numeroGrande = (nome, valore, origine, cambia, classe = '') => `<div class
   cambia ? `<button type="button" data-cambia="${cambia}">✏️ Cambia</button>` : ''}</div>`;
 
 const misuraAlColmo = f => (f.colmo.fabbricante === null ? f.staccoColmo : f.colmo.distanza);
+
+// A mano la misura viene al millimetro più vicino che i passi permettono: se cambia, si dice cosa era scritto.
+function origineColmo(f) {
+  const scritta = stato.tetto.misuraColmo ?? tegola().misuraColmo;
+  return scritta == null || cm(scritta) === cm(misuraAlColmo(f)) ? f.colmo.origine : `${f.colmo.origine}: scritto ${cm(scritta)}`;
+}
 
 function cantiere(r) {
   const f = r.falde[stato.falda];
@@ -1237,7 +1270,7 @@ function cantiere(r) {
   return `<h2>${testo(f.nome)}</h2>
 <div class="numeri" style="margin-bottom:12px">
 ${numeroGrande('Prima fila', cm(f.posizioniListoni[0]), f.originePrimaFila, 'primaFila')}
-${numeroGrande(f.colmo.fabbricante === null ? 'Stacco dal colmo' : 'Dal centro del colmo', cm(misuraAlColmo(f)), f.colmo.origine, 'misuraColmo')}
+${numeroGrande(f.colmo.fabbricante === null ? 'Stacco dal colmo' : 'Dal centro del colmo', cm(misuraAlColmo(f)), origineColmo(f), 'misuraColmo')}
 ${numeroGrande('File', f.file)}
 ${numeroGrande('Passo', unico ? cm(f.gruppiPassi[0].passo) : passi.join('<br>') || 'una fila sola', unico ? `${f.gruppiPassi[0].quanti} volte` : passi.length ? 'dalla gronda in su' : '', '', unico ? '' : 'due')}
 </div>
@@ -1281,7 +1314,10 @@ function ufficio(r) {
   for (const c of r.cantiere) for (const a of c.avvisi) uguali.set(a, [...(uguali.get(a) ?? []), c.nome]);
   const avvisi = [...uguali].map(([a, nomi]) => `<p class="avviso"><b>⚠ ${testo(nomi.join(', '))}:</b> ${testo(a)}</p>`).join('');
   const valore = v => (v.valore === null ? 'vuoto' : Array.isArray(v.valore) ? v.valore.join(' + ') : v.unita === 'mm' ? cm(v.valore) : `${inNumeroScritto(v.valore)}${v.scelte || !v.unita ? '' : ` ${v.unita}`}`);
-  return `<div class="riquadro"><h2>Quantità di tutto il tetto</h2>
+  const cose = [stato.nonSuoi.includes('colmo') && `il listone di colmo (${cm(stato.tetto.colmo)})`, stato.nonSuoi.includes('sporti') && 'gli sporti'].filter(Boolean);
+  const daScrivere = stato.cambiato && cose.length
+    ? `<p class="avviso" id="nonSuoi"><b>⚠ Prima di guardare le quantità:</b> ${cose.join(' e ')} non ${cose.length > 1 || stato.nonSuoi.includes('sporti') ? 'li hai ancora scritti tu' : 'l\'hai ancora scritto tu'}. Apri «Sporti e colmo» e controlla: cambiano listone di colmo e isolante.</p>` : '';
+  return `${daScrivere}<div class="riquadro"><h2>Quantità di tutto il tetto</h2>
 <table class="ufficio"><thead><tr><th>Materiale</th><th>Quantità</th><th>Unità</th><th>Nota</th><th>Come è calcolato</th></tr></thead><tbody>${
   r.ufficio.map(([voce, quanto, unita, nota]) => `<tr><th scope="row">${testo(voce)}</th><td class="qta">${testo(quanto)}</td><td class="unita">${testo(unita)}</td><td class="nota">${testo(nota)}</td>
 <td class="come"><details><summary>Come è calcolato</summary><p>${testo(spiega(voce, r, REGOLE))}</p></details></td></tr>`).join('')}</tbody></table></div>
@@ -1332,7 +1368,7 @@ function salvaCambio(come) {
     trova('finestra').close();
     mostraRisultato();
   } catch (e) {
-    trova('sbaglio').innerHTML = `<div class="errore" role="alert"><b>✕ Misura non accettata.</b><br>${testo(e.message)}</div><br>`;
+    trova('sbaglio').innerHTML = `<div class="errore" role="alert"><b>✕ Misura non accettata.</b><br>${testo(e.message.replace(/ \((di questo tetto|della tegola)\)/, ''))}</div><br>`;
   }
 }
 
@@ -1370,6 +1406,7 @@ function mettiTegola(nuova) {
 
 const AZIONI = {
   tegola: apriTegola,
+  nuovo: () => { apriNuovo(); mostraMisure(); mostraRisultato(); },
   chiudi: () => trova('finestra').close(),
   baseTegola: () => mettiTegola(tegolaDi(DATI.tegole)),
   usaTegola: () => {
@@ -1379,7 +1416,7 @@ const AZIONI = {
       nuova[k] = (misura ? inMm(scritto) : inNumero(scritto)) ?? null;
     }
     try { controllaTegola(nuova); mettiTegola(nuova); } catch (e) {
-      trova('sbaglio').innerHTML = `<div class="errore" role="alert"><b>✕ Dati non accettati.</b><br>${testo(e.message)}</div><br>`;
+      trova('sbaglio').innerHTML = `<div class="errore" role="alert"><b>✕ Dati non accettati.</b><br>${testo(parole(e.message))}</div><br>`;
     }
   },
   aggiungi: () => {
