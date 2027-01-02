@@ -69,7 +69,7 @@ test('listoni con barre da 4 m', () => {
 
 test('listone di colmo: una volta sola, anche con due falde', () => {
   const q = quantita([A, A], {}, 10000);
-  assert.deepEqual(q.listoneColmo, { metri: 10, barre: 2, lunghezzaBarra: 5000 });
+  assert.deepEqual(q.listoneColmo, { metri: 10, barre: 2, lunghezzaBarra: 5000, riserva: 1, daOrdinare: 3 });
 });
 
 test('barre: mai un pezzo sotto il minimo', () => {
@@ -205,6 +205,7 @@ test('riserva di legno 3 %, pacchi da 8 listoni e da 6 controlistoni', () => {
   assert.deepEqual([q.controlistoni.barre, q.controlistoni.riserva, q.controlistoni.daOrdinare, q.controlistoni.pacchi], [22, 1, 23, 4]);
   const z = quantita([A], { riservaLegno: 0, listoniPerPacco: 10, controlistoniPerPacco: 5 });
   assert.deepEqual([z.listoni.riserva, z.listoni.daOrdinare, z.listoni.pacchi, z.controlistoni.pacchi], [0, 37, 4, 5]);
-  // Il listone di colmo non ha riserva né pacchi.
-  assert.equal(q.listoneColmo.riserva, undefined);
+  // Listone di colmo: 10 m = 2 barre; 0,06 → 1; 3. Senza pacchi. Se il colmo non c'è, niente riserva.
+  assert.deepEqual([q.listoneColmo.barre, q.listoneColmo.riserva, q.listoneColmo.daOrdinare, q.listoneColmo.pacchi], [2, 1, 3, undefined]);
+  assert.equal(quantita([A], {}, 0).listoneColmo.daOrdinare, 0);
 });

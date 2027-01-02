@@ -65,10 +65,11 @@ function barreListoni(file, barra) {
   return { barre, giunte };
 }
 
-// Riserva in barre, arrotondata in su. I pacchi si contano sul totale da ordinare.
+// Riserva in barre, arrotondata in su, su tutto il legno. I pacchi, dove ci sono, si contano sul totale da ordinare.
 function daOrdinare(barre, perPacco, regole) {
   const riserva = inSu((barre * regole.riservaLegno) / 100);
-  return { riserva, daOrdinare: barre + riserva, pacchi: inSu((barre + riserva) / perPacco) };
+  const totale = barre + riserva;
+  return { riserva, daOrdinare: totale, ...(perPacco && { pacchi: inSu(totale / perPacco) }) };
 }
 
 // Il punto più lungo della falda fra due x: agli spigoli, oppure dove finisce un displuvio.
@@ -182,12 +183,12 @@ function contaDispluvi(falde, regole, contaViti) {
   if (serve('controlistone')) {
     const lati = conTagli(falde.flatMap(latiDispluvio));
     const taglio = tagliaBarre(lati, regole.barraControlistoni, regole.pezzoMinimo);
-    conto.controlistoni = { metri: metri(lati), barre: taglio.barre, lunghezzaBarra: regole.barraControlistoni, viti: contaViti(taglio.pezzi) };
+    conto.controlistoni = { metri: metri(lati), barre: taglio.barre, lunghezzaBarra: regole.barraControlistoni, viti: contaViti(taglio.pezzi), ...daOrdinare(taglio.barre, null, regole) };
   }
   if (serve('listone')) {
     const pezzi = conTagli(displuvi);
     const taglio = tagliaBarre(pezzi, regole.barraColmo, regole.pezzoMinimo);
-    conto.listone = { metri: metri(pezzi), barre: taglio.barre, lunghezzaBarra: regole.barraColmo };
+    conto.listone = { metri: metri(pezzi), barre: taglio.barre, lunghezzaBarra: regole.barraColmo, ...daOrdinare(taglio.barre, null, regole) };
   }
   return conto;
 }
@@ -226,6 +227,7 @@ function calcolaQuantita({ falde, colmo }, regole) {
 
   const listoni = barreListoni(appoggi, regole.barraListoni);
   const incroci = somma(appoggi.map(fila => fila.length));
+  const barreColmo = inSu(colmo / regole.barraColmo);
   const metriListoni = somma(appoggi.map(fila => fila.at(-1) - fila[0])) / 1000;
   const metriRegola = superficieMq * regole.listoniMetriPerMq * (1 + regole.listoniPiu / 100);
   const decimo = x => Math.round(x * 10) / 10;
@@ -250,7 +252,9 @@ function calcolaQuantita({ falde, colmo }, regole) {
       differenzaRegola: decimo(metriRegola - metriListoni),
     },
     chiodi: (incroci - listoni.giunte) * regole.chiodiPerIncrocio + listoni.giunte * regole.chiodiPerGiunta,
-    listoneColmo: { metri: colmo / 1000, barre: inSu(colmo / regole.barraColmo), lunghezzaBarra: regole.barraColmo },
+    listoneColmo: {
+      metri: colmo / 1000, barre: barreColmo, lunghezzaBarra: regole.barraColmo, ...daOrdinare(barreColmo, null, regole),
+    },
     isolante: regole.strati.map((dove, i) => ({
       strato: i + 1,
       dove,

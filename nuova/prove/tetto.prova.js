@@ -40,6 +40,7 @@ test('regole vere: esempio 1 della pagina, riserva su una riga sua', () => {
     ['77', 'barre da 5 m', '363,8 m'], ['3', 'barre da 5 m', ''], ['80', 'barre da 5 m', '10 pacchi da 8']]);
   assert.deepEqual(['Controlistoni', 'Riserva di controlistoni 3 %', 'Controlistoni da ordinare'].map(x => riga(x)[1]), ['46', '2', '48']);
   assert.equal(riga('Controlistoni da ordinare')[3], '8 pacchi da 6');
+  assert.deepEqual(['Listone di colmo', 'Riserva di listone di colmo 3 %', 'Listone di colmo da ordinare'].map(x => riga(x)[1]), ['3', '1', '4']);
   assert.equal(riga('Doppio bordo'), undefined);
 });
 
@@ -122,6 +123,8 @@ test('padiglione 12 × 8 m: la superficie è la pianta × 1,156', () => {
   assert.equal(d.metri.toFixed(1), '24.5');
   assert.deepEqual([d.controlistoni.metri.toFixed(1), d.controlistoni.barre, d.controlistoni.viti], ['49.7', 10, 80]);
   assert.deepEqual([d.listone.metri.toFixed(1), d.listone.barre], ['24.9', 5]);
+  // Riserva 3 %: 0,3 → 1 e 0,15 → 1.
+  assert.deepEqual([d.controlistoni.riserva, d.controlistoni.daOrdinare, d.listone.riserva, d.listone.daOrdinare], [1, 11, 1, 6]);
   for (const f of r.falde) {
     // Le tegole devono coprire la falda, ma restare sotto il rettangolo intero.
     assert.ok(f.tegole * 0.214 * 0.355 >= f.superficieMq && f.tegole < f.file * f.colonne);
@@ -204,9 +207,10 @@ test('legno dei displuvi: tre scelte, righe separate, mai sommato', () => {
   const r = scelta => tetto({ colmo: 4000, falde: [trapezio, trapezio, triangolo, triangolo] }, scelta ? { legnoDispluvi: scelta } : {});
   const righe = x => x.ufficio.filter(v => /displuvi/i.test(v[0])).map(v => v[0]);
   const C = 'Controlistoni dei displuvi', L = 'Listone 6×6 dei displuvi', T = '⚠ Tegole di colmo dei displuvi';
-  assert.deepEqual(righe(r()), [C, L, T]); // base: tutti e due
-  assert.deepEqual(righe(r('controlistone')), [C, T]);
-  assert.deepEqual(righe(r('listone')), [L, T]);
+  const tre = nome => [nome, `Riserva di ${nome.toLowerCase()} 3 %`, `${nome} da ordinare`];
+  assert.deepEqual(righe(r()), [...tre(C), ...tre(L), T]); // base: tutti e due
+  assert.deepEqual(righe(r('controlistone')), [...tre(C), T]);
+  assert.deepEqual(righe(r('listone')), [...tre(L), T]);
   for (const v of r().ufficio.filter(x => [C, L].includes(x[0]))) assert.match(v[3], /DA CONFERMARE/);
   // Le altre quantità non cambiano con la scelta.
   const senza = x => x.ufficio.filter(v => !/displuvi/i.test(v[0]));
@@ -425,6 +429,10 @@ test('«Come è calcolato»: ogni riga dell\'ufficio ha la sua spiegazione, coi 
   const r = calcolaTetto((({ titolo, ...t }) => t)(TETTI[0]), pada, regoleFile);
   assert.match(spiega('Tegole da posare', r, regole), /Falda nord: 17 file × 48 tegole = 816/);
   assert.match(spiega('Tegole da ordinare', r, regole), /1632 \+ 49 = 1681.*pacchi da 6.*281/i);
+  const pad = calcolaTetto((({ titolo, ...t }) => t)(TETTI[3]), pada, regoleFile);
+  assert.match(spiega('Riserva di controlistoni dei displuvi 3 %', pad, regole), /3 % di 10 barre.*: 1\./);
+  assert.match(spiega('Listone 6×6 dei displuvi da ordinare', pad, regole), /5 \+ 1 = 6/);
+  assert.match(spiega('Listone di colmo da ordinare', r, regole), /3 \+ 1 = 4/);
   assert.throws(() => spiega('Riga inventata', r, regole), /Riga inventata/);
 });
 

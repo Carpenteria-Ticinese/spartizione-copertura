@@ -173,7 +173,7 @@
       "nome": "Riserva di legno",
       "valore": 3,
       "unita": "%",
-      "frase": "Listoni e controlistoni: 3 % di barre in più, arrotondato in su. In ufficio sta su righe sue.",
+      "frase": "Su tutto il legno (listoni, controlistoni, colmo, displuvi): 3 % di barre in più, arrotondato in su. In ufficio sta su righe sue.",
       "fonte": "Umberto",
       "limiti": [0, 30]
     },

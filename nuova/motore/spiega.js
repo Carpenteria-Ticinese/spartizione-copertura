@@ -10,6 +10,14 @@ const metri = mm => `${String(mm / 1000).replace('.', ',')} m`;
 const pacchi = (conto, pezzi) => (conto.manca ? `Manca il dato: ${conto.manca}.` : `Pacchi da ${pezzi}, arrotondati in su: ${conto.pacchi}.`);
 const perFalda = (falde, testo) => falde.map(f => `${f.nome}: ${testo(f)}`).join('. ');
 
+// Di quale legno parla la riga.
+function legno(r, voce) {
+  const contro = /controlistoni/i.test(voce);
+  if (/displuvi/.test(voce)) return contro ? r.quantita.displuvi.controlistoni : r.quantita.displuvi.listone;
+  if (/colmo/.test(voce)) return r.quantita.listoneColmo;
+  return contro ? r.quantita.controlistoni : r.quantita.listoni;
+}
+
 const SPIEGAZIONI = [
   [/^Superficie del tetto/, r => `Superficie di ogni falda, misurata sul tetto. ${perFalda(r.falde, f => `${n(f.superficieMq, 2)} m²`)}.`],
   [/^Tegole da posare/, r => `${perFalda(r.falde, f => (f.displuvi
@@ -22,13 +30,14 @@ const SPIEGAZIONI = [
   [/^Doppio bordo/, r => `Uno per fila, accanto al frontone sinistro, dove la larghezza non torna senza. ${perFalda(r.falde, f => f.doppiBordi)}. ${pacchi(r.conto.doppioBordo, r.tegola.pzPaccoDoppioBordo)}`],
   [/^Listoni$/, (r, g) => `Un listone per ogni fila di tegole. Le giunte cadono sempre su un controlistone: per questo servono più barre che metri diviso ${n(g.barraListoni / 1000, Number.isInteger(g.barraListoni / 1000) ? 0 : 1)}.`],
   [/^Controlistoni$/, (r, g) => `Uno ogni ${cm(g.interasseControlistoni)} e uno sul bordo: ${r.quantita.controlistoni.file} in tutto. Un avanzo più corto di ${cm(g.pezzoMinimo)} non si riusa.`],
-  [/^Riserva di (listoni|controlistoni)/, (r, g, voce) => {
-    const x = r.quantita[/controlistoni/.test(voce) ? 'controlistoni' : 'listoni'];
+  [/^Riserva di (listoni|controlistoni|listone)/, (r, g, voce) => {
+    const x = legno(r, voce);
     return `${perc(g.riservaLegno)} di ${x.barre} barre, arrotondato in su: ${x.riserva}.`;
   }],
-  [/^(Listoni|Controlistoni) da ordinare/, (r, g, voce) => {
-    const x = r.quantita[/^Controlistoni/.test(voce) ? 'controlistoni' : 'listoni'];
-    return `Barre + riserva: ${x.barre} + ${x.riserva} = ${x.daOrdinare}. Pacchi da ${/^Controlistoni/.test(voce) ? g.controlistoniPerPacco : g.listoniPerPacco}, arrotondati in su: ${x.pacchi}.`;
+  [/^(Listoni|Controlistoni|Listone).* da ordinare/, (r, g, voce) => {
+    const x = legno(r, voce);
+    const perPacco = x === r.quantita.listoni ? g.listoniPerPacco : g.controlistoniPerPacco;
+    return `Barre + riserva: ${x.barre} + ${x.riserva} = ${x.daOrdinare}.${x.pacchi === undefined ? '' : ` Pacchi da ${perPacco}, arrotondati in su: ${x.pacchi}.`}`;
   }],
   [/^Listone di colmo/, (r, g) => `Lunghezza del colmo in barre da ${metri(g.barraColmo)}, arrotondata in su.`],
   [/^Viti dei controlistoni/, (r, g) => `Su ogni pezzo: una ogni ${cm(g.passoViti)} al massimo, la prima e l'ultima a ${cm(g.vitiDallaTesta)} dalla testa.`],
