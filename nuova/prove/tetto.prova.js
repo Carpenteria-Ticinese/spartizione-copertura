@@ -361,6 +361,8 @@ test('falda a punta con un lato dritto: in alto resta solo il frontone', () => {
   const f = tetto({ frontoni: true, falde: [{ lunghezza: 4000, larghezza: 2140, larghezzaColmo: 0, rientroSinistra: 0, ...senzaSporti }] }).falde[0];
   assert.deepEqual(f.tegoleFile.slice(-2), [1, 0]);
   assert.equal(f.frontoniSinistra, 12);
+  // Già in gronda più stretta del frontone: errore.
+  assert.throws(() => tetto({ frontoni: true, falde: [{ lunghezza: 4000, larghezza: 200, larghezzaColmo: 100, rientroSinistra: 0, ...senzaSporti }] }), /troppo stretta/);
 });
 
 test('displuvi e frontoni: manca solo il dato che serve davvero', () => {
@@ -393,4 +395,41 @@ test('casa che finisce prima del colmo: sporto anche in alto', () => {
   // Trapezio: in alto si toglie la parte stretta. 4,00 × 6,42 → 3,21; via 1,00 in alto: larga 4012,5 a quota 3000.
   const t = tetto({ falde: [{ ...trapezio(0), sportoColmo: 1000 }] }).quantita.isolante[0].superficieMq;
   assert.ok(Math.abs(t - 15.64875) < 1e-9); // (6,42 + 4,0125) / 2 × 3
+});
+
+test('ufficio: un frontone solo si vede, a destra o a sinistra', () => {
+  const voci = rientro => tetto({ frontoni: true, falde: [trapezio(rientro)] }).ufficio.map(x => x[0]).filter(x => /Frontone/.test(x));
+  assert.deepEqual(voci(3210), ['Frontone destra']);
+  assert.deepEqual(voci(0), ['Frontone sinistra']);
+});
+
+test('«Come è calcolato»: ogni riga dell\'ufficio ha la sua spiegazione, coi numeri del motore', () => {
+  const { spiega } = require('../motore/spiega.js');
+  const { leggiRegole } = require('../motore/tegole.js');
+  const { TETTI } = require('../crea_prova.js');
+  const regole = leggiRegole(regoleFile);
+  for (const { titolo, ...t } of [...TETTI, { titolo: 'mezzo padiglione', pendenzaPerc: 58, frontoni: true, colmo: 3210, falde: [trapezio(0), trapezio(3210), TRIANGOLO] }]) {
+    const r = calcolaTetto(t, pada, regoleFile);
+    for (const riga of r.ufficio) {
+      const testo = spiega(riga[0], r, regole);
+      assert.ok(testo.length > 15, `${titolo}: ${riga[0]}`);
+      assert.doesNotMatch(testo, /°|undefined|NaN|null|\[object/, `${titolo}: ${riga[0]}`);
+    }
+  }
+  const r = calcolaTetto((({ titolo, ...t }) => t)(TETTI[0]), pada, regoleFile);
+  assert.match(spiega('Tegole da posare', r, regole), /Falda nord: 17 file × 48 tegole = 816/);
+  assert.match(spiega('Tegole da ordinare', r, regole), /1632 \+ 49 = 1681.*pacchi da 6.*281/i);
+  assert.throws(() => spiega('Riga inventata', r, regole), /Riga inventata/);
+});
+
+test('la bozza è aggiornata, usa il motore com\'è e non va in rete', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const { pagina } = require('../crea_bozza.js');
+  const salvata = fs.readFileSync(path.join(__dirname, '..', 'bozza.html'), 'utf8');
+  assert.ok(salvata === pagina(), 'rilanciare: node nuova/crea_bozza.js');
+  for (const m of ['forma', 'tegole', 'quantita', 'tetto', 'spiega']) {
+    assert.ok(salvata.includes(fs.readFileSync(path.join(__dirname, '..', 'motore', `${m}.js`), 'utf8')), m);
+  }
+  assert.doesNotMatch(salvata, /https?:\/\/(?!www\.w3\.org)|°|localStorage|fetch\(/);
+  assert.match(salvata, /BOZZA — non usare in cantiere/);
 });

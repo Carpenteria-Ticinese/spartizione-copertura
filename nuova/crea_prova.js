@@ -60,5 +60,5 @@ ${tetti}
 `;
 }
 
-module.exports = { pagina };
+module.exports = { pagina, TETTI };
 if (require.main === module) fs.writeFileSync(path.join(__dirname, 'prova.html'), pagina());

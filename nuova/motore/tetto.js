@@ -80,7 +80,7 @@ function uscitaCantiere(f, regole, passoDipende) {
     ['Segni dei listoni dal filo dell\'asse conica', f.posizioniListoni.map(p => cm(p).replace(' cm', '')).join(' · ') + ' cm'],
   ];
   if (passoDipende) righe.splice(3, 0, ['Passo massimo a questa pendenza', cm(f.passoMax)]);
-  if (f.displuvi) righe.splice(righe.findIndex(r => r[0] === 'Colonne in gronda') + 1, 0, ['Tegole per fila, dalla gronda', f.tegoleFile.join(' · ')]);
+  if (f.displuvi) righe.splice(righe.findIndex(r => r[0] === 'Colonne in gronda') + 1, 0, [`Tegole per fila${f.frontoni && pezzi ? ' senza il frontone' : ''}, dalla gronda`, f.tegoleFile.join(' · ')]);
   return { nome: f.nome, righe, avvisi: f.avvisi.map(a => a.testo) };
 }
 
@@ -93,10 +93,8 @@ function uscitaUfficio(falde, conto, q, riservaPerc) {
     [`Riserva di tegole ${perc(riservaPerc)}`, numero(conto.tegole.riserva), 'pezzi', ''],
     ['Tegole da ordinare', numero(conto.tegole.totale), 'pezzi', pacchi(conto.tegole)],
   ];
-  if (conto.frontoneSinistra.pezzi) {
-    righe.push(['Frontone sinistra', numero(conto.frontoneSinistra.pezzi), 'pezzi', pacchi(conto.frontoneSinistra)]);
-    righe.push(['Frontone destra', numero(conto.frontoneDestra.pezzi), 'pezzi', pacchi(conto.frontoneDestra)]);
-  }
+  if (conto.frontoneSinistra.pezzi) righe.push(['Frontone sinistra', numero(conto.frontoneSinistra.pezzi), 'pezzi', pacchi(conto.frontoneSinistra)]);
+  if (conto.frontoneDestra.pezzi) righe.push(['Frontone destra', numero(conto.frontoneDestra.pezzi), 'pezzi', pacchi(conto.frontoneDestra)]);
   if (conto.doppioBordo.pezzi) righe.push(['Doppio bordo', numero(conto.doppioBordo.pezzi), 'pezzi', pacchi(conto.doppioBordo)]);
   const barre = (nome, x) => [nome, numero(x.barre), `barre da ${String(x.lunghezzaBarra / 1000).replace('.', ',')} m`, `${numero(x.metri, 1)} m`];
   righe.push(

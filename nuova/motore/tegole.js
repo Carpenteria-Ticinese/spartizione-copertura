@@ -415,6 +415,9 @@ function spartisciFalda(falda, tegola, regole) {
 
   // Punta di ogni fila. La fila tagliata in alto ha la punta al passo normale.
   const punte = posizioniListoni.map((p, i) => p + (i === file - 1 ? alto.taglio : 0) - gronda.sottoIlListone);
+  if (bordi.sinistra && larghezza <= tegola.largFrontoneSinistra || bordi.destra && larghezza <= tegola.largFrontoneDestra) {
+    throw new Error('Falda troppo stretta: con i frontoni non resta posto per le tegole');
+  }
   const tegoleFile = displuvi
     ? tegoleSuiDispluvi(falda, punte, tegola, bordi)
     : Array(file).fill(largo.tegole);
@@ -482,4 +485,4 @@ function contaTegole(falde, tegola, regole) {
   };
 }
 
-module.exports = { cambiaPrimaFila, cambiaMisuraColmo, leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, misura, perc };
+module.exports = { controllaTegola, cambiaPrimaFila, cambiaMisuraColmo, leggiRegole, lunghezzaDaPianta, spartisciFalda, contaTegole, cm, misura, perc };

@@ -11,7 +11,8 @@
 - Ordini 30.12 09:10 e 12:30 fatti.
 - 30.12.2026 — **ORDINI 30.12 13:10 e 13:15 letti e scritti**: colmo del fabbricante per le Nelskamp, misura del colmo modificabile (`cambiaMisuraColmo`, `misuraColmo` nel tetto). Pada e altre tegole identiche. Controlli: SÌ copritetto e SÌ programmatore. Dopo i SÌ, due ritocchi piccoli con le loro prove (testo «non c'è posto», misura sbagliata nella tegola = errore): non ricontrollati da un altro.
 - Ordini 30.12 fatti tutti.
-- 02.01.2027 — **ORDINE 31.12 09:25 letto.** A (motore) scritto: displuvi e frontoni insieme, casa che finisce prima del colmo. Controllo separato in corso. B (bozza delle schermate) dopo.
+- 02.01.2027 — **ORDINE 31.12 09:25 letto.** A (motore) FATTA: displuvi e frontoni insieme, casa che finisce prima del colmo. SÌ copritetto e SÌ programmatore.
+- B (bozza delle schermate) scritta: `bozza.html`, si rifà con `node nuova/crea_bozza.js`; sorgenti in `bozza/`, spiegazioni in `motore/spiega.js`. Prova nel browser: `node nuova/prove/bozza.schermo.js`, foto in `foto_bozza/`. Controllo separato in corso.
 - Per l'interfaccia: tasto «↩ Torna alla misura di base»; dire accanto al campo che la misura del colmo a mano è al millimetro (3 cm scritti a mano non sono uguali ai 3–5 di base); salvare anche le regole e i dati del tetto (oggi il calcolo si porta dietro solo la tegola: se cambia una regola e si ricalcola, i numeri cambiano); messaggi della prima fila in cm; dopo il cambio «per sempre» togliere la nota «da misurare».
 - Resta aperto, non blocca: un vecchio `regole.json` con `primaFila` viene ignorato senza avviso; tetto vuoto dà un messaggio in inglese; alcune prove in più.
 - Prossimo pezzo: l'interfaccia con Umberto.
